@@ -22,6 +22,16 @@ export function useHelper(): Helper {
   };
 }
 
+/** What the runs of a test cost. They use the sign-in of the agent itself, never the key that Crossrig has. */
+export function testPriceOf({ address, pays }: CodingHelper): string {
+  if (address) return `The runs go through ${address}. What they cost depends on it.`;
+  if (pays === 'plan')
+    return 'The runs use a part of your plan’s limit. Crossrig stops when the limit is near, or when more would cost extra.';
+  if (pays === 'api_key')
+    return 'The runs cost money with your API key, and Crossrig sets no limit in dollars.';
+  return 'Crossrig can’t see what your sign-in pays for the runs.';
+}
+
 /** What a run costs, before the person starts it. */
 export function priceOf({ address, agent, max_usd, model, pays }: CodingHelper): string {
   const runs = model ? `It runs ${model}` : 'It works';
