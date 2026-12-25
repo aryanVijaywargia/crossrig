@@ -30,6 +30,13 @@ func TestChange(t *testing.T) {
 		two := func(without, with []Shown) ChangePair {
 			return pair(ChangeRun{Problems: without}, ChangeRun{Problems: with})
 		}
+		calls := func(p ChangePair, without, ofWithout, with, ofWith int) ChangePair {
+			p = pair(p.Without[0], p.With[0])
+			p.Without[0].CameUp, p.Without[0].CouldShow, p.With[0].CameUp, p.With[0].CouldShow = without, ofWithout, with, ofWith
+			return p
+		}
+		slip, some, few := calls(both, 3, 4, 1, 4), calls(both, 3, 4, 3, 5), calls(both, 2, 3, 1, 3)
+		more := calls(came, 0, 4, 1, 4)
 		other := two([]Shown{Present, Unknown}, []Shown{Unknown, Absent})
 		moved := two([]Shown{Unknown, Unknown}, []Shown{Unknown, Present})
 		for name, tt := range map[string]struct {
@@ -42,6 +49,10 @@ func TestChange(t *testing.T) {
 			"once is still there":  {[]ChangePair{gone, gone, gone, both}, Fewer},
 			"the same":             {[]ChangePair{both, both, not}, NoFewer},
 			"more":                 {[]ChangePair{came, not, not}, NoFewer},
+			"one slip in each":     {[]ChangePair{slip, slip, slip}, Fewer},
+			"about as many calls":  {[]ChangePair{some, some, some}, NoFewer},
+			"too few calls":        {[]ChangePair{few, few, few}, NoFewer},
+			"more tasks have it":   {[]ChangePair{slip, slip, slip, more}, NoFewer},
 			"it did not come up":   {[]ChangePair{not, not, not}, NotSeen},
 			"three requests, gone": {[]ChangePair{gone, gone, gone}, Gone},
 			"stopped too early":    {[]ChangePair{stopped, stopped, stopped, stopped}, NotSeen},

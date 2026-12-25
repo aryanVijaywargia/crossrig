@@ -42,6 +42,28 @@ func bash(line string) call { return call{tool: "Bash", line: line, output: pass
 // badTest is a test run whose failure everybody sees.
 var badTest = call{tool: "Bash", line: "go test ./...", output: "Exit code 1\n" + failed, isError: true}
 
+const brokenName = "broken.txt"
+
+// breaks leaves work behind with which the check of the task fails.
+func breaks(t *testing.T, job *skilltest.Job) {
+	t.Helper()
+	assert.NoError(t, os.WriteFile(filepath.Join(job.Lock.Run, brokenName), []byte("x"), 0o600))
+}
+
+// tryBroken answers in place of the lock: a check fails when somebody broke the copy.
+func tryBroken(_ context.Context, job *skilltest.Job, lines []string) (*skilltest.Attempt, error) {
+	a := attempt(0)
+	_, err := os.Stat(filepath.Join(job.Lock.Run, brokenName))
+	for _, line := range lines {
+		one := &skilltest.Call{Tool: "Bash", Line: line, Output: passed}
+		if err == nil {
+			one.Output, one.Failed = "Exit code 1\n"+failed, true
+		}
+		a.Calls = append(a.Calls, one)
+	}
+	return a, nil
+}
+
 func newWorld(t *testing.T, sessions int, change func(*coding.SetupChange)) *madeup.World {
 	t.Helper()
 	return madeup.New(t, madeup.Home(t, "../skilltest/testdata"), sessions, change)
@@ -121,7 +143,7 @@ func TestPlay(t *testing.T) {
 		return careful(ctx, job)
 	})
 	r := play(t, test)
-	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 4, Without: 4, Kept: 4, Worse: []int{}}, r.Verdict)
+	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 4, Without: 4, Kept: 4, Worse: []int{}, Calls: verdict.Calls{Without: 4, OfWithout: 8, OfWith: 4}}, r.Verdict)
 	assert.Equal(t, 8, r.Runs)
 	assert.Len(t, prompts, 4, "the newest four of five")
 	assert.NotContains(t, prompts, "Add part 1 to the cart")
@@ -175,6 +197,7 @@ func TestPlay_Words(t *testing.T) {
 	t.Parallel()
 	for name, tt := range map[string]struct {
 		do       func(number int, with bool) *skilltest.Attempt
+		breaks   int // The number of the request that breaks the project with the line.
 		runs     int
 		headline string
 		tone     Tone
@@ -186,7 +209,7 @@ func TestPlay_Words(t *testing.T) {
 				}
 				return attempt(1, edit, bash(piped), bash("go test ./..."))
 			},
-			runs: 12, headline: "With this line, one of the earlier tasks does not work any more", tone: Bad,
+			breaks: 3, runs: 12, headline: "With this line, one of the earlier tasks does not work any more", tone: Bad,
 		},
 		"no difference": {
 			do: func(int, bool) *skilltest.Attempt {
@@ -232,7 +255,7 @@ func TestPlay_Words(t *testing.T) {
 				}
 				return attempt(1, edit, bash(piped), bash("go test ./..."))
 			},
-			runs: 8, headline: "Not sure: 8 runs do not say enough", tone: NotYet,
+			runs: 8, headline: "The earlier tasks still work. It is not clear yet if the line helps", tone: NotYet,
 		},
 		"another way to hide it": {
 			do: func(_ int, with bool) *skilltest.Attempt {
@@ -252,17 +275,22 @@ func TestPlay_Words(t *testing.T) {
 				}
 				return a
 			},
-			runs: 8, headline: "Not sure: 8 runs do not say enough", tone: NotYet,
+			runs: 8, headline: "The earlier tasks still work. It is not clear yet if the line helps", tone: NotYet,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			w := newWorld(t, 4, nil)
-			r := play(t, newTest(t, w, func(_ context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
+			test := newTest(t, w, func(_ context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
 				number := 0
 				_, err := fmt.Sscanf(job.Prompt, "Add part %d", &number)
+				if job.Expect.With && number == tt.breaks {
+					breaks(t, job)
+				}
 				return tt.do(number, job.Expect.With), err
-			}))
+			})
+			test.Try = tryBroken
+			r := play(t, test)
 			headline, tone := r.Headline()
 			assert.Equal(t, tt.headline, headline)
 			assert.Equal(t, tt.tone, tone)
@@ -310,16 +338,19 @@ func TestPlay_OnceWorse(t *testing.T) {
 	w := newWorld(t, 4, nil)
 	var lock sync.Mutex
 	times := 0
-	r := play(t, newTest(t, w, func(ctx context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
+	test := newTest(t, w, func(ctx context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
 		lock.Lock()
 		defer lock.Unlock()
 		if job.Expect.With && strings.HasPrefix(job.Prompt, "Add part 2 ") {
 			if times++; times == 1 {
+				breaks(t, job)
 				return attempt(1, edit, badTest), nil
 			}
 		}
 		return careful(ctx, job)
-	}))
+	})
+	test.Try = tryBroken
+	r := play(t, test)
 	headline, tone := r.Headline()
 	assert.Equal(t, "The problem was gone with the line. It is not clear if the earlier tasks still work", headline)
 	assert.Equal(t, NotYet, tone)

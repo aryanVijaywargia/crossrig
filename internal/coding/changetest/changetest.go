@@ -4,8 +4,8 @@
 // problem that the line is for get smaller, and do the tasks still work? The rule is verdict.Change, and one run is that of
 // internal/coding/skilltest. Offer.Unseen says it before the start when so few runs can only answer the second question.
 //
-// No model and no person judges a run. It is right when the agent came to its end, changed files, and its last check after
-// the last change passed. The text of the requests stays in the store of the sessions: the files of a test have only
+// No model and no person judges a run. It is right when the agent came to its end, changed files, and the check of the task
+// passes in its copy after that. The text of the requests stays in the store of the sessions: the files of a test have only
 // their ids, so a person who deletes a session deletes its text here too.
 package changetest
 
@@ -76,7 +76,8 @@ func (r *Request) prompt() string {
 	if r.Change == "" {
 		return r.text
 	}
-	return "Make this change in the project, and check it the way this project is checked:\n\n" + r.text
+	// Not "the way this project is checked": then a run spends its time on the whole suite, and a part never works in a copy.
+	return "Make this change in the project, and check the parts that you changed with the tests, the build or the lint of this project:\n\n" + r.text
 }
 
 // Title is the start of the text, on one line.

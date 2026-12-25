@@ -128,6 +128,8 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 type failure struct {
 	text string
 	why  Why
+	// isByLock is true when the output names something that the lock does not allow.
+	isByLock bool
 }
 
 // tryCopies makes the copies for the tasks whose check it has to try, and keeps the tasks that can stay, as many as the test
@@ -287,6 +289,12 @@ func (t *Test) try(ctx context.Context, request *Request) (*failure, error) {
 	if err != nil {
 		return nil, err
 	}
+	return t.check(ctx, request, job, false)
+}
+
+// check runs the check of a task in the copy of the job. It returns nil when the check passed. isAfter is for a copy in which
+// the work is done.
+func (t *Test) check(ctx context.Context, request *Request, job *skilltest.Job, isAfter bool) (*failure, error) {
 	lines := skilltest.ChecksOf(job.Lock.Run, request.files)
 	if request.check != "" {
 		line, isInside := movedTo(request.check, t.Change.Project, job.Lock.Run, t.Home)
@@ -327,11 +335,11 @@ func (t *Test) try(ctx context.Context, request *Request) (*failure, error) {
 			}
 			return &failure{text: text, why: Lacks}, nil
 		}
-		if request.check != "" && !byLock.MatchString(output) {
+		if request.check != "" && !isAfter && !byLock.MatchString(output) {
 			// It passed after the work of the request, and can need a test or a folder that this work made.
 			return nil, fmt.Errorf("%w: its check needs the work of the task (%s)%s", skilltest.ErrNotTried, short(call.Line), short(reason(output)))
 		}
-		return &failure{text: fmt.Sprintf("its check does not pass in a closed copy, even before a change (%s)%s", short(call.Line), short(reason(output))), why: Fails}, nil
+		return &failure{text: fmt.Sprintf("its check does not pass in a closed copy, even before a change (%s)%s", short(call.Line), short(reason(output))), why: Fails, isByLock: byLock.MatchString(output)}, nil
 	}
 	return nil, nil //nolint:nilnil // It passed.
 }

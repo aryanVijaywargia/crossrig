@@ -76,7 +76,7 @@ func wentOf(runs []verdict.ChangeRun) Went {
 	if len(runs) == 0 {
 		return went
 	}
-	went.CameUp = runs[0].CameUp()
+	went.CameUp = runs[0].HadProblem()
 	switch {
 	case runs[0].Right:
 		went.Word = Right
@@ -180,6 +180,9 @@ func (r *Report) Says() []string {
 		case v.Problem == verdict.NotSeen:
 			text += " So nobody can say if the line helps."
 		}
+		if c := v.Calls; v.With > 0 && len(r.Kinds) == 1 && r.Kinds[0] == string(coding.FindingUnmarked) && c.OfWithout > 0 && c.OfWith > 0 {
+			text += fmt.Sprintf(" Counted by check, that is %d of %d without the line, and %d of %d with it.", c.Without, c.OfWithout, c.With, c.OfWith)
+		}
 		if left := n - v.Seen; left > 0 && v.Seen > 0 {
 			text += fmt.Sprintf(" The runs of the other %d could not show it.", left)
 		}
@@ -219,7 +222,7 @@ func (r *Report) Says() []string {
 }
 
 // RightMeans says how the runs are judged.
-const RightMeans = "Right means: Claude Code came to its end, changed files, and its last test, build or lint after that passed. Whether the result is what you wanted, nobody looked at."
+const RightMeans = "Right means: the agent came to its end, changed files, and the check of the task passed after that. When that check can't run, the agent's own last one counts. Whether the result is what you wanted, nobody looked at."
 
 // Text is the whole result for a terminal.
 func (r *Report) Text() string {

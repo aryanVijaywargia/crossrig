@@ -27,7 +27,8 @@ import (
 
 const (
 	mostTurns = 60
-	mostTime  = 15 * time.Minute
+	// mostTime is for a whole test suite too. In the first real test, 15 minutes stopped 2 of 8 runs in the middle of one.
+	mostTime = 30 * time.Minute
 
 	lockName   = "lock"
 	planName   = "plan.json"
@@ -465,7 +466,7 @@ func pairsOf(requests int, results []skilltest.Result) []verdict.ChangePair {
 		if r.With {
 			side = &pairs[at-1].With
 		}
-		*side = append(*side, verdict.ChangeRun{Right: r.Passed, Wrong: !r.Passed && !r.Unclear, Problems: r.Problems})
+		*side = append(*side, verdict.ChangeRun{Right: r.Passed, Wrong: !r.Passed && !r.Unclear, Problems: r.Problems, CameUp: r.CameUp, CouldShow: r.CouldShow})
 	}
 	return pairs
 }
@@ -485,6 +486,10 @@ func (t *Test) one(ctx context.Context, spec skilltest.Spec) (*skilltest.Result,
 	if isIt, err := t.isAsPlanned(run, spec.With); err != nil || !isIt {
 		return nil, errors.Join(err, errors.New("the copy of the project does not have the instructions that this run needs, so no run was started"))
 	}
+	before, err := skilltest.State(ctx, run)
+	if err != nil {
+		return nil, err
+	}
 	a, err := t.Do(ctx, job)
 	if err != nil {
 		return nil, err
@@ -493,7 +498,15 @@ func (t *Test) one(ctx context.Context, spec skilltest.Spec) (*skilltest.Result,
 		Version: a.Version, Refused: a.Refused, Dollars: a.Dollars, Work: a.Work, End: a.End, Broken: a.Broken, Why: a.Why, Limit: a.Limit, KnowsLimit: a.KnowsLimit,
 		Read: a.Tokens.Input + a.Tokens.CacheRead + a.Tokens.CacheWrite,
 	}
-	t.grade(r, a, run)
+	after, err := skilltest.State(ctx, run)
+	if err != nil {
+		return nil, err
+	}
+	own := t.search(r, a, run)
+	own.Changed = own.Changed || len(skilltest.Changed(before, after)) > 0
+	if err := t.grade(ctx, r, own, &t.Requests[number-1], job); err != nil {
+		return nil, err
+	}
 	return r, nil
 }
 
@@ -515,20 +528,29 @@ func (t *Test) job(ctx context.Context, request *Request, with bool) (_ *skillte
 	}, done, nil
 }
 
-// grade says from the calls of a run how it went.
-func (t *Test) grade(r *skilltest.Result, a *skilltest.Attempt, run string) {
+// search looks in the calls of a run for the problem, and for what the agent did itself.
+func (t *Test) search(r *skilltest.Result, a *skilltest.Attempt, run string) *coding.Work {
 	work, isDone := &coding.Work{}, a.End == skilltest.EndDone && a.Broken == ""
 	r.Problems = make([]verdict.Shown, len(t.Faults))
 	for _, call := range a.Calls {
 		output, code := exitCode(call)
 		one := &coding.FaultCall{Tool: call.Tool, Line: call.Line, File: call.File, Output: output, Failed: call.Failed, ExitCode: code}
+		cameUp, couldShow := false, false
 		for i := range t.Faults {
+			is, could := t.Faults[i].CameUp(one, t.Change.Project, run), t.Faults[i].CouldShow(one)
+			cameUp, couldShow = cameUp || is, couldShow || could
 			switch {
-			case t.Faults[i].CameUp(one, t.Change.Project, run):
+			case is:
 				r.Problems[i] = verdict.Present
-			case r.Problems[i] == verdict.Unknown && isDone && t.Faults[i].CouldShow(one):
+			case r.Problems[i] == verdict.Unknown && isDone && could:
 				r.Problems[i] = verdict.Absent
 			}
+		}
+		if cameUp {
+			r.CameUp++
+		}
+		if cameUp || couldShow {
+			r.CouldShow++
 		}
 		var check shell.Verdict
 		if call.Line != "" {
@@ -538,16 +560,65 @@ func (t *Test) grade(r *skilltest.Result, a *skilltest.Attempt, run string) {
 		}
 		work.Did(call.Tool, call.Line, !call.Failed, check)
 	}
-	r.Passed = a.End == skilltest.EndDone && work.Changed && work.Check == shell.Passed
+	return work
+}
+
+// grade says if a run did its work. The check of the task decides, once more and in the copy of the run: it passed there
+// before the start, so the lock is not why it fails now. What the agent ran itself counts only when nobody can do that. It
+// can be the whole test suite, of which a part never works behind the lock.
+func (t *Test) grade(ctx context.Context, r *skilltest.Result, own *coding.Work, request *Request, job *skilltest.Job) error {
 	switch {
 	case r.Broken == skilltest.Stopped, r.Broken == skilltest.Refused:
 		// An old request can be too much for one run. That is no reason to stop the others.
-		r.Broken, r.Passed, r.Unclear = "", false, true
-	case !r.Passed && a.Refused > 0: // The lock can be why.
+		r.Broken, r.Unclear = "", true
+		return nil
+	case r.Broken != "":
+		return nil
+	case r.End != skilltest.EndDone: // Our own limit stopped it, and nobody knows what would have come.
 		r.Unclear = true
-	case a.End == skilltest.EndDone && work.Changed && work.Check == "": // No check says if it is right.
-		r.Unclear = true
+		return nil
+	case !own.Changed: // Only the lock can be why.
+		r.Unclear = r.Refused > 0
+		return nil
 	}
+	passes, isKnown, err := t.passesAfter(ctx, request, job)
+	switch {
+	case err != nil:
+		return err
+	case isKnown:
+		r.Passed = passes
+	default:
+		r.Passed = own.Check == shell.Passed
+		r.Unclear = !r.Passed
+	}
+	return nil
+}
+
+// passesAfter runs the check of a task in the copy of a run that is done. This asks no model. It is not known when the check
+// can't be tried, or fails for another reason than the work.
+func (t *Test) passesAfter(ctx context.Context, request *Request, job *skilltest.Job) (passes, isKnown bool, err error) {
+	if t.Try == nil {
+		return false, false, nil
+	}
+	const times = 2 // A test can fail by chance now and then.
+	for n := range times {
+		again := *job
+		again.Out = filepath.Join(filepath.Dir(job.Out), fmt.Sprintf("check-%d", n+1))
+		why, err := t.check(ctx, request, &again, true)
+		switch {
+		case ctx.Err() != nil:
+			return false, false, ctx.Err()
+		case errors.Is(err, skilltest.ErrNotTried):
+			return false, false, nil
+		case err != nil:
+			return false, false, err
+		case why == nil:
+			return true, true, nil
+		case why.why != Fails || why.isByLock:
+			return false, false, nil
+		}
+	}
+	return false, true, nil
 }
 
 // exitCode takes the first line of the output of a command that failed, which Claude Code adds.

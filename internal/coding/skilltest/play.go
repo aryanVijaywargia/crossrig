@@ -58,6 +58,9 @@ type Result struct {
 	Unclear  bool            `json:"unclear,omitempty"`
 	Problems []verdict.Shown `json:"problems,omitempty"`
 	Read     int64           `json:"read,omitempty"`
+	// CouldShow counts the calls in which one of these things could come up, and CameUp those in which one did.
+	CouldShow int `json:"could_show,omitempty"`
+	CameUp    int `json:"came_up,omitempty"`
 }
 
 // ErrOther is for a file with the results of another test.
