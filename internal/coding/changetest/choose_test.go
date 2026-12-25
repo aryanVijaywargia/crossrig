@@ -118,7 +118,7 @@ func TestPrepare_TooFewLeft(t *testing.T) {
 	assert.NoDirExists(t, test.started)
 	no, _, err := noStart(w.Data, w.Change)
 	require.NoError(t, err)
-	assert.Equal(t, "The last start came to no run, because only 2 of 3 tasks were left. 1 task was left out: its check does not pass in a closed copy of the project, even before a change.", no)
+	assert.Equal(t, "The last start came to no run, because only 2 of 3 tasks were left. 1 task was left out: its check does not pass in a closed copy of the project, even before a change. The next start tries all of them once more.", no)
 
 	test = newTest(t, w, careful)
 	play(t, test) // Without the tries.
