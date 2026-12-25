@@ -81,7 +81,11 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 			}
 			if isKnown { // So the next start gets to other ones.
 				t.leaveOut(one, last.Why)
-				t.Say(one.ID() + ": left out, as at the last start. --again tries it once more.")
+				said := one.ID() + ": left out, as at the last start."
+				if !t.keepsTries {
+					said += " --again tries it once more."
+				}
+				t.Say(said)
 				continue
 			}
 			module, err := skilltest.MissingModule(ctx, t.Change.Project, one.Commit, one.files, filepath.Join(t.Runs, "modules"))

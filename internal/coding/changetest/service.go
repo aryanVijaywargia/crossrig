@@ -185,12 +185,10 @@ func (s *Service) watch(ctx context.Context, is *Working, t *Test) {
 			return
 		case <-look.C:
 		}
-		text, err := os.ReadFile(t.Change.Edit.File)
-		if err == nil && strings.Contains(string(text), t.line()) || err != nil && !errors.Is(err, os.ErrNotExist) {
-			missed = 0
-			continue
-		}
 		missed++
+		if !t.Change.Edit.IsUndone() { // The pages ask the same.
+			missed = 0
+		}
 	}
 	s.note(func() {
 		if ctx.Err() == nil {
@@ -274,7 +272,7 @@ func (s *Service) run(ctx context.Context, is *Working, t *Test, isNew bool) (wh
 	if ctx.Err() != nil {
 		s.note(func() {
 			if is.isGone {
-				why = "The test stopped, because the line is not in " + t.Change.Edit.File + " any more. The runs that are done are kept."
+				why = "The last test stopped, because the line was not in " + t.Change.Edit.File + " at that time."
 			}
 		})
 		return why

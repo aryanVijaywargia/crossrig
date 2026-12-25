@@ -2455,7 +2455,7 @@ export interface components {
             /** @enum {string} */
             action: "start" | "go_on" | "stop";
             /** @description The number of runs that the user agreed to. `start` needs it. A run that Claude Code breaks
-             *     off is done again, at most twice, and is not in this number
+             *     off is done again, and is not in this number
              *      */
             most_runs?: number;
             /** @description `shows_problem` as the user saw it, or true when it is left out. With false, `start` does not ask again when the runs

@@ -252,8 +252,8 @@ func TestService_LineGone(t *testing.T) {
 	time.Sleep(10 * s.lookEvery)
 	is, _ := s.Now(id)
 	require.NotNil(t, is, "the line is there")
-	require.NoError(t, os.WriteFile(w.Change.Edit.File, []byte("# Notes\n"), 0o600))
-	assert.Contains(t, ended(t, s, id), "The test stopped, because the line is not in "+w.Change.Edit.File)
+	require.NoError(t, os.WriteFile(w.Change.Edit.File, []byte("- "+w.Change.Name+" Always.\n"), 0o600))
+	assert.Contains(t, ended(t, s, id), "The last test stopped, because the line was not in "+w.Change.Edit.File)
 }
 
 // TestEarlierOf_TriedAll has a start that found too few tasks and knows no other ones: the next one has to try them anew.

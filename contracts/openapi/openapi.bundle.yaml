@@ -4371,7 +4371,7 @@ components:
           minimum: 1
           description: |
             The number of runs that the user agreed to. `start` needs it. A run that Claude Code breaks
-            off is done again, at most twice, and is not in this number
+            off is done again, and is not in this number
         shows_problem:
           type: boolean
           description: |
