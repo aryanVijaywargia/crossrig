@@ -22,7 +22,9 @@ export type CodingClaim = Schemas['CodingClaim'];
 export type CodingClaimList = Schemas['CodingClaimList'];
 export type CodingSameChange = Schemas['CodingSameChange'];
 export type CodingChangeTest = Schemas['CodingChangeTest'];
+export type CodingChangeTestAction = Schemas['CodingChangeTestAction'];
 export type CodingChangeTestAnswer = Schemas['CodingChangeTestAnswer'];
+export type CodingChangeTestWork = Schemas['CodingChangeTestWork'];
 export type CodingChangeTestResult = Schemas['CodingChangeTestResult'];
 export type CodingCleanUp = Schemas['CodingCleanUp'];
 export type CodingComparison = Schemas['CodingComparison'];
@@ -240,6 +242,8 @@ export interface CodingApi {
   /** The agents' own tools, and the commands that fail most. */
   listTools(query: CodingFilter, signal?: AbortSignal): Promise<CodingToolList>;
   getHealth(signal?: AbortSignal): Promise<CodingHealth>;
+  /** Starts it, which runs an agent on copies of the project, or stops it. */
+  doChangeTest(change: string, body: CodingChangeTestAction): Promise<CodingChangeTest>;
   /** Says for each change of the setup if it helped. */
   listEffects(query: CodingFilter, signal?: AbortSignal): Promise<CodingEffects>;
   /** What a test of a line that Crossrig added would do, and what the last one showed. */
@@ -329,6 +333,7 @@ export const codingServerApi: CodingApi = {
   listSkillUses: (query, signal) => get('skill-uses', query, signal),
   listSkillTests: (signal) => get('skill-tests', {}, signal),
   listMissed: (skill, query, signal) => get(`skills/${id(skill)}/missed`, query, signal),
+  doChangeTest: (change, body) => send('PUT', `changes/${id(change)}/test`, body),
   listTools: (query, signal) => get('tools', query, signal),
   getHealth: (signal) => get('health', {}, signal),
   listEffects: (query, signal) => get('changes', query, signal),

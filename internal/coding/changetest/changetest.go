@@ -353,19 +353,24 @@ type Test struct {
 	AtOnce int
 	// Say gets a line about each step.
 	Say func(string)
-	Do  Agent
+	// Note, when it is there, hears after each run how many are done and how many it takes at least, and Say does not.
+	Note func(done, of int)
+	Do   Agent
 	// Try runs the checks of a task in its copy, skilltest.Try. Without it no task is tried.
 	Try func(ctx context.Context, job *skilltest.Job, lines []string) (*skilltest.Attempt, error)
 
-	leftOut  []LeftOut
-	started  string                         // The folder of this start in Folder.
-	replaces string                         // That of a paused one with another model, which can't go on after this one began.
-	supplies map[string]*skilltest.Supplies // By the key of the request.
-	canRun   atomic.Bool                    // Claude Code did work in a closed copy.
-	noStart  error                          // Why it did not work in one of them.
-	gets     map[string][]string            // What the runs of a request get and do not get, for the person. By its key.
-	said     []string
-	release  func() error
+	leftOut []LeftOut
+	started string // The folder of this start in Folder.
+	// afterEnd is true when the last start is finished or can't go on, so each next one is a new test. keepsTries is true
+	// when it then goes on with the tasks that nobody tried yet.
+	afterEnd, keepsTries bool
+	replaces             string                         // That of a paused one with another model, which can't go on after this one began.
+	supplies             map[string]*skilltest.Supplies // By the key of the request.
+	canRun               atomic.Bool                    // Claude Code did work in a closed copy.
+	noStart              error                          // Why it did not work in one of them.
+	gets                 map[string][]string            // What the runs of a request get and do not get, for the person. By its key.
+	said                 []string
+	release              func() error
 }
 
 // Open makes a test of the change ready. For the runs it needs the program of Claude Code and Do.
@@ -374,6 +379,11 @@ func Open(place *Place, change *coding.SetupChange, offer *Offer) *Test {
 		Change: change, Offer: offer, Place: place, Model: skillsuite.Model, Folder: folderOf(place.Data, change), Runs: place.runs(change),
 		AtOnce: 3, Say: func(string) {},
 	}
+}
+
+// UseClaude lets this Claude Code do the runs. Before them it tries the checks, which asks no model.
+func (t *Test) UseClaude(program string) {
+	t.Claude, t.Do, t.Try, t.Works = program, skillsuite.Claude, skilltest.Try, skilltest.Works
 }
 
 func folderOf(data string, change *coding.SetupChange) string {
