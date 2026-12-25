@@ -762,6 +762,69 @@ func (q *Queries) ListSessionRows(ctx context.Context) ([]ListSessionRowsRow, er
 	return items, nil
 }
 
+const listSessionsWithText = `-- name: ListSessionsWithText :many
+SELECT sessions.id FROM sessions
+WHERE EXISTS (
+    SELECT 1 FROM sources
+    CROSS JOIN texts ON texts.source = sources.id
+    LEFT JOIN requests ON texts.role = 'prompt' AND requests.source = texts.source AND requests.number = texts.n
+    LEFT JOIN steps ON texts.role <> 'prompt' AND steps.source = texts.source AND steps.seq = texts.n
+    JOIN messages ON messages.id = coalesce(requests.message, steps.message)
+    WHERE sources.session = sessions.id
+      AND texts.role IN ('prompt', 'input', 'output')
+      AND (contains_text(texts.text, CAST(?1 AS TEXT))
+           OR (CAST(?2 AS TEXT) IS NOT NULL AND texts.role = 'input' AND contains_text(texts.text, CAST(?2 AS TEXT))))
+      AND (texts.role <> 'prompt' OR sources.subagent_id = '')
+      AND messages.counted_in IS NULL)
+  AND sessions.id IN (/*SLICE:sessions*/?)
+`
+
+type ListSessionsWithTextParams struct {
+	Plain    string
+	Escaped  *string
+	Sessions []int64
+}
+
+// Which of these sessions have a prompt, an answer, an input or an output that contains the text. It ends at
+// the first one in each session. An inherited text counts in the session that owns it. The arguments
+// are in lower case. An input is mostly JSON, which has a quote or a line end only in its escaped form,
+// and escaped is NULL when that is equal. CROSS JOIN reads the texts first, and looks up the rest only for
+// those that match.
+func (q *Queries) ListSessionsWithText(ctx context.Context, arg ListSessionsWithTextParams) ([]int64, error) {
+	query := listSessionsWithText
+	var queryParams []interface{}
+	queryParams = append(queryParams, arg.Plain)
+	queryParams = append(queryParams, arg.Escaped)
+	if len(arg.Sessions) > 0 {
+		for _, v := range arg.Sessions {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:sessions*/?", strings.Repeat(",?", len(arg.Sessions))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:sessions*/?", "NULL", 1)
+	}
+	rows, err := q.query(ctx, nil, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []int64{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listSkillOpenings = `-- name: ListSkillOpenings :many
 SELECT sources.session, steps.skill, steps.kind, steps.started_at FROM steps
 JOIN sources ON sources.id = steps.source
@@ -1149,8 +1212,8 @@ LEFT JOIN steps ON texts.role <> 'prompt' AND steps.source = texts.source AND st
 JOIN messages ON messages.id = coalesce(requests.message, steps.message)
 WHERE sources.session = ?1
   AND texts.role IN ('prompt', 'input', 'output')
-  AND (instr(lower(texts.text), ?2) > 0
-       OR (texts.role = 'input' AND instr(lower(texts.text), CAST(?3 AS TEXT)) > 0))
+  AND (contains_text(texts.text, CAST(?2 AS TEXT))
+       OR (CAST(?3 AS TEXT) IS NOT NULL AND texts.role = 'input' AND contains_text(texts.text, CAST(?3 AS TEXT))))
   AND (texts.role <> 'prompt' OR sources.subagent_id = '')
   AND messages.counted_in IS NULL
 ORDER BY texts.at, texts.source, texts.n, texts.role
@@ -1209,22 +1272,24 @@ SELECT sources.session, count(*) AS total, texts.source, texts.role, texts.n,
            WHEN texts.role = 'prompt' THEN 0
            WHEN steps.kind = 'LLM' THEN 10000000000000000
            ELSE 20000000000000000 END) AS INTEGER) AS best
-FROM texts
-CROSS JOIN sources ON sources.id = texts.source
+FROM sources
+CROSS JOIN texts ON texts.source = sources.id
 LEFT JOIN requests ON texts.role = 'prompt' AND requests.source = texts.source AND requests.number = texts.n
 LEFT JOIN steps ON texts.role <> 'prompt' AND steps.source = texts.source AND steps.seq = texts.n
 JOIN messages ON messages.id = coalesce(requests.message, steps.message)
 WHERE texts.role IN ('prompt', 'input', 'output')
-  AND (instr(lower(texts.text), ?1) > 0
-       OR (texts.role = 'input' AND instr(lower(texts.text), CAST(?2 AS TEXT)) > 0))
+  AND (contains_text(texts.text, CAST(?1 AS TEXT))
+       OR (CAST(?2 AS TEXT) IS NOT NULL AND texts.role = 'input' AND contains_text(texts.text, CAST(?2 AS TEXT))))
   AND (texts.role <> 'prompt' OR sources.subagent_id = '')
   AND messages.counted_in IS NULL
+  AND sources.session IN (/*SLICE:sessions*/?)
 GROUP BY sources.session
 `
 
 type SearchSessionsParams struct {
-	Plain   string
-	Escaped *string
+	Plain    string
+	Escaped  *string
+	Sessions []int64
 }
 
 type SearchSessionsRow struct {
@@ -1239,14 +1304,23 @@ type SearchSessionsRow struct {
 	Best       int64
 }
 
-// The sessions with a prompt, an answer, an input or an output that contains the text, with the
-// number of these texts and the best one: a prompt, else an answer, else the first one. SQLite
-// takes the columns without an aggregate from the row of min(). An inherited text counts in the
-// session that owns it. The arguments are in lower case. An input is mostly JSON, which has a
-// quote or a line end only in its escaped form; escaped is NULL when that is equal. CROSS JOIN reads the texts first, and looks up the rest
-// only for those that match.
+// The number of texts in each of these sessions that contain the text, as in ListSessionsWithText, and the
+// best one: a prompt, else an answer, else the first one. SQLite takes the columns without an
+// aggregate from the row of min().
 func (q *Queries) SearchSessions(ctx context.Context, arg SearchSessionsParams) ([]SearchSessionsRow, error) {
-	rows, err := q.query(ctx, q.searchSessionsStmt, searchSessions, arg.Plain, arg.Escaped)
+	query := searchSessions
+	var queryParams []interface{}
+	queryParams = append(queryParams, arg.Plain)
+	queryParams = append(queryParams, arg.Escaped)
+	if len(arg.Sessions) > 0 {
+		for _, v := range arg.Sessions {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:sessions*/?", strings.Repeat(",?", len(arg.Sessions))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:sessions*/?", "NULL", 1)
+	}
+	rows, err := q.query(ctx, nil, query, queryParams...)
 	if err != nil {
 		return nil, err
 	}

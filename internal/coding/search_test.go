@@ -2,6 +2,7 @@ package coding
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -131,6 +132,36 @@ func TestSearch_InheritedText(t *testing.T) {
 	assert.Equal(t, []string{"first"}, idsOf(search(t, db, "the zebra")))
 }
 
+// The search leaves out the sessions that another filter leaves out, and says all the same where the text is
+// in one that has it in its title too.
+func TestSearch_WithFilters(t *testing.T) {
+	db, ctx := openTestDB(t), context.Background()
+	keepText(t, db)
+	for i := range 70 { // More than the search reads in one query.
+		h := newHistory("/home/dev/shop", start.Add(time.Duration(i)*time.Hour)).prompt("Look").answer(1).say(agentlog.Output, "A Zebra.")
+		store(t, db, mainFile(fmt.Sprint("s", i)), &h.Batch)
+	}
+	named := newHistory("/home/dev/shop", start.Add(100*time.Hour)).prompt("The zebra").answer(1).say(agentlog.Output, "Another zebra.")
+	store(t, db, mainFile("named"), &named.Batch)
+
+	page, err := db.Sessions(ctx, &SessionQuery{Text: "zebra", Limit: 40})
+	require.NoError(t, err)
+	assert.Equal(t, 71, page.Total)
+	require.Len(t, page.Sessions, 40)
+	assert.Equal(t, "named", page.Sessions[0].ID)
+	for i, session := range page.Sessions {
+		require.NotNil(t, session.Found, session.ID)
+		assert.Equal(t, map[bool]int{true: 2, false: 1}[i == 0], session.Found.Total, session.ID)
+	}
+	late, err := db.Sessions(ctx, &SessionQuery{Text: "zebra", Limit: 40, Filter: Filter{From: start.Add(68 * time.Hour)}})
+	require.NoError(t, err)
+	assert.Equal(t, []string{"named", "s69", "s68"}, idsOf(late.Sessions))
+	counts, err := db.Sessions(ctx, &SessionQuery{Text: "zebra"})
+	require.NoError(t, err)
+	assert.Equal(t, 71, counts.Total)
+	assert.Empty(t, counts.Sessions)
+}
+
 func TestSearch_HiddenText(t *testing.T) {
 	db := openTestDB(t)
 	keepText(t, db)
@@ -157,17 +188,15 @@ func FuzzNeedle(f *testing.F) {
 	})
 }
 
-// The text can go between the look for the places and the look at them.
+// The text can go between the search for the sessions and the look at them.
 func TestSearch_TextThatIsGone(t *testing.T) {
 	db, ctx := openTestDB(t), context.Background()
 	keepText(t, db)
 	shop := newHistory("/home/dev/shop", start).prompt("A zebra").answer(1).say(agentlog.Output, "The zebra.")
 	store(t, db, mainFile("shop"), &shop.Batch)
-	found, err := db.searchSessions(ctx, "zebra")
-	require.NoError(t, err)
 	sessions := search(t, db, "zebra")
 	require.NoError(t, db.ChangeSettings(ctx, SettingsChange{HideText: ptr(true)}))
 	sessions[0].Found = nil
-	require.NoError(t, db.addFound(ctx, sessions, "zebra", found))
+	require.NoError(t, db.addFound(ctx, sessions, "zebra"))
 	assert.Nil(t, sessions[0].Found)
 }
