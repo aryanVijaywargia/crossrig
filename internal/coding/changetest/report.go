@@ -226,7 +226,7 @@ func (r *Report) Says() []string {
 // RightMeans says how the runs are judged.
 func (r *Report) RightMeans() string {
 	how := "its last test, build or lint after that passed"
-	if r.Rule >= rule {
+	if r.Rule >= 2 {
 		how = "the check of the task passes with its work. That shows that the work broke nothing which the check sees"
 	}
 	return "Right means: Claude Code came to its end, changed files, and " + how + ". Whether the result is what you wanted, nobody looked at."

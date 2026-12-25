@@ -354,7 +354,7 @@ func TestPrepare_OneIll(t *testing.T) {
 	}
 	breaks = true
 	test, err := start()
-	require.NoError(t, err)
+	require.ErrorContains(t, err, "only 2 of 3 tasks can run")
 	assert.Len(t, test.Requests, 3, "the check of the one that it tried does not pass any more")
 	assert.Len(t, test.leftOut, 1)
 	works = false

@@ -109,6 +109,19 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 	}
 	n := len(t.Requests)
 	t.Unseen = t.unseen(t.past) // A request with the problem can be gone.
+	judged := 0
+	for i := range t.Requests {
+		if t.Requests[i].Passed || t.Requests[i].needsWork {
+			judged++
+		}
+	}
+	if t.Try != nil && n >= verdict.FewestRequests && judged < verdict.FewestRequests {
+		const why = "the check of only %d of %d tasks can run in a closed copy, so these runs can't say if earlier work still succeeds with the line"
+		if t.Unseen != "" {
+			return fmt.Errorf("%w: "+why+", and they will most likely not show the problem either", ErrNoTest, judged, n)
+		}
+		t.Unseen = strings.ToUpper(why[:1]) + fmt.Sprintf(why[1:], judged, n) + ". They only say if the problem came up less often."
+	}
 	if t.Try != nil {
 		if err := t.noteStart(n < verdict.FewestRequests); err != nil {
 			return err
@@ -123,6 +136,9 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 	}
 	return nil
 }
+
+// errNeedsWork is for the check of a request that can need a test or a folder that its work made.
+var errNeedsWork = errors.New("its check needs the work of the task")
 
 // failure is why a check did not pass.
 type failure struct {
@@ -336,8 +352,8 @@ func (t *Test) check(ctx context.Context, request *Request, job *skilltest.Job) 
 			return &failure{text: text, why: Lacks}, nil
 		}
 		if request.check != "" && !request.Passed && !byLock.MatchString(output) {
-			// It passed after the work of the request, and can need a test or a folder that this work made.
-			return nil, fmt.Errorf("%w: its check needs the work of the task (%s)%s", skilltest.ErrNotTried, short(call.Line), short(reason(output)))
+			// It passed after the work of the request.
+			return nil, fmt.Errorf("%w: %w (%s)%s", skilltest.ErrNotTried, errNeedsWork, short(call.Line), short(reason(output)))
 		}
 		return &failure{text: fmt.Sprintf("its check does not pass in a closed copy, even before a change (%s)%s", short(call.Line), short(reason(output))), why: Fails, isByLock: byLock.MatchString(output)}, nil
 	}

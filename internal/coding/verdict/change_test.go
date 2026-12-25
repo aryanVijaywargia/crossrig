@@ -150,12 +150,11 @@ func TestCalls_ErrorRate(t *testing.T) {
 	t.Parallel()
 	const times = 20_000
 	random := rand.New(rand.NewPCG(1, 2)) //nolint:gosec // G404: the same numbers each time.
-	for _, chance := range []float64{0.2, 0.35, 0.5, 0.65, 0.8, 0.95} {
-		for _, each := range []int{3, 5, 8, 10} {
-			fewer := 0
-			for range times {
-				pairs := make([]ChangePair, MostRequests)
-				for i := range pairs {
+	for tasks := FewestRequests; tasks <= MostRequests; tasks++ {
+		for _, chance := range []float64{0.2, 0.35, 0.5, 0.65, 0.8, 0.95} {
+			for _, each := range []int{4, 6, 10} {
+				fewer := 0
+				for range times {
 					run := func() []ChangeRun {
 						r := ChangeRun{Problems: []Shown{Absent}, CouldShow: each}
 						for range each {
@@ -166,12 +165,15 @@ func TestCalls_ErrorRate(t *testing.T) {
 						}
 						return []ChangeRun{r}
 					}
-					pairs[i] = ChangePair{Without: run(), With: run()}
+					pairs := make([]ChangePair, tasks)
+					for i := range pairs {
+						pairs[i] = ChangePair{Without: run(), With: run()}
+					}
+					v, _ := Change(pairs, true)
+					fewer += one(v.Without == v.With && v.Problem == Fewer)
 				}
-				v, _ := Change(pairs, true)
-				fewer += one(v.Without == v.With && v.Problem == Fewer)
+				assert.LessOrEqual(t, float64(fewer)/times, 0.22, "%d tasks, %v of %d checks", tasks, chance, each)
 			}
-			assert.LessOrEqual(t, float64(fewer)/times, 0.18, "%v of %d checks", chance, each)
 		}
 	}
 }

@@ -135,7 +135,7 @@ func (t *Test) tryAll(ctx context.Context, some []Request, known *tries, first i
 			whys[one.at] = one.why
 			switch {
 			case errors.Is(one.err, skilltest.ErrNotTried): // It says nothing about the task.
-				untried[one.at] = true
+				untried[one.at], some[one.at].needsWork = true, errors.Is(one.err, errNeedsWork)
 				if errors.Is(one.err, skilltest.ErrNoStart) {
 					t.noStart = one.err
 				}

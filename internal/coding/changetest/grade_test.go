@@ -2,6 +2,7 @@ package changetest
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -58,6 +59,7 @@ func TestPlay_Grades(t *testing.T) {
 		"its check takes too long after it":      {calls: []call{edit, bash("go test ./...")}, writes: brokenName, try: trySlow, want: Unclear},
 		"nobody can check":                       {calls: []call{edit, badTest}, writes: "cart.go", want: Unclear},
 		"it changed nothing":                     {calls: []call{bash("go test ./...")}, try: tryBroken, want: Wrong},
+		"Git ignores what it changed":            {calls: []call{edit}, try: tryBroken, want: Unclear},
 		"it changed nothing, and was refused":    {calls: []call{bash("go test ./...")}, try: tryBroken, lock: 1, want: Unclear},
 		"our time was over":                      {calls: []call{edit, badTest}, end: skilltest.EndTime, writes: brokenName, try: tryBroken, want: Unclear},
 		"our time was over after a passed check": {calls: []call{edit, bash("go test ./...")}, end: skilltest.EndTime, writes: "cart.go", try: tryBroken, want: Unclear},
@@ -127,7 +129,7 @@ func TestGrade_Again(t *testing.T) {
 			times++
 			return answers[times-1], nil
 		}
-		require.NoError(t, test.grade(t.Context(), &r, true, request, job))
+		require.NoError(t, test.grade(t.Context(), &r, true, attempt(0), request, job))
 		return r, times
 	}
 	bad, good, leaks := attempt(0, badTest), attempt(0, bash("go test ./tax")), attempt(0)
@@ -139,4 +141,25 @@ func TestGrade_Again(t *testing.T) {
 	assert.Equal(t, skilltest.Result{}, r, "wrong")
 	r, _ = grade(leaks)
 	assert.Equal(t, skilltest.SawSecret, r.Broken)
+}
+
+// TestPrepare_NoJudge has checks that nobody can run, so no run could be right.
+func TestPrepare_NoJudge(t *testing.T) {
+	t.Parallel()
+	w := newWorld(t, 3, nil)
+	no := func(context.Context, *skilltest.Job, []string) (*skilltest.Attempt, error) {
+		return nil, fmt.Errorf("%w: another server", skilltest.ErrNotTried)
+	}
+	test := newTest(t, w, careful)
+	test.Try = no
+	_, err := test.Prepare(t.Context(), false)
+	require.NoError(t, err)
+	assert.Equal(t, "The check of only 0 of 3 tasks can run in a closed copy, so these runs can't say if earlier work still succeeds with the line. They only say if the problem came up less often.", test.Unseen)
+	require.NoError(t, test.Close())
+	test = newTest(t, w, careful)
+	test.Try, test.Faults = no, nil
+	_, err = test.Prepare(t.Context(), false)
+	require.ErrorIs(t, err, ErrNoTest)
+	require.ErrorContains(t, err, "will most likely not show the problem either")
+	require.NoError(t, test.Close())
 }

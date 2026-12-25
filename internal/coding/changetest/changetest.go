@@ -61,6 +61,8 @@ type Request struct {
 	// Like the text they are not in the files of a test, and goOn gets them again.
 	check string
 	files []string
+	// needsWork is true when the check failed before the first run for want of the work, so it can still pass after it.
+	needsWork bool
 }
 
 // Text is what the person asked for, or what the commit says.

@@ -149,7 +149,7 @@ func (t *Test) goOn(ctx context.Context, isAgain bool) error {
 			return err
 		}
 		isPlan := done > 0 && json.Unmarshal(data, &was) == nil
-		if isPlan && isAgain && (was.Model != now.Model || slices.ContainsFunc(was.Requests, func(r Request) bool { return t.isSkipped(&r) })) {
+		if isPlan && isAgain && (was.Model != now.Model || was.Rule != rule || slices.ContainsFunc(was.Requests, func(r Request) bool { return t.isSkipped(&r) })) {
 			number, err := strconv.Atoi(filepath.Base(t.started))
 			if err != nil {
 				return err
@@ -542,7 +542,7 @@ func (t *Test) one(ctx context.Context, spec skilltest.Spec) (*skilltest.Result,
 		r.Unclear = true
 		return r, nil //nolint:nilerr // The run is done and paid for, and only its result is not known.
 	}
-	if err := t.grade(ctx, r, len(skilltest.Changed(before, after)) > 0, &t.Requests[number-1], job); err != nil {
+	if err := t.grade(ctx, r, len(skilltest.Changed(before, after)) > 0, a, &t.Requests[number-1], job); err != nil {
 		return nil, err
 	}
 	return r, nil
@@ -610,10 +610,12 @@ func noEnd(r *skilltest.Result) {
 // grade says if a run that came to its end did its work. Only the check of the task decides, in the copy of the run. What the
 // agent ran itself does not: it can be the whole test suite, of which a part never works behind the lock, and it can be from
 // before the last change.
-func (t *Test) grade(ctx context.Context, r *skilltest.Result, hasChanged bool, request *Request, job *skilltest.Job) error {
+func (t *Test) grade(ctx context.Context, r *skilltest.Result, hasChanged bool, a *skilltest.Attempt, request *Request, job *skilltest.Job) error {
 	mayBeLock := r.Refused > 0
-	if !hasChanged {
-		r.Unclear = mayBeLock
+	if !hasChanged { // Git can ignore the file that a tool changed.
+		r.Unclear = mayBeLock || slices.ContainsFunc(a.Calls, func(c *skilltest.Call) bool {
+			return !c.Failed && slices.Contains([]string{"Edit", "Write", "NotebookEdit"}, c.Tool)
+		})
 		return nil
 	}
 	if t.Try == nil {
