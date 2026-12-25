@@ -105,7 +105,7 @@ it('leaves out a week without a session in the line of the weeks', () => {
 it('makes two letters of any project name', () => {
   expect(['harbor-api', 'crossrig', 'x', '~', 'my_notes.2026'].map(lettersOf)).toEqual([
     'HA',
-    'CO',
+    'CR',
     'X',
     '?',
     'MN',
