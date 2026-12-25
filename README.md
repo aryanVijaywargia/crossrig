@@ -6,6 +6,8 @@ Set your coding agents up properly, whichever ones you use.
 
 [Why Crossrig](#why-crossrig) • [How it works](#how-it-works) • [Install](#install) • [Connect your agent](#connect-your-agent) • [Test a skill or a rule](#test-a-skill-or-a-rule) • [Commands](#everyday-commands) • [Your data](#your-data)
 
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/aryanVijaywargia/crossrig@main/assets/crossrig-intro.mp4"><img src="./assets/crossrig-intro.webp" width="640" title="Watch with sound" alt="Animation in one continuous shot, with made-up sessions. The Crossrig mark opens into seven lines, one for each coding agent: Claude Code, Codex, OpenCode, Antigravity, Pi, Grok and Cursor. Their past sessions appear as dots, and those where something went wrong turn red. One problem comes closer: a check fails, but your agent sees no error, in 11 of 20 sessions of Claude Code. The agent ran go test with a pipe to tail, it printed FAIL, and the agent got exit code 0. Crossrig shows the line to add to CLAUDE.md, a click adds it, and Undo stands next to it. Then it counts again: 11 of 20 sessions before, 1 of 16 since then. One set of rules reaches Claude Code, Codex, OpenCode and Antigravity, and two skills that nobody uses fade. The lines close into the mark, with the line: Set your coding agents up properly." /></a></p>
+
 Crossrig is a free, open-source tool that reads the past sessions of your coding agents, shows you what keeps going wrong, and helps you fix the setup behind it: your rules, your skills and your MCP servers. It's one program that runs on your own computer, and there's no account to make.
 
 It reads Claude Code, Codex, OpenCode, Antigravity, Pi, Grok and Cursor.
