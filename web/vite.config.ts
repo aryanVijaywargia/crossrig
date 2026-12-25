@@ -10,14 +10,6 @@ export default defineConfig({
         target: 'http://127.0.0.1:8080',
         changeOrigin: true,
       },
-      '/v1': {
-        target: 'http://127.0.0.1:8080',
-        changeOrigin: true,
-      },
-      '/ws': {
-        target: 'ws://127.0.0.1:8080',
-        ws: true,
-      },
     },
   },
   build: {
@@ -29,6 +21,6 @@ export default defineConfig({
     globals: true,
     passWithNoTests: true,
     setupFiles: ['./src/test/setup.ts'],
-    exclude: ['e2e/**', 'e2e-ai/**', 'node_modules/**'],
+    exclude: ['e2e/**', 'node_modules/**'],
   },
 });

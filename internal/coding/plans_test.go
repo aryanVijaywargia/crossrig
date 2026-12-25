@@ -21,7 +21,7 @@ func TestSlowQueriesUseAnIndex(t *testing.T) {
 	defer db.Close()
 	var source []byte
 	for _, name := range []string{"answers", "read"} {
-		queries, err := os.ReadFile("../../db/platform/queries/coding/" + name + ".sql")
+		queries, err := os.ReadFile("../../db/queries/" + name + ".sql")
 		require.NoError(t, err)
 		source = append(source, queries...)
 	}

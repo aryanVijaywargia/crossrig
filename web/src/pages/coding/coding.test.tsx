@@ -5,7 +5,6 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import {
   createMemoryRouter,
   createRoutesFromElements,
-  Route,
   RouterProvider,
 } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,7 +23,6 @@ import { CHANGE_TEXT } from './fixture/findings';
 import { REPOSITORIES } from './fixture/plans';
 import { createSampleApi } from './fixture/sampleApi';
 import { sampleSkillTests } from './fixture/skillTests';
-import { StartPage } from './StartPage';
 import { periodStart, type Period } from './view';
 import {
   draftPath,
@@ -65,11 +63,7 @@ afterEach(() => vi.useRealTimers());
 function open(path: string, api: CodingApi = createSampleApi()) {
   const router = createMemoryRouter(
     createRoutesFromElements(
-      <>
-        <Route path="/" element={<StartPage />} />
-        <Route path="/traces" element={<p>The traces</p>} />
-        <Route path="/agents">{codingRoutes}</Route>
-      </>
+      codingRoutes
     ),
     { initialEntries: [path] }
   );
@@ -160,13 +154,6 @@ describe('the first visit', () => {
       await user.click(await screen.findByRole('checkbox', { name: agent }));
     }
     expect(screen.getByRole('button', { name: 'Read my sessions' })).toBeDisabled();
-  });
-
-  it('is not the start page until then', async () => {
-    const before = open('/', createSampleApi({ firstVisit: true }));
-    await waitFor(() => expect(before.router.state.location.pathname).toBe('/traces'));
-    const after = open('/');
-    await waitFor(() => expect(after.router.state.location.pathname).toBe('/agents'));
   });
 });
 
@@ -455,7 +442,7 @@ describe('Home', () => {
     api.getStatus = never;
     open('/agents', api);
     expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('link', { name: 'Continua, coding agents' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Continua, home' })).toBeInTheDocument();
   });
 
   it('says when the history of all time did not come, and asks again', async () => {

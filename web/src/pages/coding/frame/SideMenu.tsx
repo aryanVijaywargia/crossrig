@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Activity, Monitor, type LucideIcon } from 'lucide-react';
+import { Monitor, type LucideIcon } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { Switch } from '../kit';
 import { SECTION_ICONS } from '../sections';
@@ -49,9 +49,6 @@ export function SideMenu() {
         </div>
         <Section to={PATHS.settings} icon={SECTION_ICONS.settings}>
           Settings
-        </Section>
-        <Section to="/traces" icon={Activity}>
-          Traces and engine
         </Section>
         <div className={`${ROW} !text-fg-3`} title="The machine whose sessions you see">
           <Monitor aria-hidden="true" strokeWidth={1.75} className="h-4 w-4 shrink-0" />

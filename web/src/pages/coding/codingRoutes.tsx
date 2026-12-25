@@ -15,30 +15,30 @@ import { SuggestionsPage } from './suggestions/SuggestionsPage';
 import { ToolsPage } from './tools/ToolsPage';
 import { PATHS } from './words';
 
-/** The routes below `/agents`, the coding agents section, which has a frame of its own. */
+/** The pages. All but the first visit share one frame. */
 export const codingRoutes = (
   <Route element={<CodingFrame />}>
-    <Route index element={<HomePage />} />
-    <Route path="sessions" element={<CodingSessionsPage />} />
-    <Route path="sessions/:id" element={<CodingSessionPage />} />
-    <Route path="skills/:name?" element={<SkillsPage />} />
-    <Route path="tools" element={<ToolsPage />} />
-    <Route path="evals" element={<EvalsPage />} />
-    <Route path="suggestions" element={<SuggestionsPage />} />
-    <Route path="suggestions/done" element={<SuggestionsPage />} />
-    <Route path="suggestions/:id" element={<FindingPage />} />
-    <Route path="suggestions/:id/skill" element={<DraftPage kind="skill" />} />
-    <Route path="suggestions/:id/eval" element={<DraftPage kind="eval" />} />
-    <Route path="one-setup/:project" element={<OneSetupPage />} />
-    <Route path="clean-up" element={<Navigate replace to={PATHS.switchOff} />} />
-    <Route path="changes" element={<Navigate replace to={PATHS.done} />} />
-    <Route path="connect" element={<ConnectPage />} />
-    <Route path="settings" element={<CodingSettingsPage />} />
+    <Route path="/agents" element={<HomePage />} />
+    <Route path="/agents/sessions" element={<CodingSessionsPage />} />
+    <Route path="/agents/sessions/:id" element={<CodingSessionPage />} />
+    <Route path="/agents/skills/:name?" element={<SkillsPage />} />
+    <Route path="/agents/tools" element={<ToolsPage />} />
+    <Route path="/agents/evals" element={<EvalsPage />} />
+    <Route path="/agents/suggestions" element={<SuggestionsPage />} />
+    <Route path="/agents/suggestions/done" element={<SuggestionsPage />} />
+    <Route path="/agents/suggestions/:id" element={<FindingPage />} />
+    <Route path="/agents/suggestions/:id/skill" element={<DraftPage kind="skill" />} />
+    <Route path="/agents/suggestions/:id/eval" element={<DraftPage kind="eval" />} />
+    <Route path="/agents/one-setup/:project" element={<OneSetupPage />} />
+    <Route path="/agents/clean-up" element={<Navigate replace to={PATHS.switchOff} />} />
+    <Route path="/agents/changes" element={<Navigate replace to={PATHS.done} />} />
+    <Route path="/agents/connect" element={<ConnectPage />} />
+    <Route path="/agents/settings" element={<CodingSettingsPage />} />
     <Route
       path="*"
       element={
         <NotHere title="Page not found" linkLabel="Home" linkTo={PATHS.home}>
-          The coding agents have no page at this address.
+          Continua has no page at this address.
         </NotHere>
       }
     />

@@ -14,9 +14,8 @@ interface PageErrorBoundaryState {
 
 /**
  * Catches a render error in one page and shows it with a Retry button, so the
- * console frame stays up instead of the whole app unmounting to a blank page
- * (#320). A new resetKey clears the error. AppShell makes it from the path and the
- * project, because a key alone does not change between the chats of Investigate.
+ * frame stays up instead of the whole app unmounting to a blank page. A new
+ * resetKey clears the error.
  */
 export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErrorBoundaryState> {
   state: PageErrorBoundaryState = { failed: false, message: '' };

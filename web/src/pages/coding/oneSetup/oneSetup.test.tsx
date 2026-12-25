@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import {
   createMemoryRouter,
   createRoutesFromElements,
-  Route,
   RouterProvider,
 } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,7 +27,7 @@ const sample = () => createSampleApi({ twoSetups: true });
 
 function open(path: string, api: CodingApi = sample()) {
   const router = createMemoryRouter(
-    createRoutesFromElements(<Route path="/agents">{codingRoutes}</Route>),
+    createRoutesFromElements(codingRoutes),
     { initialEntries: [path] }
   );
   render(

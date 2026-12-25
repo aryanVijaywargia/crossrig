@@ -17,7 +17,6 @@ import {
   MAIN_ACTION,
   PAGE,
   PageTitle,
-  QUIET_ACTION,
   STACK,
   Waiting,
 } from '../kit';
@@ -45,7 +44,7 @@ const RAIL_HEAD = 'flex h-8 items-center gap-1 pl-2 max-[1103px]:h-10';
 const BAR = 'min-h-[53px] border-b border-line bg-ground';
 
 /**
- * The frame of the coding agents section: the side menu, the filters, and one page. Nothing is
+ * The frame of the pages: the side menu, the filters, and one page. Nothing is
  * read or shown before the consent.
  */
 export function CodingFrame() {
@@ -77,9 +76,6 @@ export function CodingFrame() {
       <header className="flex h-[53px] items-center gap-3 border-b border-line bg-rail px-3 md:px-6">
         <Brand />
         <span className="flex-1" />
-        <Link to="/traces" className={QUIET_ACTION}>
-          Traces and engine
-        </Link>
         <ThemeMenu />
       </header>
       <main>
@@ -89,11 +85,7 @@ export function CodingFrame() {
           <div className={ONE_CARD_PAGE}>
             {status ? (
               <Card className="!p-4 md:!p-6">
-                <PageTitle>
-                  {status.state === 'failed'
-                    ? 'Coding agents could not open'
-                    : 'Not available here'}
-                </PageTitle>
+                <PageTitle>Continua could not open its data</PageTitle>
                 <p className="m-0 mt-1.5 text-fg-2 [overflow-wrap:anywhere]">{status.message}</p>
               </Card>
             ) : (
@@ -273,8 +265,8 @@ function Section({ goneSince, status }: { goneSince?: Date; status: CodingStatus
 function Brand() {
   return (
     <Link
-      to="/agents"
-      aria-label="Continua, coding agents"
+      to={PATHS.home}
+      aria-label="Continua, home"
       className="flex min-h-[28px] items-center gap-2 rounded-[6px] text-sm font-semibold text-fg [&_svg]:h-5 [&_svg]:w-5"
     >
       <BrandMark />

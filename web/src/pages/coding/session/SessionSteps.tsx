@@ -8,7 +8,7 @@ import type {
 } from '../../../api/coding';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { formatTokens } from '../../../utils/format';
-import { isTypingTarget } from '../../traces/keyboard';
+import { isTypingTarget } from '../../../utils/keyboard';
 import { Card, QUIET_ACTION, TEXT_LINK } from '../kit';
 import { useCodingRequestText } from '../queries';
 import { SearchBox } from '../SearchBox';

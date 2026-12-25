@@ -3,7 +3,7 @@ import { ArrowDown } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { CodingSession, CodingSessionSort } from '../../../api/coding';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
-import { isTypingTarget } from '../../traces/keyboard';
+import { isTypingTarget } from '../../../utils/keyboard';
 import { useModelColor } from '../home/useHomeChart';
 import { Dot, NUMBER, TD, TH } from '../kit';
 import { MatchText } from '../parts';
