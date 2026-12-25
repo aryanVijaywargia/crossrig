@@ -149,7 +149,7 @@ You can also test a line that Crossrig added to a project's CLAUDE.md, or to its
 
 **Where is it?** In one SQLite file on your computer, `~/.crossrig/coding.db`, with the files of your tests and repairs beside it. Set `CROSSRIG_HOME` to use another folder. Your agent needs to know that folder too: the page **Connect an agent** shows how.
 
-**What leaves my computer?** Crossrig itself sends nothing anywhere. Text reaches a model provider only through your own agent: what Crossrig answers when the agent asks it, and what Claude Code reads when you start a test, or press a button that lets it repair, compare or write something. That can include files of your project.
+**What leaves my computer?** Crossrig itself sends nothing anywhere. Text reaches a model provider only through your own agent: what Crossrig answers when the agent asks it, and what Claude Code (or Codex, for a line in an AGENTS.md) reads when you start a test, or press a button that lets it repair, compare or write something. That can include files of your project.
 
 **Are secrets hidden?** Crossrig masks the passwords, tokens and keys that it recognises before it stores text from a session. It can't know every form of a secret, so read a session before you share it. If you'd rather keep no text of your sessions, choose **Store no text** on the first page or in Settings. When Crossrig changes one of your files, it keeps the old text of that part or file, so that you can undo it.
 
@@ -180,7 +180,7 @@ You can also test a line that Crossrig added to a project's CLAUDE.md, or to its
 Crossrig is young. The pages, the suggestions, the MCP server and the tests of skills and rules work today. This is what it can't do yet, or what we haven't tried:
 
 - **Agents.** Claude Code and Codex are the best supported. Cursor's histories have no results and no token counts, so Crossrig can say less there. The readers for Cursor, Grok and Pi were only tested with made-up sessions.
-- **Repairs and tests** run with Claude Code only. Tests with a real model were only tried on macOS.
+- **Repairs and skill tests** run with Claude Code only. A line that Crossrig added is tested with Claude Code or Codex. Tests with a real model were only tried on macOS, and none with Codex yet.
 - **Windows** isn't tested, and repairs and tests are switched off there.
 - **Other computers.** Crossrig sees only the sessions on the computer it runs on.
 
