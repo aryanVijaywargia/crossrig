@@ -190,6 +190,9 @@ func (k *Known) look(t *Test, last *time.Time) error {
 	}
 	t.place(n)
 	info, err := os.Stat(filepath.Join(t.Folder, markName))
+	if errors.Is(err, fs.ErrNotExist) {
+		info, err = os.Stat(filepath.Join(t.Folder, oldMarkName))
+	}
 	if err != nil {
 		return fmt.Errorf("read the test %s: %w", k.Name, err)
 	}
@@ -252,7 +255,7 @@ func (k *Known) keep(reports []Report) {
 
 // reportsIn reads all reports of a test, the newest first, and the models that have runs. A damaged one is left out.
 func reportsIn(folder string) (reports []Report, models []string, err error) {
-	marks, err := globIn(folder, "*/"+markName)
+	marks, err := marksIn(folder, "*")
 	if err != nil {
 		return nil, nil, err
 	}

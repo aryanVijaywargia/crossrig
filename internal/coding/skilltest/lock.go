@@ -56,7 +56,7 @@ const longestTemp = 28
 var (
 	privateConfig = []string{"projects", "plugins", "history.jsonl", ".credentials.json", "settings.json", "remote-settings.json", "file-history", "todos"}
 	private       = []string{
-		".claude.json", ".codex", ".agents", ".crossrig", ".ssh", ".aws", ".azure", ".okta", ".gnupg", ".vault-token",
+		".claude.json", ".codex", ".agents", ".crossrig", ".continua", ".ssh", ".aws", ".azure", ".okta", ".gnupg", ".vault-token",
 		".terraform.d", ".terraformrc", ".npmrc", ".pypirc", ".netrc", ".git-credentials", ".config/gh", ".config/gcloud",
 		".pgpass", ".gitconfig", ".config/git", // Claude Code opens those of Git for each run, and they can have a token.
 		".docker", ".kube",

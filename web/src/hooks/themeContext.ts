@@ -3,8 +3,8 @@ import { createContext } from 'react';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
-export const THEME_STORAGE_KEY = 'isDarkMode';
-export const LEGACY_THEME_STORAGE_KEY = 'crossrig_theme_mode';
+/** Also in index.html, which sets the theme before the first paint. */
+export const THEME_STORAGE_KEY = 'crossrig_theme';
 
 export interface ThemeContextValue {
   mode: ThemeMode;

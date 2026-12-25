@@ -21,6 +21,21 @@ import (
 // markName is in each folder with results, and has the name of the model. Only a folder with it is ours to delete.
 const markName = "made-by-crossrig"
 
+// oldMarkName is the same in the results from the time when Crossrig was a part of Continua.
+const oldMarkName = "made-by-continua"
+
+// marksIn returns the marks in the folders that match the pattern below folder.
+func marksIn(folder, pattern string) (marks []string, err error) {
+	for _, name := range []string{markName, oldMarkName} {
+		found, err := globIn(folder, pattern+"/"+name)
+		if err != nil {
+			return nil, err
+		}
+		marks = append(marks, found...)
+	}
+	return marks, nil
+}
+
 // ErrChanged is for a skill that the person changed during its test.
 var ErrChanged = errors.New("the skill was changed during the test, so new runs would not belong to the old ones; the next start is a new test, or goes on when the skill is as it was before")
 
@@ -90,6 +105,9 @@ func (t *Test) Prepare(ctx context.Context, isAgain bool) (report *Report, err e
 		return nil, fmt.Errorf("make the folder of the test: %w", err)
 	}
 	if err := os.WriteFile(filepath.Join(t.Folder, markName), []byte(t.Model), 0o600); err != nil {
+		return nil, fmt.Errorf("make the folder of the test: %w", err)
+	}
+	if err := os.Remove(filepath.Join(t.Folder, oldMarkName)); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, fmt.Errorf("make the folder of the test: %w", err)
 	}
 	done, err := t.done()

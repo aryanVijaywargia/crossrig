@@ -40,7 +40,7 @@ again with the same name.
 
 // Results are the folders with what all tests came to. data is the folder of Crossrig.
 func Results(data string) (folders []string, err error) {
-	marks, err := globIn(filepath.Join(data, FolderName), "*/*/"+markName)
+	marks, err := marksIn(filepath.Join(data, FolderName), "*/*")
 	for _, mark := range marks {
 		folders = append(folders, filepath.Dir(mark))
 	}

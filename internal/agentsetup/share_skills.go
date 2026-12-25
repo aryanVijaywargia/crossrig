@@ -153,6 +153,8 @@ const (
 	codexSkills  = ".codex/skills"
 	policyFile   = "agents/openai.yaml"
 	asidePrefix  = ".crossrig-"
+	// oldAsidePrefix is from the time when Crossrig was a part of Continua.
+	oldAsidePrefix = ".continua-"
 	// onlyUserPolicy is what says to Codex the same as `disable-model-invocation: true`.
 	onlyUserPolicy = "policy:\n  allow_implicit_invocation: false\n"
 	mostSkillFiles = 200
@@ -772,7 +774,7 @@ func canWrite(folder string) error {
 
 // clean removes the folder that stood in the place of the link. The store has what was in it.
 func (l *SkillLink) clean() {
-	if l.Aside != "" && strings.HasPrefix(filepath.Base(l.Aside), asidePrefix) {
+	if name := filepath.Base(l.Aside); strings.HasPrefix(name, asidePrefix) || strings.HasPrefix(name, oldAsidePrefix) {
 		_ = os.RemoveAll(l.Aside)
 	}
 }

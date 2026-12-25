@@ -422,6 +422,7 @@ func TestForgetAll(t *testing.T) {
 	write(t, data, "skill-tests/notes/example/a.md", "of the person")
 	write(t, data, "skill-tests/notes/0123abcd/runs/a.json", "{}")
 	write(t, data, "skill-tests/notes/0123abcd/made-by-crossrig", "")
+	write(t, data, "skill-tests/notes/1123abcd/made-by-continua", "") // From before the new name.
 	write(t, data, "skill-tests/notes/89abcdef/a.json", "of the person")
 	write(t, data, "0123abcd/a.json", "{}")
 	write(t, project, "0123abcd/a.json", "of the person")
@@ -429,7 +430,7 @@ func TestForgetAll(t *testing.T) {
 	require.NoError(t, os.Symlink(project, filepath.Join(data, "skill-tests", "notes", "4567abcd")))
 	found, err := Results(data)
 	require.NoError(t, err)
-	assert.Equal(t, []string{filepath.Join(data, "skill-tests/notes/0123abcd")}, found)
+	assert.Equal(t, []string{filepath.Join(data, "skill-tests/notes/0123abcd"), filepath.Join(data, "skill-tests/notes/1123abcd")}, found)
 	write(t, data, "change-tests/change_3/lock", "")
 	write(t, data, "change-tests/change_3/1/result.json", "{}")
 	release, err := skilltest.Hold(filepath.Join(data, "change-tests/change_3/lock"))

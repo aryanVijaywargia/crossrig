@@ -128,6 +128,55 @@ func TestList(t *testing.T) {
 	assert.ErrorContains(t, Save(test.Data, "notes", test.Suite), "nobody can read")
 }
 
+// The results of Continua, of which Crossrig was a part, are still there after its data was copied.
+func TestList_OldMark(t *testing.T) {
+	t.Parallel()
+	test := ready(t, true, nil)
+	test.AtOnce = 1
+	isBroken := false
+	test.Do = func(ctx context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
+		a, err := writer(ctx, job)
+		if isBroken {
+			a.Broken = skilltest.Failed
+		}
+		isBroken = true
+		return a, err
+	}
+	require.NoError(t, Save(test.Data, "notes", test.Suite))
+	root := test.Folder
+	prepare := func() {
+		t.Helper()
+		test.Folder = root
+		_, err := test.Prepare(t.Context(), false)
+		require.NoError(t, err)
+	}
+	prepare()
+	_, err := test.Play(t.Context())
+	require.ErrorIs(t, err, skilltest.ErrPaused)
+	require.NoError(t, test.Close())
+	mark, oldMark := filepath.Join(test.Folder, markName), filepath.Join(test.Folder, oldMarkName)
+	require.NoError(t, os.Rename(mark, oldMark))
+	prepare()
+	assert.FileExists(t, mark)
+	assert.NoFileExists(t, oldMark, "one folder has one mark")
+	test.Do = writer
+	_, err = test.Play(t.Context())
+	require.NoError(t, err)
+	require.NoError(t, test.Close())
+
+	know := func() []Known {
+		t.Helper()
+		tests, err := List(test.Data, test.Person.Config)
+		require.NoError(t, err)
+		require.Len(t, tests, 1)
+		return tests
+	}
+	want := know()
+	require.Equal(t, Finished, want[0].State)
+	require.NoError(t, os.Rename(mark, oldMark))
+	assert.Equal(t, want, know())
+}
+
 func TestList_Checked(t *testing.T) {
 	t.Parallel()
 	test := ready(t, true, func(s *Suite) { s.Tasks[0].Wrong = s.Tasks[0].Right })
