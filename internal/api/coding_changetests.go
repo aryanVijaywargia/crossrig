@@ -156,7 +156,7 @@ func writeChangeTestError(w http.ResponseWriter, err error) {
 
 func codingChangeTestResult(r *changetest.Report) *CodingChangeTestResult {
 	return &CodingChangeTestResult{
-		Answer: *codingChangeTestAnswer(r), Says: r.Says(), RightMeans: changetest.RightMeans, Model: r.Model, Runs: r.Runs,
+		Answer: *codingChangeTestAnswer(r), Says: r.Says(), RightMeans: r.RightMeans(), Model: r.Model, Runs: r.Runs,
 		Requests: mapAll(r.Requests, func(request *changetest.RequestResult) CodingChangeTestRow {
 			return CodingChangeTestRow{
 				SessionId: present(request.Session), Commit: present(changetest.ShortID(request.Change)), At: request.At,

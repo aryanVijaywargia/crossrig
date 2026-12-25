@@ -94,7 +94,7 @@ const resultOf = (
     '4 of 4 tasks came out right both with the line and without it.',
   ],
   right_means:
-    'Right means: Claude Code came to its end, changed files, and its last test, build or lint after that passed. Whether the result is what you wanted, nobody looked at.',
+    'Right means: Claude Code came to its end, changed files, and the check of the task passes with its work. That shows that the work broke nothing which the check sees. Whether the result is what you wanted, nobody looked at.',
   model,
   runs: RUNS,
   requests: requests.map(({ at, commit, session_id }) => ({

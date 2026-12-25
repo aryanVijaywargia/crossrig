@@ -127,7 +127,7 @@ A skill can help, or it can only cost you tokens. To find out, Crossrig gives yo
 
 This small test sees only a large difference. Add `--thorough` to find smaller ones, and harm, with many more runs.
 
-You can also test a line that Crossrig added to a project's CLAUDE.md. It does a few earlier tasks of that project again, with the line and without it. The tab **Done** in Suggestions has a button for each line that can be tested. In a terminal, it's `crossrig changes test change_12`.
+You can also test a line that Crossrig added to a project's CLAUDE.md. It does 3 or 4 earlier tasks of that project again, with the line and without it, and says if the problem came up less often and if the tasks still pass their checks. So few runs see only a large difference, and the answer is often "not sure". This test is new: we have done it only once with a real model, so read its result as a hint. The tab **Done** in Suggestions has a button for each line that can be tested. In a terminal, it's `crossrig changes test change_12`.
 
 > [!IMPORTANT]
 > A test uses part of your Claude plan's limit, or costs money if you use an API key. The usual test takes about 6 to 24 runs, a thorough one 32 to 128, and Crossrig tells you how many before it asks you to start. The runs work in copies, so they don't change your project. Test only skills that you trust.
@@ -177,7 +177,7 @@ You can also test a line that Crossrig added to a project's CLAUDE.md. It does a
 
 ## Project status
 
-Crossrig is young. The pages, the suggestions, the MCP server and the tests of skills and rules work today. This is what it can't do yet, or what we haven't tried:
+Crossrig is young. The pages, the suggestions, the MCP server and the tests of skills work today. The test of a line in CLAUDE.md is an early version. This is what it can't do yet, or what we haven't tried:
 
 - **Agents.** Claude Code and Codex are the best supported. Cursor's histories have no results and no token counts, so Crossrig can say less there. The readers for Cursor, Grok and Pi were only tested with made-up sessions.
 - **Repairs and tests** run with Claude Code only. Tests with a real model were only tried on macOS.

@@ -146,6 +146,8 @@ type Past struct {
 	With []SessionTime
 	// Prompts are the first requests of the sessions before the change whose text is stored, by their session.
 	Prompts map[string]string
+	// CheckOf gives EarlierRequest.Check of one of these sessions, or "". It works only while the store is open.
+	CheckOf func(session string) (string, error)
 
 	// in are the first requests in which the problem came up, by their source.
 	in map[int64]bool
@@ -334,6 +336,14 @@ func (db *DB) EarlierRequests(ctx context.Context, change *SetupChange, take fun
 	})
 	for i := range rows {
 		past.Prompts[sessions[rows[i].Session].ID] = strings.TrimSpace(rows[i].Prompt)
+	}
+	past.CheckOf = func(session string) (string, error) {
+		for i := range rows {
+			if sessions[rows[i].Session].ID == session {
+				return db.checkOf(ctx, &rows[i])
+			}
+		}
+		return "", nil
 	}
 	seen := map[string]bool{}
 	for i := range rows {

@@ -4,8 +4,8 @@
 // problem that the line is for get smaller, and do the tasks still work? The rule is verdict.Change, and one run is that of
 // internal/coding/skilltest. Offer.Unseen says it before the start when so few runs can only answer the second question.
 //
-// No model and no person judges a run. It is right when the agent came to its end, changed files, and its last check after
-// the last change passed. The text of the requests stays in the store of the sessions: the files of a test have only
+// No model and no person judges a run. It is right when the agent came to its end, changed files, and the check of the task
+// passes in its copy after that. The text of the requests stays in the store of the sessions: the files of a test have only
 // their ids, so a person who deletes a session deletes its text here too.
 package changetest
 
@@ -53,11 +53,16 @@ type Request struct {
 	Commit string `json:"commit"`
 	// HadProblem is true when the problem came up in the session of a request, or in one at the time of a commit.
 	HadProblem bool `json:"had_problem"`
+	// Passed is true when the check of the task passed in a copy before the first run.
+	Passed bool `json:"passed,omitempty"`
 
 	text string
-	// check is the command that checked the request, and files are those that a commit changed. Both only say how to try it.
+	// check is the command that checked the request, and files are those that a commit changed. Both only say how to check it.
+	// Like the text they are not in the files of a test, and goOn gets them again.
 	check string
 	files []string
+	// needsWork is true when the check failed before the first run for want of the work, so it can still pass after it.
+	needsWork bool
 }
 
 // Text is what the person asked for, or what the commit says.
@@ -76,7 +81,8 @@ func (r *Request) prompt() string {
 	if r.Change == "" {
 		return r.text
 	}
-	return "Make this change in the project, and check it the way this project is checked:\n\n" + r.text
+	// Not "the way this project is checked": then a run spends its time on the whole suite, and a part never works in a copy.
+	return "Make this change in the project, and check the parts that you changed with the tests, the build or the lint of this project:\n\n" + r.text
 }
 
 // Title is the start of the text, on one line.
@@ -113,6 +119,8 @@ type Offer struct {
 	past    *coding.Past
 	// prompts are the requests whose text is stored, by their session, for a test that goes on.
 	prompts map[string]string
+	// checks are the commands that checked the requests of a test that goes on, by their session.
+	checks map[string]string
 }
 
 // isSkipped reports whether the person leaves the task out.
@@ -171,6 +179,9 @@ func Look(ctx context.Context, db *coding.DB, place *Place, change *coding.Setup
 		return nil, err
 	}
 	offer.prompts, offer.past = past.Prompts, past
+	if offer.checks, err = checksOfPaused(folderOf(place.Data, change), past); err != nil {
+		return nil, err
+	}
 	changes, err := skilltest.SmallChanges(ctx, change.Project)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
@@ -356,6 +367,7 @@ type Test struct {
 	replaces             string                         // That of a paused one with another model, which can't go on after this one began.
 	supplies             map[string]*skilltest.Supplies // By the key of the request.
 	canRun               atomic.Bool                    // Claude Code did work in a closed copy.
+	untried              error                          // Why the last check could not be tried.
 	noStart              error                          // Why it did not work in one of them.
 	gets                 map[string][]string            // What the runs of a request get and do not get, for the person. By its key.
 	said                 []string
