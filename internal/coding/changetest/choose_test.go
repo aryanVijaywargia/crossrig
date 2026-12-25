@@ -121,7 +121,8 @@ func TestPrepare_TooFewLeft(t *testing.T) {
 	assert.Equal(t, "The last start came to no run, because only 2 of 3 tasks were left. 1 task was left out: its check does not pass in a closed copy of the project, even before a change.", no)
 
 	test = newTest(t, w, careful)
-	play(t, test) // Without the tries.
+	test.Try = nil
+	play(t, test)
 	no, err = NoStart(w.Data, w.Change)
 	require.NoError(t, err)
 	assert.Empty(t, no)
@@ -418,6 +419,7 @@ func TestTryAll_Says(t *testing.T) {
 	t.Parallel()
 	w := newWorld(t, 3, nil)
 	test := newTest(t, w, careful)
+	test.Try = nil
 	_, err := test.Prepare(t.Context(), false)
 	require.NoError(t, err)
 	require.NoError(t, test.makeReady(t.Context()))

@@ -53,9 +53,12 @@ type Request struct {
 	Commit string `json:"commit"`
 	// HadProblem is true when the problem came up in the session of a request, or in one at the time of a commit.
 	HadProblem bool `json:"had_problem"`
+	// Passed is true when the check of the task passed in a copy before the first run.
+	Passed bool `json:"passed,omitempty"`
 
 	text string
-	// check is the command that checked the request, and files are those that a commit changed. Both only say how to try it.
+	// check is the command that checked the request, and files are those that a commit changed. Both only say how to check it.
+	// Like the text they are not in the files of a test, and goOn gets them again.
 	check string
 	files []string
 }
@@ -114,6 +117,8 @@ type Offer struct {
 	past    *coding.Past
 	// prompts are the requests whose text is stored, by their session, for a test that goes on.
 	prompts map[string]string
+	// checks are the commands that checked the requests of a test that goes on, by their session.
+	checks map[string]string
 }
 
 // isSkipped reports whether the person leaves the task out.
@@ -172,6 +177,9 @@ func Look(ctx context.Context, db *coding.DB, place *Place, change *coding.Setup
 		return nil, err
 	}
 	offer.prompts, offer.past = past.Prompts, past
+	if offer.checks, err = checksOfPaused(folderOf(place.Data, change), past); err != nil {
+		return nil, err
+	}
 	changes, err := skilltest.SmallChanges(ctx, change.Project)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()

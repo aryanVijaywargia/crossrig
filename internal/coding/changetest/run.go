@@ -20,7 +20,6 @@ import (
 
 	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
-	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
@@ -29,6 +28,10 @@ const (
 	mostTurns = 60
 	// mostTime is for a whole test suite too. In the first real test, 15 minutes stopped 2 of 8 runs in the middle of one.
 	mostTime = 30 * time.Minute
+
+	// rule is the number of the way in which grade judges. A change of it gets the next one: a paused test then ends, and an
+	// old report says how its own runs were judged.
+	rule = 2
 
 	lockName   = "lock"
 	planName   = "plan.json"
@@ -39,6 +42,7 @@ const (
 
 // plan is what must stay the same while a test goes on.
 type plan struct {
+	Rule     int       `json:"rule"`
 	Model    string    `json:"model"`
 	Line     string    `json:"line"`
 	Requests []Request `json:"requests"`
@@ -133,7 +137,7 @@ func endOf(started string) (report *Report, why string, err error) {
 // goOn takes the requests, the model and the copies of a start that has runs, or makes new ones. With isAgain another model
 // starts a new test.
 func (t *Test) goOn(ctx context.Context, isAgain bool) error {
-	now := plan{Model: t.Model, Line: t.line(), Requests: t.Requests, Faults: t.Faults}
+	now := plan{Rule: rule, Model: t.Model, Line: t.line(), Requests: t.Requests, Faults: t.Faults}
 	data, err := os.ReadFile(filepath.Join(t.started, planName)) //nolint:gosec // G304: in the folder of Crossrig.
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return fmt.Errorf("read the test: %w", err)
@@ -153,8 +157,11 @@ func (t *Test) goOn(ctx context.Context, isAgain bool) error {
 			t.replaces, t.started, isPlan = t.started, filepath.Join(t.Folder, strconv.Itoa(number+1)), false
 		}
 		if isPlan {
-			if was.Line != now.Line {
+			switch {
+			case was.Line != now.Line:
 				return t.over("it was for another line")
+			case was.Rule != rule: // One verdict can't come from two rules.
+				return t.over("another version of Crossrig judged its runs in another way")
 			}
 			for i := range was.Requests {
 				r := &was.Requests[i]
@@ -168,11 +175,13 @@ func (t *Test) goOn(ctx context.Context, isAgain bool) error {
 					if r.text = skilltest.ChangeText(ctx, t.Change.Project, r.Change); r.text == "" {
 						return t.over("one of its commits is not in the project any more")
 					}
+					r.files = skilltest.ChangeFiles(ctx, t.Change.Project, r.Change)
 					continue
 				}
 				if r.text = t.prompts[r.Session]; r.text == "" {
 					return t.over("the text of one of its requests is not stored any more")
 				}
+				r.check = t.checks[r.Session]
 			}
 			t.Requests, t.Faults, t.Model, t.leftOut = was.Requests, was.Faults, was.Model, was.LeftOut
 			text := fmt.Sprintf("This goes on with the test from before: %d runs are done.", done)
@@ -200,6 +209,28 @@ func (t *Test) goOn(ctx context.Context, isAgain bool) error {
 		return err
 	}
 	return os.WriteFile(filepath.Join(t.started, planName), data, 0o600)
+}
+
+// checksOfPaused are the checks of the requests of a test that did not come to its end.
+func checksOfPaused(folder string, past *coding.Past) (map[string]string, error) {
+	last, err := lastStart(folder)
+	if err != nil {
+		return nil, err
+	}
+	checks := map[string]string{}
+	data, err := os.ReadFile(filepath.Join(folder, strconv.Itoa(last), planName)) //nolint:gosec // G304: in the folder of Crossrig.
+	var was plan
+	if err != nil || json.Unmarshal(data, &was) != nil { // Prepare says what is wrong with it.
+		return checks, nil
+	}
+	for i := range was.Requests {
+		if session := was.Requests[i].Session; session != "" {
+			if checks[session], err = past.CheckOf(session); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return checks, nil
 }
 
 // over notes that a start can't go on.
@@ -498,13 +529,20 @@ func (t *Test) one(ctx context.Context, spec skilltest.Spec) (*skilltest.Result,
 		Version: a.Version, Refused: a.Refused, Dollars: a.Dollars, Work: a.Work, End: a.End, Broken: a.Broken, Why: a.Why, Limit: a.Limit, KnowsLimit: a.KnowsLimit,
 		Read: a.Tokens.Input + a.Tokens.CacheRead + a.Tokens.CacheWrite,
 	}
-	after, err := skilltest.State(ctx, run)
-	if err != nil {
-		return nil, err
+	t.search(r, a, run)
+	if r.Broken != "" || r.End != skilltest.EndDone {
+		noEnd(r)
+		return r, nil
 	}
-	own := t.search(r, a, run)
-	own.Changed = own.Changed || len(skilltest.Changed(before, after)) > 0
-	if err := t.grade(ctx, r, own, &t.Requests[number-1], job); err != nil {
+	after, err := skilltest.State(ctx, run)
+	switch {
+	case ctx.Err() != nil:
+		return nil, ctx.Err()
+	case err != nil: // The agent damaged the Git of its copy.
+		r.Unclear = true
+		return r, nil //nolint:nilerr // The run is done and paid for, and only its result is not known.
+	}
+	if err := t.grade(ctx, r, len(skilltest.Changed(before, after)) > 0, &t.Requests[number-1], job); err != nil {
 		return nil, err
 	}
 	return r, nil
@@ -528,97 +566,85 @@ func (t *Test) job(ctx context.Context, request *Request, with bool) (_ *skillte
 	}, done, nil
 }
 
-// search looks in the calls of a run for the problem, and for what the agent did itself.
-func (t *Test) search(r *skilltest.Result, a *skilltest.Attempt, run string) *coding.Work {
-	work, isDone := &coding.Work{}, a.End == skilltest.EndDone && a.Broken == ""
+// search looks in the calls of a run for the problem.
+func (t *Test) search(r *skilltest.Result, a *skilltest.Attempt, run string) {
+	isDone := a.End == skilltest.EndDone && a.Broken == ""
 	r.Problems = make([]verdict.Shown, len(t.Faults))
 	for _, call := range a.Calls {
 		output, code := exitCode(call)
 		one := &coding.FaultCall{Tool: call.Tool, Line: call.Line, File: call.File, Output: output, Failed: call.Failed, ExitCode: code}
 		cameUp, couldShow := false, false
 		for i := range t.Faults {
-			is, could := t.Faults[i].CameUp(one, t.Change.Project, run), t.Faults[i].CouldShow(one)
-			cameUp, couldShow = cameUp || is, couldShow || could
+			fault := &t.Faults[i]
+			is, could := fault.CameUp(one, t.Change.Project, run), fault.CouldShow(one)
 			switch {
 			case is:
 				r.Problems[i] = verdict.Present
 			case r.Problems[i] == verdict.Unknown && isDone && could:
 				r.Problems[i] = verdict.Absent
 			}
+			if fault.Kind == string(coding.FindingUnmarked) { // For the other kinds every call could show it, so a share says nothing.
+				cameUp, couldShow = cameUp || is, couldShow || is || could
+			}
 		}
 		if cameUp {
 			r.CameUp++
 		}
-		if cameUp || couldShow {
+		if couldShow {
 			r.CouldShow++
 		}
-		var check shell.Verdict
-		if call.Line != "" {
-			if is := shell.Parse(call.Line).Check(shell.Result{Output: output, Marked: call.Failed, ExitCode: code}); is != nil {
-				check = is.Verdict
-			}
-		}
-		work.Did(call.Tool, call.Line, !call.Failed, check)
 	}
-	return work
 }
 
-// grade says if a run did its work. The check of the task decides, once more and in the copy of the run: it passed there
-// before the start, so the lock is not why it fails now. What the agent ran itself counts only when nobody can do that. It
-// can be the whole test suite, of which a part never works behind the lock.
-func (t *Test) grade(ctx context.Context, r *skilltest.Result, own *coding.Work, request *Request, job *skilltest.Job) error {
-	switch {
-	case r.Broken == skilltest.Stopped, r.Broken == skilltest.Refused:
-		// An old request can be too much for one run. That is no reason to stop the others.
+// noEnd is for a run that did not come to its end. An old request can be too much for one run, which is no reason to stop
+// the others, and nobody knows what would have come after our own limit.
+func noEnd(r *skilltest.Result) {
+	switch r.Broken {
+	case skilltest.Stopped, skilltest.Refused:
 		r.Broken, r.Unclear = "", true
+	case "":
+		r.Unclear = true
+	}
+}
+
+// grade says if a run that came to its end did its work. Only the check of the task decides, in the copy of the run. What the
+// agent ran itself does not: it can be the whole test suite, of which a part never works behind the lock, and it can be from
+// before the last change.
+func (t *Test) grade(ctx context.Context, r *skilltest.Result, hasChanged bool, request *Request, job *skilltest.Job) error {
+	mayBeLock := r.Refused > 0
+	if !hasChanged {
+		r.Unclear = mayBeLock
 		return nil
-	case r.Broken != "":
-		return nil
-	case r.End != skilltest.EndDone: // Our own limit stopped it, and nobody knows what would have come.
+	}
+	if t.Try == nil {
 		r.Unclear = true
 		return nil
-	case !own.Changed: // Only the lock can be why.
-		r.Unclear = r.Refused > 0
-		return nil
-	}
-	passes, isKnown, err := t.passesAfter(ctx, request, job)
-	switch {
-	case err != nil:
-		return err
-	case isKnown:
-		r.Passed = passes
-	default:
-		r.Passed = own.Check == shell.Passed
-		r.Unclear = !r.Passed
-	}
-	return nil
-}
-
-// passesAfter runs the check of a task in the copy of a run that is done. This asks no model. It is not known when the check
-// can't be tried, or fails for another reason than the work.
-func (t *Test) passesAfter(ctx context.Context, request *Request, job *skilltest.Job) (passes, isKnown bool, err error) {
-	if t.Try == nil {
-		return false, false, nil
 	}
 	const times = 2 // A test can fail by chance now and then.
 	for n := range times {
 		again := *job
 		again.Out = filepath.Join(filepath.Dir(job.Out), fmt.Sprintf("check-%d", n+1))
-		why, err := t.check(ctx, request, &again, true)
+		why, err := t.check(ctx, request, &again)
 		switch {
 		case ctx.Err() != nil:
-			return false, false, ctx.Err()
+			return ctx.Err()
 		case errors.Is(err, skilltest.ErrNotTried):
-			return false, false, nil
+			r.Unclear = true
+			return nil
 		case err != nil:
-			return false, false, err
+			return err
 		case why == nil:
-			return true, true, nil
-		case why.why != Fails || why.isByLock:
-			return false, false, nil
+			r.Passed = true
+			return nil
+		case why.why == Leaks: // As when the run itself shows one: the lock does not hold.
+			r.Broken = skilltest.SawSecret
+			return nil
+		case why.why != Fails, why.isByLock, !request.Passed, mayBeLock: // The work is not the only reason that it can have.
+			r.Unclear = true
+			return nil
 		}
 	}
-	return false, true, nil
+	return nil
 }
 
 // exitCode takes the first line of the output of a command that failed, which Claude Code adds.

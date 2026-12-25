@@ -109,7 +109,8 @@ type Calls struct {
 const fewestCalls = 10
 
 // clearlyFewer is true when the share with the change is at most three quarters of the one without it. It only keeps a
-// result from the word NoFewer, and Fewer already says that it can be chance. No count of calls leads to Gone, because the calls of one run are not independent.
+// result from the word NoFewer, and Fewer already says that it can be chance: TestCalls_ErrorRate computes how often. No
+// count of calls leads to Gone, because the calls of one run are not independent.
 func (c Calls) clearlyFewer() bool {
 	return min(c.OfWithout, c.OfWith) >= fewestCalls && c.Without > 0 && 4*c.With*c.OfWithout <= 3*c.Without*c.OfWith
 }

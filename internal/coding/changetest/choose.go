@@ -160,6 +160,7 @@ func (t *Test) tryCopies(ctx context.Context, some []Request, known *tries, firs
 	for _, second := range []bool{false, true} { // A commit that nobody could try is the second choice.
 		for i := range some {
 			if whys[i] == nil && len(t.Requests) < verdict.MostRequests && (untried[i] && some[i].Change != "") == second {
+				some[i].Passed = t.Try != nil && !untried[i]
 				t.Requests, keeps[i] = append(t.Requests, some[i]), true
 			}
 		}
@@ -289,12 +290,11 @@ func (t *Test) try(ctx context.Context, request *Request) (*failure, error) {
 	if err != nil {
 		return nil, err
 	}
-	return t.check(ctx, request, job, false)
+	return t.check(ctx, request, job)
 }
 
-// check runs the check of a task in the copy of the job. It returns nil when the check passed. isAfter is for a copy in which
-// the work is done.
-func (t *Test) check(ctx context.Context, request *Request, job *skilltest.Job, isAfter bool) (*failure, error) {
+// check runs the check of a task in the copy of the job, before the work or after it. It returns nil when the check passed.
+func (t *Test) check(ctx context.Context, request *Request, job *skilltest.Job) (*failure, error) {
 	lines := skilltest.ChecksOf(job.Lock.Run, request.files)
 	if request.check != "" {
 		line, isInside := movedTo(request.check, t.Change.Project, job.Lock.Run, t.Home)
@@ -335,7 +335,7 @@ func (t *Test) check(ctx context.Context, request *Request, job *skilltest.Job, 
 			}
 			return &failure{text: text, why: Lacks}, nil
 		}
-		if request.check != "" && !isAfter && !byLock.MatchString(output) {
+		if request.check != "" && !request.Passed && !byLock.MatchString(output) {
 			// It passed after the work of the request, and can need a test or a folder that this work made.
 			return nil, fmt.Errorf("%w: its check needs the work of the task (%s)%s", skilltest.ErrNotTried, short(call.Line), short(reason(output)))
 		}

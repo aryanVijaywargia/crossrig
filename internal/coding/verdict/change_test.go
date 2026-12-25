@@ -2,6 +2,7 @@ package verdict
 
 import (
 	"math"
+	"math/rand/v2"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -141,4 +142,36 @@ func TestChange_ErrorRates(t *testing.T) {
 	}
 	// Right without and wrong with it, each time.
 	assert.LessOrEqual(t, math.Pow(0.25, timesWorse), 1.0/64)
+}
+
+// TestCalls_ErrorRate has a change that does nothing and a problem that comes up in all tasks, so the word would be NoFewer.
+// It says how often the count of calls makes Fewer of that by chance. The report says of Fewer that it can be chance.
+func TestCalls_ErrorRate(t *testing.T) {
+	t.Parallel()
+	const times = 20_000
+	random := rand.New(rand.NewPCG(1, 2)) //nolint:gosec // G404: the same numbers each time.
+	for _, chance := range []float64{0.2, 0.35, 0.5, 0.65, 0.8, 0.95} {
+		for _, each := range []int{3, 5, 8, 10} {
+			fewer := 0
+			for range times {
+				pairs := make([]ChangePair, MostRequests)
+				for i := range pairs {
+					run := func() []ChangeRun {
+						r := ChangeRun{Problems: []Shown{Absent}, CouldShow: each}
+						for range each {
+							if random.Float64() < chance {
+								r.CameUp++
+								r.Problems[0] = Present
+							}
+						}
+						return []ChangeRun{r}
+					}
+					pairs[i] = ChangePair{Without: run(), With: run()}
+				}
+				v, _ := Change(pairs, true)
+				fewer += one(v.Without == v.With && v.Problem == Fewer)
+			}
+			assert.LessOrEqual(t, float64(fewer)/times, 0.18, "%v of %d checks", chance, each)
+		}
+	}
 }

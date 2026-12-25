@@ -16,6 +16,8 @@ import (
 
 // Report is what a test came to. It is a file, with the ids of the sessions and commits and none of their text.
 type Report struct {
+	// Rule is the number of the way in which the runs were judged. An older report has none.
+	Rule int `json:"rule,omitempty"`
 	// Line is the one of the change, whose id can come back for another one after the user deleted all.
 	Line       string    `json:"line"`
 	Model      string    `json:"model"`
@@ -87,7 +89,7 @@ func wentOf(runs []verdict.ChangeRun) Went {
 }
 
 func (t *Test) report(results []skilltest.Result) *Report {
-	r := &Report{Line: t.line(), Model: t.Model, FinishedAt: time.Now().UTC(), Runs: len(results), Versions: []string{}, Kinds: []string{}, LeftOut: t.leftOut}
+	r := &Report{Rule: rule, Line: t.line(), Model: t.Model, FinishedAt: time.Now().UTC(), Runs: len(results), Versions: []string{}, Kinds: []string{}, LeftOut: t.leftOut}
 	for i := range results {
 		one := &results[i]
 		r.Dollars += one.Dollars
@@ -172,6 +174,9 @@ func (r *Report) Says() []string {
 			name = problemNames[r.Kinds[0]]
 		}
 		text := fmt.Sprintf("%s in %d of %d tasks without the line, and in %d with it.", name, v.Without, v.Seen, v.With)
+		if c := v.Calls; v.With > 0 && c.OfWithout > 0 && c.OfWith > 0 {
+			text += fmt.Sprintf(" Counted by check, that is %d of %d without the line, and %d of %d with it.", c.Without, c.OfWithout, c.With, c.OfWith)
+		}
 		switch {
 		case v.Seen == 0:
 			text = "No task had runs that could show the problem on both sides."
@@ -179,9 +184,6 @@ func (r *Report) Says() []string {
 			text += " With so few runs that can be chance."
 		case v.Problem == verdict.NotSeen:
 			text += " So nobody can say if the line helps."
-		}
-		if c := v.Calls; v.With > 0 && len(r.Kinds) == 1 && r.Kinds[0] == string(coding.FindingUnmarked) && c.OfWithout > 0 && c.OfWith > 0 {
-			text += fmt.Sprintf(" Counted by check, that is %d of %d without the line, and %d of %d with it.", c.Without, c.OfWithout, c.With, c.OfWith)
 		}
 		if left := n - v.Seen; left > 0 && v.Seen > 0 {
 			text += fmt.Sprintf(" The runs of the other %d could not show it.", left)
@@ -222,7 +224,13 @@ func (r *Report) Says() []string {
 }
 
 // RightMeans says how the runs are judged.
-const RightMeans = "Right means: the agent came to its end, changed files, and the check of the task passed after that. When that check can't run, the agent's own last one counts. Whether the result is what you wanted, nobody looked at."
+func (r *Report) RightMeans() string {
+	how := "its last test, build or lint after that passed"
+	if r.Rule >= rule {
+		how = "the check of the task passes with its work. That shows that the work broke nothing which the check sees"
+	}
+	return "Right means: Claude Code came to its end, changed files, and " + how + ". Whether the result is what you wanted, nobody looked at."
+}
 
 // Text is the whole result for a terminal.
 func (r *Report) Text() string {
@@ -237,7 +245,7 @@ func (r *Report) Text() string {
 		one := &r.Requests[i]
 		fmt.Fprintf(&text, "  %-15s %-13s %-18s %s\n", one.Name(), one.At.Local().Format("2 Jan 2006"), one.Without.Word, one.With.Word)
 	}
-	fmt.Fprintf(&text, "\n%s\n%d runs with %s.\n", RightMeans, r.Runs, r.Model)
+	fmt.Fprintf(&text, "\n%s\n%d runs with %s.\n", r.RightMeans(), r.Runs, r.Model)
 	return text.String()
 }
 
