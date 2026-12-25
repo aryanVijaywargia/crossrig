@@ -197,7 +197,7 @@ func Look(ctx context.Context, db *coding.DB, place *Place, change *coding.Setup
 	if n := len(offer.Requests); n < verdict.FewestRequests {
 		return nil, fmt.Errorf("%w: a test needs %d earlier tasks of this project: small commits that changed code, or requests that changed files, used nothing but the project, and ended with a passed test, build or lint. Crossrig found %s", ErrNoTest, verdict.FewestRequests, offer.count())
 	}
-	offer.Faults = slices.DeleteFunc(slices.Clone(past.Faults), func(f coding.Fault) bool { return !f.CanCount(change.Project) })
+	offer.Faults = slices.DeleteFunc(slices.Clone(past.Faults), func(f coding.Fault) bool { return !f.CanCount(change.Agent, change.Project) })
 	offer.Unseen = offer.unseen(past)
 	return offer, nil
 }
@@ -308,11 +308,11 @@ func (o *Offer) count() string {
 func CanTest(ctx context.Context, db *coding.DB, place *Place, change *coding.SetupChange) error {
 	switch {
 	case change.Kind != answers.KindAdvice:
-		return fmt.Errorf("%w: only a line that Crossrig added to CLAUDE.md can be tested so far", ErrNoTest)
+		return fmt.Errorf("%w: only a line that Crossrig added to the instructions of an agent can be tested so far", ErrNoTest)
 	case change.State != coding.SetupOff || change.Edit == nil: // SetupOff is for each change that Crossrig made and did not undo.
 		return fmt.Errorf("%w: you took it back", ErrNoTest)
-	case change.Agent != agentlog.ClaudeCode:
-		return fmt.Errorf("%w: this line is for %s, and Crossrig can run only Claude Code in a test so far", ErrNoTest, change.Agent.Name())
+	case change.Agent != agentlog.ClaudeCode && change.Agent != agentlog.Codex:
+		return fmt.Errorf("%w: this line is for %s, and Crossrig can run only Claude Code and Codex in a test so far", ErrNoTest, change.Agent.Name())
 	case change.Project == "":
 		return fmt.Errorf("%w: this line is for all your projects, and a test can only leave out a line of one project", ErrNoTest)
 	case change.Edit.IsUndone(): // Somebody took it out in the file, or wrote it anew.
@@ -333,7 +333,7 @@ func CanTest(ctx context.Context, db *coding.DB, place *Place, change *coding.Se
 	return err
 }
 
-// Agent does one run. It is skillsuite.Claude, or a scripted one in tests.
+// Agent does one run. It is that of Use, or a scripted one in tests.
 type Agent = skillsuite.Agent
 
 // Test is a test that is ready to start.
@@ -341,11 +341,12 @@ type Test struct {
 	Change *coding.SetupChange
 	*Offer
 	*Place
+	// Model is "" when nobody knows which one the agent would take.
 	Model string
-	// Works says before anything is copied if Claude Code works behind the lock. It can be nil.
+	// Works says before anything is copied if the agent works behind the lock. It can be nil.
 	Works func(ctx context.Context, job *skilltest.Job) error
-	// Claude is the program of Claude Code.
-	Claude string
+	// Program is the one of the agent of the change, with its full path.
+	Program string
 	// Folder is that of this test in the data of Crossrig.
 	Folder string
 	// Runs is the folder of the copies, in the home folder.
@@ -366,7 +367,7 @@ type Test struct {
 	afterEnd, keepsTries bool
 	replaces             string                         // That of a paused one with another model, which can't go on after this one began.
 	supplies             map[string]*skilltest.Supplies // By the key of the request.
-	canRun               atomic.Bool                    // Claude Code did work in a closed copy.
+	canRun               atomic.Bool                    // The agent did work in a closed copy.
 	untried              error                          // Why the last check could not be tried.
 	noStart              error                          // Why it did not work in one of them.
 	gets                 map[string][]string            // What the runs of a request get and do not get, for the person. By its key.
@@ -374,18 +375,61 @@ type Test struct {
 	release              func() error
 }
 
-// Open makes a test of the change ready. For the runs it needs the program of Claude Code and Do.
+// Open makes a test of the change ready. For the runs it needs Use.
 func Open(place *Place, change *coding.SetupChange, offer *Offer) *Test {
+	model := skillsuite.Model
+	if change.Agent == agentlog.Codex { // That of a new session of the person. Not each account can use each one.
+		model = cmp.Or(place.codex.Model, offer.past.Model)
+	}
 	return &Test{
-		Change: change, Offer: offer, Place: place, Model: skillsuite.Model, Folder: folderOf(place.Data, change), Runs: place.runs(change),
+		Change: change, Offer: offer, Place: place, Model: model, Folder: folderOf(place.Data, change), Runs: place.runs(change),
 		AtOnce: 3, Say: func(string) {},
 	}
 }
 
-// UseClaude lets this Claude Code do the runs. Before them it tries the checks, which asks no model.
-func (t *Test) UseClaude(program string) {
-	t.Claude, t.Do, t.Try, t.Works = program, skillsuite.Claude, skilltest.Try, skilltest.Works
+// Program is the name of the program that does the runs for a change.
+func Program(change *coding.SetupChange) string {
+	if change.Agent == agentlog.Codex {
+		return "codex"
+	}
+	return "claude"
 }
+
+// Use takes the program, with its full path, for the runs and for what comes before them.
+func (t *Test) Use(program string) {
+	t.Program, t.Do, t.Try, t.Works = program, skillsuite.Claude, skilltest.Try, skilltest.Works
+	if t.Change.Agent == agentlog.Codex {
+		t.codex.Program = program
+	}
+}
+
+// AtLimit says when the test stops because of the limit of the plan.
+func (t *Test) AtLimit() string {
+	switch {
+	case t.Change.Agent != agentlog.Codex:
+		return "Crossrig stops when Claude Code says that the limit is near."
+	case t.codex.Server != "":
+		return "Your Codex does not ask OpenAI itself, so Crossrig can't see how much of a limit is used. It stops when a run fails at one."
+	}
+	return "Before each run Crossrig asks Codex how much of the limit is used, and stops at 90%. With an API key Codex can't say it."
+}
+
+// Price says what the runs of a Codex test use, before the person starts it. For Claude Code it is "", because the page
+// knows from its sign-in who pays.
+func (t *Test) Price() string {
+	if t.Change.Agent != agentlog.Codex {
+		return ""
+	}
+	signIn := ""
+	if t.codex.Server == "" {
+		signIn = "It has to be signed in, and codex login in a terminal does that. "
+	}
+	return "The runs use your own Codex: a part of the limit of your plan, or money with an API key. Crossrig can't see which one you have. " +
+		signIn + t.AtLimit() + " " + ScriptedText
+}
+
+// ScriptedText is what a person has to know before a test with Codex.
+const ScriptedText = "So far, tests with Codex were tried only with a scripted model, not with a real one."
 
 func folderOf(data string, change *coding.SetupChange) string {
 	return filepath.Join(data, FolderName, change.ID())

@@ -1,6 +1,7 @@
 package changetest
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
@@ -19,10 +21,12 @@ type Report struct {
 	// Rule is the number of the way in which the runs were judged. An older report has none.
 	Rule int `json:"rule,omitempty"`
 	// Line is the one of the change, whose id can come back for another one after the user deleted all.
-	Line       string    `json:"line"`
-	Model      string    `json:"model"`
-	Versions   []string  `json:"versions"`
-	FinishedAt time.Time `json:"finished_at"`
+	Line string `json:"line"`
+	// Agent did the runs. An older report has none, and they are all of Claude Code.
+	Agent      agentlog.Agent `json:"agent,omitempty"`
+	Model      string         `json:"model"`
+	Versions   []string       `json:"versions"`
+	FinishedAt time.Time      `json:"finished_at"`
 
 	Verdict *verdict.ChangeVerdict `json:"verdict"`
 	// Kinds are what the runs were searched for.
@@ -89,7 +93,7 @@ func wentOf(runs []verdict.ChangeRun) Went {
 }
 
 func (t *Test) report(results []skilltest.Result) *Report {
-	r := &Report{Rule: rule, Line: t.line(), Model: t.Model, FinishedAt: time.Now().UTC(), Runs: len(results), Versions: []string{}, Kinds: []string{}, LeftOut: t.leftOut}
+	r := &Report{Rule: rule, Line: t.line(), Agent: t.Change.Agent, Model: t.Model, FinishedAt: time.Now().UTC(), Runs: len(results), Versions: []string{}, Kinds: []string{}, LeftOut: t.leftOut}
 	for i := range results {
 		one := &results[i]
 		r.Dollars += one.Dollars
@@ -229,7 +233,7 @@ func (r *Report) RightMeans() string {
 	if r.Rule >= 2 {
 		how = "the check of the task passes with its work. That shows that the work broke nothing which the check sees"
 	}
-	return "Right means: Claude Code came to its end, changed files, and " + how + ". Whether the result is what you wanted, nobody looked at."
+	return "Right means: " + cmp.Or(r.Agent, agentlog.ClaudeCode).Name() + " came to its end, changed files, and " + how + ". Whether the result is what you wanted, nobody looked at."
 }
 
 // Text is the whole result for a terminal.

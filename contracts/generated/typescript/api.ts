@@ -2410,8 +2410,12 @@ export interface components {
             why_not?: string;
             /** @description Starts the test in a terminal, or goes on with it. After a `result` it starts a new one */
             command?: string;
-            /** @description The model of the runs */
+            /** @description The model of the runs. Absent when Crossrig does not know which one Codex uses */
             model?: string;
+            /** @description What the runs of a line for Codex use. Only when Crossrig can start them. For a line for Claude
+             *     Code, `pays` of `GET /api/coding/helpers` says it
+             *      */
+            price?: string;
             working?: components["schemas"]["CodingChangeTestWork"];
             /** @description How many runs of a test are done that can go on. Absent when there is none */
             paused_runs?: number;
@@ -2455,7 +2459,7 @@ export interface components {
         CodingChangeTestAction: {
             /** @enum {string} */
             action: "start" | "go_on" | "stop";
-            /** @description The number of runs that the user agreed to. `start` needs it. A run that Claude Code breaks
+            /** @description The number of runs that the user agreed to. `start` needs it. A run that the agent breaks
              *     off is done again, and is not in this number
              *      */
             most_runs?: number;

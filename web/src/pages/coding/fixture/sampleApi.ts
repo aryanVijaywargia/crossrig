@@ -57,7 +57,7 @@ import {
   SESSION_PLANS,
 } from './plans';
 import { findInInput, findPlace } from '../session/findPlace';
-import { problemOf } from '../words';
+import { AGENT_NAMES, problemOf } from '../words';
 import { countHours, drawActivity } from './activity';
 import { writeDraft } from './drafts';
 import { SampleSetup } from './cleanUp';
@@ -754,13 +754,19 @@ class SampleApi implements CodingApi {
 
   async getChangeTest(change: string): Promise<CodingChangeTest> {
     this.requireConsent();
-    const { at, no_test } = this.advice.get(change) ?? {};
+    const { agent, at, no_test } = this.advice.get(change) ?? {};
     if (!at) throw new Error('There is no such change.');
     if (no_test) return { why_not: no_test, requests: [], shows_problem: false };
     const day = 86_400_000;
     return this.tests.look(change, {
       command: 'crossrig changes test change_12',
-      model: 'claude-opus-5-6',
+      ...(agent === 'codex'
+        ? {
+            model: 'gpt-5.5-codex',
+            price:
+              'The runs use your own Codex: a part of the limit of your plan, or money with an API key. Crossrig can’t see which one you have. It has to be signed in, and codex login in a terminal does that. Before each run Crossrig asks Codex how much of the limit is used, and stops at 90%. With an API key Codex can’t say it. So far, tests with Codex were tried only with a scripted model, not with a real one.',
+          }
+        : { model: 'claude-opus-5-6' }),
       usual_runs: 8,
       most_runs: 24,
       shows_problem: true,
@@ -821,10 +827,10 @@ class SampleApi implements CodingApi {
         name: claim?.change ?? change?.text ?? '',
         says: `Crossrig added it to \`${claim?.file ?? change?.file ?? '~/.claude/CLAUDE.md'}\`.`,
         answers: body.ids.map((id) => id.replace(/^claim_/, '')),
-        ...(claim && claim.agent !== 'claude_code'
+        ...(claim && claim.agent !== 'claude_code' && claim.agent !== 'codex'
           ? {
               no_test:
-                'This line is for Codex, and Crossrig can run only Claude Code in a test so far.',
+                `This line is for ${AGENT_NAMES[claim.agent]}, and Crossrig can run only Claude Code and Codex in a test so far.`,
             }
           : {}),
         state: 'off',

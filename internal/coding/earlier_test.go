@@ -148,7 +148,7 @@ func TestFault(t *testing.T) {
 		{Fault{"long_sessions", ""}, false},
 		{Fault{"said_passed", ""}, false},
 	} {
-		assert.Equal(t, tt.want, tt.fault.CanCount("/p"), tt.fault.Key)
+		assert.Equal(t, tt.want, tt.fault.CanCount(agentlog.ClaudeCode, "/p"), tt.fault.Key)
 	}
 }
 

@@ -18,6 +18,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
@@ -442,7 +443,7 @@ func (t *Test) Play(ctx context.Context) (*Report, error) {
 	seed := sha256.Sum256([]byte(t.started))
 	play := &skilltest.Plan{
 		Tasks: names, Seed: uint64(seed[0])<<8 | uint64(seed[1]), AtOnce: t.AtOnce, Log: filepath.Join(t.started, logName),
-		About: []string{t.Model, hash(t.line())}, Note: t.progress(),
+		About: []string{t.Model, hash(t.line())}, Note: t.progress(), Agent: t.agent(),
 	}
 	results, err := play.PlayNext(ctx, t.one, func(results []skilltest.Result) (specs []skilltest.Spec) {
 		_, next := verdict.Change(pairsOf(len(names), results), len(t.Faults) > 0)
@@ -573,12 +574,22 @@ func (t *Test) job(ctx context.Context, request *Request, with bool) (_ *skillte
 	if err := supplies.Fill(ctx, run); err != nil {
 		return nil, done, err
 	}
-	return &skilltest.Job{
-		Claude: t.Claude, Model: t.Model, Prompt: request.prompt(), Out: filepath.Join(folder, "out"), MaxTurns: mostTurns, Limit: mostTime,
-		Lock:   &skilltest.Lock{Run: run, Home: t.Home, Person: t.Person, Closed: []string{t.Change.Project, t.Data}, Supplies: supplies},
-		Expect: skilltest.Expect{With: with, Model: t.Model, Lines: []string{t.line()}},
-	}, done, nil
+	job := t.jobIn(folder)
+	job.Prompt, job.MaxTurns, job.Limit, job.Lock.Supplies = request.prompt(), mostTurns, mostTime, supplies
+	job.Expect = skilltest.Expect{With: with, Model: t.Model, Lines: []string{t.line()}}
+	return job, done, nil
 }
+
+// jobIn is a run whose copy is in this folder.
+func (t *Test) jobIn(folder string) *skilltest.Job {
+	job := &skilltest.Job{Claude: t.Program, Model: t.Model, Out: filepath.Join(folder, "out"), Lock: t.lock(t.Change, filepath.Join(folder, "copy"))}
+	if t.Change.Agent == agentlog.Codex {
+		job.Codex = t.codex
+	}
+	return job
+}
+
+func (t *Test) agent() string { return t.Change.Agent.Name() }
 
 // search looks in the calls of a run for the problem.
 func (t *Test) search(r *skilltest.Result, a *skilltest.Attempt, run string) {
@@ -628,7 +639,7 @@ func (t *Test) grade(ctx context.Context, r *skilltest.Result, hasChanged bool, 
 	mayBeLock := r.Refused > 0
 	if !hasChanged { // Git can ignore the file that a tool changed.
 		r.Unclear = mayBeLock || slices.ContainsFunc(a.Calls, func(c *skilltest.Call) bool {
-			return !c.Failed && slices.Contains([]string{"Edit", "Write", "NotebookEdit"}, c.Tool)
+			return !c.Failed && slices.Contains([]string{"Edit", "Write", "NotebookEdit", "apply_patch"}, c.Tool)
 		})
 		return nil
 	}
@@ -663,8 +674,11 @@ func (t *Test) grade(ctx context.Context, r *skilltest.Result, hasChanged bool, 
 	return nil
 }
 
-// exitCode takes the first line of the output of a command that failed, which Claude Code adds.
+// exitCode is that of a command. Claude Code adds it as the first line of the output of one that failed.
 func exitCode(call *skilltest.Call) (output string, code *int) {
+	if call.ExitCode != nil {
+		return call.Output, call.ExitCode
+	}
 	line, rest, _ := strings.Cut(call.Output, "\n")
 	number, isCode := strings.CutPrefix(line, "Exit code ")
 	if n, err := strconv.Atoi(strings.TrimSpace(number)); call.Line != "" && call.Failed && isCode && err == nil {

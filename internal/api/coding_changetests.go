@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"os/exec"
 
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/changetest"
@@ -31,7 +33,7 @@ func (s *Server) GetCodingChangeTest(w http.ResponseWriter, r *http.Request, id 
 		if s.helpers != nil {
 			working, problem := s.helpers.tests.Now(id)
 			if working != nil { // The look for the tasks takes seconds, and the page asks all the time now.
-				answer.offer(working.Requests, working.Model, working.Unseen)
+				answer.offer(working.Requests, working.Model, working.Unseen, working.Price)
 				answer.Working = codingChangeTestWork(working)
 				return answer, nil
 			}
@@ -51,20 +53,26 @@ func (s *Server) GetCodingChangeTest(w http.ResponseWriter, r *http.Request, id 
 		}
 		command := earlier.Command(change)
 		answer.Command = &command
+		test := changetest.Open(place, change, offer)
+		price := test.Price()
+		if s.helpers == nil { // Then no button can start it.
+			price = ""
+		}
 		if paused := earlier.Paused; paused != nil {
 			answer.PausedRuns = &paused.Done
-			answer.offer(paused.Requests, paused.Model, offer.Unseen)
+			answer.offer(paused.Requests, paused.Model, offer.Unseen, price)
 		} else {
-			answer.offer(offer.Requests, changetest.Open(place, change, offer).Model, offer.Unseen)
+			answer.offer(offer.Requests, test.Model, offer.Unseen, price)
 		}
 		return answer, nil
 	})
 }
 
 // offer says what the runs would be, or are.
-func (t *CodingChangeTest) offer(requests []changetest.Request, model, unseen string) {
+func (t *CodingChangeTest) offer(requests []changetest.Request, model, unseen, price string) {
 	usual, most := verdict.ChangeRuns(len(requests))
 	t.UsualRuns, t.MostRuns, t.Model, t.ShowsProblem, t.Unseen = &usual, &most, present(model), unseen == "", present(unseen)
+	t.Price = present(price)
 	t.Requests = mapAll(requests, func(request *changetest.Request) CodingChangeTestRequest {
 		one := CodingChangeTestRequest{SessionId: present(request.Session), At: request.At}
 		if request.Change != "" {
@@ -95,7 +103,7 @@ func (s *Server) ChangeCodingChangeTest(w http.ResponseWriter, r *http.Request, 
 		writeError(w, http.StatusBadRequest, "invalid_request", "most_runs has the number of runs that the user agreed to.")
 		return
 	case s.helpers == nil:
-		writeChangeTestError(w, helper.ErrNotReady)
+		writeError(w, http.StatusConflict, "coding_no_helper", "This Crossrig starts no agents, because CROSSRIG_AI_DISABLED is set. Start the test in a terminal.")
 		return
 	}
 	var err error
@@ -119,10 +127,27 @@ func (s *Server) ChangeCodingChangeTest(w http.ResponseWriter, r *http.Request, 
 	s.GetCodingChangeTest(w, r, id)
 }
 
-// giveAgent lets the Claude Code of the person do the runs of a test. They run with their own sign-in: the key in
-// Crossrig is only for its repairs.
+// errNoCodex and errNoModel report why a test of a line for Codex can't start here.
+var (
+	errNoCodex = errors.New("there is no codex on the PATH")
+	errNoModel = errors.New("the model of Codex is not known")
+)
+
+// giveAgent lets the agent of the line do the runs of a test, with its own sign-in: the key in Crossrig is only for its
+// repairs. Codex can't say without a model if the sign-in works, so the price of the test tells the person.
 func (h *codingHelpers) giveAgent(ctx context.Context, t *changetest.Test) error {
 	helper.UsePersonPath(ctx)
+	if t.Change.Agent == agentlog.Codex {
+		program, err := exec.LookPath(changetest.Program(t.Change))
+		switch {
+		case err != nil:
+			return errNoCodex
+		case t.Model == "":
+			return errNoModel
+		}
+		t.Use(program)
+		return nil
+	}
 	status, err := h.claude.Status(ctx)
 	if err != nil {
 		return err
@@ -130,7 +155,7 @@ func (h *codingHelpers) giveAgent(ctx context.Context, t *changetest.Test) error
 	if status.State != helper.Ready || status.KeySource == helper.KeyOfCrossrig {
 		return helper.ErrNotReady
 	}
-	t.UseClaude(h.claude.Program())
+	t.Use(h.claude.Program())
 	return nil
 }
 
@@ -145,6 +170,10 @@ func writeChangeTestError(w http.ResponseWriter, err error) {
 		conflict("coding_test_changed", "The test is another one now. Load the page again and look at it.")
 	case errors.Is(err, changetest.ErrNoTest):
 		conflict("coding_test_changed", homePaths(changetest.WhyNot(err)))
+	case errors.Is(err, errNoCodex):
+		conflict("coding_no_helper", "Crossrig finds no `codex` on the PATH, and the runs need it. Install Codex, or start Crossrig in a terminal in which `codex` works.")
+	case errors.Is(err, errNoModel):
+		conflict("coding_no_helper", "Crossrig can't see which model your Codex uses. Start the test in a terminal, and name the model with `--model`.")
 	case errors.Is(err, helper.ErrNotReady):
 		conflict("coding_no_helper", "Claude Code is not signed in on this computer. Run `claude` in a terminal and sign in. An API key that is stored in Crossrig does not work for a test.")
 	case errors.Is(err, coding.ErrNotFound):

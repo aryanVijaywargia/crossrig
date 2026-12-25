@@ -37,7 +37,7 @@ const WORDS = { right: 'Right', wrong: 'Wrong', unclear: 'Not sure' } as const;
 /** Below a line that Crossrig added: what a test of it showed, and the way to do one. */
 export function TestChange({
   isLinked,
-  item: { id, name, no_test, test, test_runs = false },
+  item: { agent, id, name, no_test, test, test_runs = false },
 }: {
   /** The person comes from "Test it", so it is open. */
   isLinked: boolean;
@@ -77,12 +77,12 @@ export function TestChange({
           {action}
         </button>
       </div>
-      {isOpen ? <Opened id={id} /> : null}
+      {isOpen ? <Opened agent={agent} id={id} /> : null}
     </div>
   );
 }
 
-function Opened({ id }: { id: string }) {
+function Opened({ agent, id }: Pick<CodingSetupItem, 'agent' | 'id'>) {
   const { data, error, isError, refetch } = useCodingChangeTest(id);
   if (!data) {
     return isError ? (
@@ -104,7 +104,7 @@ function Opened({ id }: { id: string }) {
       {data.working ? (
         <Working id={id} test={data} work={data.working} />
       ) : data.command ? (
-        <Start command={data.command} id={id} test={data} />
+        <Start agent={agent} command={data.command} id={id} test={data} />
       ) : (
         <p className="m-0 text-fg-2">
           {data.result ? 'It can’t be tested again now.' : 'It can’t be tested.'} {data.why_not}
@@ -115,12 +115,22 @@ function Opened({ id }: { id: string }) {
 }
 
 /** The number of runs comes first, because it is what the test takes from the person. */
-function Start({ command, id, test }: { command: string; id: string; test: CodingChangeTest }) {
-  const { model, most_runs = 0, paused_runs, requests, result, shows_problem, unseen } = test;
+function Start({
+  agent,
+  command,
+  id,
+  test,
+}: Pick<CodingSetupItem, 'agent' | 'id'> & { command: string; test: CodingChangeTest }) {
+  const { model, most_runs = 0, paused_runs, price, requests, result, shows_problem, unseen } = test;
   const { usual_runs = 0 } = test;
   const { helper } = useHelper();
   const change = useDoChangeTest(id);
-  const canStart = helper?.state === 'ready' && helper.key_source !== 'crossrig';
+  // Crossrig can't ask Codex who is signed in. Its price says that it has to be signed in.
+  const isCodex = agent === 'codex';
+  const uses = isCodex
+    ? model && price
+    : helper?.state === 'ready' && helper.key_source !== 'crossrig' && testPriceOf(helper);
+  const canStart = Boolean(uses);
   const what = shows_problem
     ? 'You see if the problem is gone, and if the tasks still work.'
     : unseen;
@@ -140,7 +150,7 @@ function Start({ command, id, test }: { command: string; id: string; test: Codin
               : unseen
             : `${requests.length} earlier tasks are done again in copies of this project, with the line and without it. ${what}`}
         {canStart
-          ? ` A run that breaks off is done again and not counted. ${testPriceOf(helper)}`
+          ? ` A run that breaks off is done again and not counted. ${uses}`
           : null}
       </p>
       {canStart ? (
@@ -168,7 +178,11 @@ function Start({ command, id, test }: { command: string; id: string; test: Codin
           {change.isError ? <Problem text={change.error.message} /> : null}
         </>
       ) : (
-        <InTerminal command={command} helper={helper} />
+        <InTerminal
+          command={model ? command : `${command} --model MODEL`}
+          helper={isCodex ? undefined : helper}
+          noModel={!model}
+        />
       )}
       <details className="mt-1.5 text-xs text-fg-3">
         <summary className="w-fit cursor-pointer max-md:py-1.5">
@@ -192,7 +206,15 @@ function Start({ command, id, test }: { command: string; id: string; test: Codin
 }
 
 /** For when Crossrig can't start the agent itself. */
-function InTerminal({ command, helper }: { command: string; helper?: CodingHelper }) {
+function InTerminal({
+  command,
+  helper,
+  noModel,
+}: {
+  command: string;
+  helper?: CodingHelper;
+  noModel: boolean;
+}) {
   return (
     <>
       <p className="m-0 mt-1 text-fg-2">
@@ -204,6 +226,8 @@ function InTerminal({ command, helper }: { command: string; helper?: CodingHelpe
               : null}
             Or start the test in a terminal:
           </>
+        ) : noModel ? (
+          'Crossrig can’t see which model your Codex uses. Start the test in a terminal, with the name of the model:'
         ) : (
           'Start it in a terminal:'
         )}
@@ -235,7 +259,7 @@ function Tasks({ requests }: Pick<CodingChangeTest, 'requests'>) {
 
 function Working({
   id,
-  test: { most_runs, requests, unseen, usual_runs = 0 },
+  test: { most_runs, price, requests, unseen, usual_runs = 0 },
   work: { phase, runs_done, runs_of, says, started_at },
 }: {
   id: string;
@@ -251,7 +275,7 @@ function Working({
         <p className="m-0 font-medium">These runs can say less than this page said before. Do you still want them?</p>
         <p className="m-0 mt-1 text-fg-2">
           {unseen} {plural(usual_runs, 'run')}, at most {most_runs}.{' '}
-          {helper ? testPriceOf(helper) : null}
+          {price ?? (helper ? testPriceOf(helper) : null)}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Action busy={change.isPending} onClick={() => change.mutate({ action: 'go_on' })}>

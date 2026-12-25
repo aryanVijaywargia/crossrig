@@ -44,7 +44,9 @@ type Working struct {
 	Phase     Phase
 	StartedAt time.Time
 	Model     string
-	Requests  []Request
+	// Price is Test.Price.
+	Price    string
+	Requests []Request
 	// Unseen is Offer.Unseen.
 	Unseen string
 	// Says is the last line about a step.
@@ -107,7 +109,7 @@ type Service struct {
 	closed   bool
 }
 
-// NewService returns the tests for the lines in this section. use gives each test its agent, such as with Test.UseClaude.
+// NewService returns the tests for the lines in this section. use gives each test its agent, such as with Test.Use.
 func NewService(section *coding.Service, use func(context.Context, *Test) error) *Service {
 	return &Service{section: section, use: use, lookEvery: lookEvery, problems: map[string]problem{}}
 }
@@ -236,7 +238,7 @@ func (s *Service) open(ctx context.Context, is *Working, agreed Agreed) (t *Test
 	}
 	t.Say = func(line string) { s.note(func() { is.Says = line }) }
 	t.Note = func(done, of int) { s.note(func() { is.Done, is.Of = done, of }) }
-	s.note(func() { is.Requests, is.Model, is.Unseen = requests, t.Model, t.Unseen })
+	s.note(func() { is.Requests, is.Model, is.Unseen, is.Price = requests, t.Model, t.Unseen, t.Price() })
 	return t, agreed.Again || earlier.Again && !hasResult(earlier), nil
 }
 

@@ -230,3 +230,62 @@ func TestCodingChangeTest_Button(t *testing.T) {
 	assert.Equal(t, "You took it back.", *getCoding[CodingChangeTest](t, router, target).WhyNot)
 	refused(send(start), http.StatusConflict, "coding_test_changed")
 }
+
+// TestCodingChangeTest_ButtonCodex starts a test of a line for Codex, without any Claude Code. The Codex is a script.
+func TestCodingChangeTest_ButtonCodex(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no agent starts on Windows")
+	}
+	keyring.MockInit()
+	w := madeup.NewCodex(t, madeup.Home(t, "../coding/skilltest/testdata"), 4)
+	w.Close(t)
+	bin := filepath.Join(w.Home, "bin")
+	require.NoError(t, os.MkdirAll(bin, 0o700))
+	for _, name := range []string{"git", "sh", "sleep"} { // No agent of this computer.
+		program, err := exec.LookPath(name)
+		require.NoError(t, err)
+		require.NoError(t, os.Symlink(program, filepath.Join(bin, name)))
+	}
+	for name, value := range map[string]string{
+		"HOME": w.Home, "PATH": bin, "XDG_CACHE_HOME": "", "CODEX_HOME": "", "OPENAI_API_KEY": "", "ANTHROPIC_API_KEY": "",
+	} {
+		t.Setenv(name, value)
+	}
+	server := NewServer(coding.NewService(filepath.Join(w.Data, "coding.db")))
+	server.coding.Start(t.Context())
+	server.coding.SetPlaces(&agentsetup.Places{Home: w.Home, ClaudeFolder: filepath.Join(w.Home, ".claude"), ClaudeState: filepath.Join(w.Home, ".claude.json")})
+	router := newTestRouter(server)
+	target := "/api/coding/changes/" + w.Change.ID() + "/test"
+	send := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPut, target, strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.RemoteAddr = "127.0.0.1:4711"
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		return rec
+	}
+	assert.Nil(t, getCoding[CodingChangeTest](t, router, target).Price, "nothing can start it here")
+	server.useHelpers(filepath.Join(w.Data, "credentials.json"))
+	t.Cleanup(func() {
+		server.helpers.Close()
+		assert.NoError(t, server.coding.Close())
+	})
+	test := getCoding[CodingChangeTest](t, router, target)
+	require.NotNil(t, test.Price)
+	assert.Contains(t, *test.Price, "codex login")
+	assert.Equal(t, madeup.CodexModel, *test.Model)
+
+	const start = `{"action":"start","most_runs":24}`
+	rec := send(start)
+	assert.Equal(t, http.StatusConflict, rec.Code)
+	assert.Contains(t, rec.Body.String(), "Crossrig finds no `codex` on the PATH")
+	require.NoError(t, os.WriteFile(filepath.Join(bin, "codex"), []byte("#!/bin/sh\nexec sleep 60\n"), 0o700)) //nolint:gosec // G306: a program.
+	rec = send(start)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	test = decodeJSONBody[CodingChangeTest](t, rec)
+	require.NotNil(t, test.Working)
+	assert.NotNil(t, test.Price)
+	require.Equal(t, http.StatusOK, send(`{"action":"stop"}`).Code)
+	require.Eventually(t, func() bool { return getCoding[CodingChangeTest](t, router, target).Working == nil }, time.Minute, 20*time.Millisecond)
+	assert.Nil(t, getCoding[CodingChangeTest](t, router, target).NoResult, "the person stopped it")
+}

@@ -2,6 +2,7 @@ package skilltest
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -57,16 +58,7 @@ var managedProfile = []string{"/Library/Managed Preferences/com.anthropic.claude
 // none. One that can't be read is an error, because nobody knows what it allows.
 func ReadPerson(environment []string, home string) (*Person, error) {
 	p := &Person{Config: filepath.Join(home, ".claude"), variables: slices.Clone(signIn)}
-	for _, variable := range environment {
-		name, value, _ := strings.Cut(variable, "=")
-		p.addSecret(name, value)
-		if name == "CLAUDE_CONFIG_DIR" && value != "" {
-			p.Config = value
-		}
-		if name == "TMPDIR" && filepath.IsAbs(value) {
-			p.temp = tempOf(value)
-		}
-	}
+	p.Config = cmp.Or(p.readEnvironment(environment)["CLAUDE_CONFIG_DIR"], p.Config)
 	for _, name := range managedProfile {
 		if _, err := os.Stat(name); err == nil {
 			return nil, fmt.Errorf("%w: %s has settings that Crossrig can't read", ErrLock, name)
@@ -111,9 +103,27 @@ func ReadPerson(environment []string, home string) (*Person, error) {
 		}
 	}
 	slices.Sort(p.variables)
-	// A secret in another one must not cut it into two parts of which one stays.
-	slices.SortFunc(p.secrets, func(a, b []byte) int { return len(b) - len(a) })
+	p.sortSecrets()
 	return p, nil
+}
+
+// readEnvironment takes the secrets and the folder for files for a moment from the variables, and gives all of them by name.
+func (p *Person) readEnvironment(environment []string) map[string]string {
+	values := make(map[string]string, len(environment))
+	for _, variable := range environment {
+		name, value, _ := strings.Cut(variable, "=")
+		values[name] = value
+		p.addSecret(name, value)
+	}
+	if temp := values["TMPDIR"]; filepath.IsAbs(temp) {
+		p.temp = tempOf(temp)
+	}
+	return values
+}
+
+// sortSecrets puts the longest first: a secret in another one must not cut it into two parts of which one stays.
+func (p *Person) sortSecrets() {
+	slices.SortFunc(p.secrets, func(a, b []byte) int { return len(b) - len(a) })
 }
 
 // tempOf is the folder to close for a TMPDIR. On macOS it is /var/folders/xx/yyyy/T, and the caches of the person
@@ -239,6 +249,11 @@ func (p *Person) addSecret(name, value string) {
 	if isPlain.MatchString(value) || !hasPassword.MatchString(value) && (!isSecret.MatchString(name) || isNoSecret.MatchString(name)) {
 		return
 	}
+	p.addSure(name, value)
+}
+
+// addSure is addSecret for what is one, whatever its name says.
+func (p *Person) addSure(name, value string) {
 	if _, err := os.Stat(value); err == nil && filepath.IsAbs(value) {
 		return // The name of a file is in many texts, and says nothing.
 	}

@@ -1,5 +1,5 @@
-// Package madeup makes a project with sessions for tests: a Git repository, histories of Claude Code about work in it, and
-// a line that Crossrig added to its CLAUDE.md.
+// Package madeup makes a project with sessions for tests: a Git repository, histories of Claude Code or Codex about work in
+// it, and a line that Crossrig added to its CLAUDE.md or AGENTS.md.
 package madeup
 
 import (
@@ -17,6 +17,7 @@ import (
 
 	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/codex"
 	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
@@ -55,32 +56,48 @@ func bash(line, output string) call { return call{tool: "Bash", line: line, outp
 // that starts runs, home must be outside of the folder for temporary files, see Home.
 func New(t testing.TB, home string, sessions int, change func(*coding.SetupChange)) *World {
 	t.Helper()
+	return newWorld(t, home, agentlog.ClaudeCode, sessions, change)
+}
+
+// NewCodex is New for a project that is worked on with Codex.
+func NewCodex(t testing.TB, home string, sessions int) *World {
+	t.Helper()
+	return newWorld(t, home, agentlog.Codex, sessions, nil)
+}
+
+func newWorld(t testing.TB, home string, agent agentlog.Agent, sessions int, change func(*coding.SetupChange)) *World {
+	t.Helper()
+	instructions, write := "CLAUDE.md", (*World).session
+	var history agentlog.History = claudecode.NewHistory(filepath.Join(home, "history"))
+	if agent == agentlog.Codex {
+		instructions, write, history = "AGENTS.md", (*World).codexSession, codex.NewHistory(filepath.Join(home, "history"))
+	}
 	w := &World{Home: home, Project: filepath.Join(home, "shop"), Data: filepath.Join(home, ".crossrig")}
 	require.NoError(t, os.MkdirAll(w.Data, 0o700))
 	w.git(t, 40, "init", "-q")
 	w.Write(t, "go.mod", "module shop\n\ngo 1.21\n")
 	w.Write(t, "cart_test.go", "package cart\n\nimport \"testing\"\n\nfunc TestCart(t *testing.T) {}\n")
 	w.Write(t, "cart.go", "package cart // old\n")
-	w.Write(t, "CLAUDE.md", "Rules of last month.\n")
+	w.Write(t, instructions, "Rules of last month.\n")
 	w.Commit(t, 30, "Work")
 	w.Write(t, "cart.go", "package cart // new\n")
 	w.Write(t, "answer.go", "package cart\n")
-	w.Write(t, "CLAUDE.md", "Rules of today.\n")
+	w.Write(t, instructions, "Rules of today.\n")
 	w.Commit(t, 1, "Work")
 
 	for i := range sessions {
-		w.session(t, i, 20-i, fmt.Sprintf("Add part %d to the cart", i+1),
+		write(w, t, i, 20-i, fmt.Sprintf("Add part %d to the cart", i+1),
 			edit, bash(Piped, Failed), bash(Piped, Failed), edit, bash("go test ./...", Passed))
 	}
 	file := filepath.Join(w.Data, "coding.db")
 	service := coding.NewService(file)
-	require.NoError(t, service.Consent(t.Context(), []agentlog.Agent{agentlog.ClaudeCode}, coding.SettingsChange{}))
+	require.NoError(t, service.Consent(t.Context(), []agentlog.Agent{agent}, coding.SettingsChange{}))
 	require.NoError(t, service.Close())
 	var err error
 	w.DB, err = coding.Open(t.Context(), file)
 	require.NoError(t, err)
 	t.Cleanup(func() { w.Close(t) })
-	progress, err := w.DB.ReadOnce(t.Context(), claudecode.NewHistory(filepath.Join(home, "history")))
+	progress, err := w.DB.ReadOnce(t.Context(), history)
 	require.NoError(t, err)
 	require.Zero(t, progress.FilesFailed)
 
@@ -93,8 +110,8 @@ func New(t testing.TB, home string, sessions int, change func(*coding.SetupChang
 		}
 	}
 	add := &coding.SetupChange{
-		Item: "a", Agent: agentlog.ClaudeCode, Kind: coding.KindAdvice, Name: Line, Project: w.Project, Subject: subject,
-		Edit: agentsetup.Advice(w.Project, filepath.Join(w.Project, "CLAUDE.md"), Line),
+		Item: "a", Agent: agent, Kind: coding.KindAdvice, Name: Line, Project: w.Project, Subject: subject,
+		Edit: agentsetup.Advice(w.Project, filepath.Join(w.Project, instructions), Line),
 	}
 	if change != nil {
 		change(add)

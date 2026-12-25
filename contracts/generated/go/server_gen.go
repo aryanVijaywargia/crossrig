@@ -788,7 +788,7 @@ type CodingChangeTest struct {
 	// Command Starts the test in a terminal, or goes on with it. After a `result` it starts a new one
 	Command *string `json:"command,omitempty"`
 
-	// Model The model of the runs
+	// Model The model of the runs. Absent when Crossrig does not know which one Codex uses
 	Model    *string `json:"model,omitempty"`
 	MostRuns *int    `json:"most_runs,omitempty"`
 
@@ -797,6 +797,10 @@ type CodingChangeTest struct {
 
 	// PausedRuns How many runs of a test are done that can go on. Absent when there is none
 	PausedRuns *int `json:"paused_runs,omitempty"`
+
+	// Price What the runs of a line for Codex use. Only when Crossrig can start them. For a line for Claude
+	// Code, `pays` of `GET /api/coding/helpers` says it
+	Price *string `json:"price,omitempty"`
 
 	// Requests The earlier requests and commits whose work would be done again. The command tries their checks
 	// first, and another commit takes the place of one whose check can't pass
@@ -828,7 +832,7 @@ type CodingChangeTestAction struct {
 	// Again Start a new test after the one whose `result` the user saw
 	Again *bool `json:"again,omitempty"`
 
-	// MostRuns The number of runs that the user agreed to. `start` needs it. A run that Claude Code breaks
+	// MostRuns The number of runs that the user agreed to. `start` needs it. A run that the agent breaks
 	// off is done again, and is not in this number
 	MostRuns *int `json:"most_runs,omitempty"`
 

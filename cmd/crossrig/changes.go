@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/changetest"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
@@ -22,7 +24,7 @@ import (
 func changesCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "changes",
-		Short: "Test a line that Crossrig added to your CLAUDE.md",
+		Short: "Test a line that Crossrig added to your CLAUDE.md or AGENTS.md",
 	}
 	cmd.AddCommand(changesTestCmd())
 	return cmd
@@ -36,8 +38,8 @@ func changesTestCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "test ID",
 		Short: "Do some earlier tasks again with the line and without it",
-		Long: `Do some earlier tasks of the same project again, with the line that Crossrig added to CLAUDE.md and
-without it. The page "Done" of the suggestions has the command for each line.
+		Long: `Do some earlier tasks of the same project again, with the line that Crossrig added to CLAUDE.md, or
+to AGENTS.md for Codex, and without it. The page "Done" of the suggestions has the command for each line.
 
 The test asks two things: did the problem that the line is for get smaller, and do the tasks still
 work? A problem that comes up in few sessions will not show in so few runs, and then the test says so
@@ -45,8 +47,8 @@ before it starts.
 
 It takes 3 or 4 tasks. The first choice are your own requests that changed files and ended with a
 passed test, build or lint, and that need only the files of the project. When there are too few of
-them, it takes small commits that changed code: Claude Code gets the text of the commit and makes the
-change anew.
+them, it takes small commits that changed code: the agent gets the text of the commit and makes the
+change anew. The agent is the one that the line is for, Claude Code or Codex.
 
 Before it asks you, Crossrig tries the check of each task in a copy as closed as that of the runs. This
 asks no model. A task whose check can't pass there, for example because it needs the network or a port,
@@ -54,13 +56,13 @@ is left out, and the next commit takes its place. You see the tasks first, and -
 
 Each task runs once with the line and once without it, so 8 runs for 4 tasks. A task that works without
 the line and not with it runs again on both sides, up to 3 times. So 24 runs are the most, not counting
-a run that Claude Code broke off and that is done again.
+a run that the agent broke off and that is done again.
 
 Each run starts from your project as it was before the task, with the instructions, skills and
-settings of today. It works in a copy, behind the sandbox and the permission rules of Claude Code: it
+settings of today. It works in a copy, behind the sandbox and the permission rules of the agent: it
 can't change your project, reach the internet or read the rest of your home folder. Hooks, MCP servers
-and the memory of Claude Code are off, so a line about them can't be tested, and neither can one for
-another agent or for all projects.
+and the memory of the agent are off, so a line about them can't be tested, and neither can one for
+another agent than these two or for all projects.
 
 The runs use a part of the limit of your plan, or cost money with an API key. A test that stops, by
 Ctrl-C or at the limit, goes on with the same command. After a finished one, the command shows its
@@ -77,11 +79,14 @@ result, and --again starts a new test.`,
 			if err != nil {
 				return err
 			}
-			t.Model, t.AtOnce = model, min(max(atOnce, 1), 8)
-			return runChangeTest(ctx, cmd, t, yes, again)
+			if t.Model = cmp.Or(model, t.Model); t.Model == "" {
+				return fmt.Errorf("Crossrig can't see which model your %s uses. Say it with --model", t.Change.Agent.Name()) //nolint:staticcheck // ST1005: a name.
+			}
+			t.AtOnce = min(max(atOnce, 1), 8)
+			return runChangeTest(ctx, cmd, t, model, yes, again)
 		},
 	}
-	cmd.Flags().StringVar(&model, "model", skillsuite.Model, "the full name of the model; a test that goes on keeps its own")
+	cmd.Flags().StringVar(&model, "model", "", "the full name of the model (default "+skillsuite.Model+", or that of your Codex); a test that goes on keeps its own")
 	cmd.Flags().IntVarP(&atOnce, "jobs", "j", 3, "how many runs at the same time, up to 8")
 	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "start without asking")
 	cmd.Flags().StringSliceVar(&skip, "skip", nil, "leave out a task, by the id that the list before the start has for it")
@@ -125,20 +130,20 @@ func changeTest(ctx context.Context, cmd *cobra.Command, id string, skip []strin
 		return nil, nil, err
 	}
 	t := changetest.Open(place, change, offer)
-	program, err := exec.LookPath("claude")
+	program, err := exec.LookPath(changetest.Program(change))
 	if err != nil {
-		return nil, nil, errors.New("there is no claude on the PATH, and the runs need it")
+		return nil, nil, fmt.Errorf("there is no %s on the PATH, and the runs need it", changetest.Program(change))
 	}
-	t.UseClaude(program)
+	t.Use(program)
 	t.Say = func(line string) { fmt.Fprintln(cmd.ErrOrStderr(), line) }
 	return t, nil, nil
 }
 
-func runChangeTest(ctx context.Context, cmd *cobra.Command, t *changetest.Test, yes, again bool) (err error) {
+func runChangeTest(ctx context.Context, cmd *cobra.Command, t *changetest.Test, model string, yes, again bool) (err error) {
 	defer func() { err = errors.Join(err, t.Close()) }()
 	command := changetest.Command(t.Change)
-	if t.Model != skillsuite.Model {
-		command += " --model " + t.Model
+	if model != "" {
+		command += " --model " + model
 	}
 	out := cmd.OutOrStdout()
 	if !yes && !isTerminal(cmd.InOrStdin()) {
@@ -192,18 +197,20 @@ func describeChange(out io.Writer, t *changetest.Test) {
 	usual, most := verdict.ChangeRuns(len(t.Requests))
 	// Each line is a whole sentence, so that none looks cut off.
 	fmt.Fprintf(out, `
-That is %d runs: every task with the line and without it. Each run starts Claude Code once.
+That is %d runs: every task with the line and without it. Each run starts %s once.
 If a task goes wrong only with the line, it runs again to be sure. So %d runs are the most.
 On a plan, the runs use a part of its limit. With a paid API key they cost money. Crossrig can't see which one you have.
-Crossrig stops when Claude Code says that the limit is near. The same command goes on later.
-`, usual, most)
+%s The same command goes on later.
+`, usual, t.Change.Agent.Name(), most, t.AtLimit())
 	if text := t.LeftOutText(); text != "" {
 		fmt.Fprintln(out, "\n"+text)
 	}
 	if t.Unseen != "" {
 		fmt.Fprintln(out, "\n"+t.Unseen)
 	}
-	if runtime.GOOS != "darwin" {
+	if t.Change.Agent == agentlog.Codex {
+		fmt.Fprintln(out, changetest.ScriptedText)
+	} else if runtime.GOOS != "darwin" {
 		fmt.Fprintln(out, "So far, only macOS was tried with a real model.")
 	}
 }

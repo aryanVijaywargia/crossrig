@@ -480,7 +480,7 @@ func TestLook_NoTest(t *testing.T) {
 		says     string
 	}{
 		"too few requests": {2, nil, "used nothing but the project, and ended with a passed test, build or lint. Crossrig found only 2"},
-		"for Codex":        {3, func(c *coding.SetupChange) { c.Agent = agentlog.Codex }, "this line is for Codex, and Crossrig can run only Claude Code in a test so far"},
+		"for Pi":           {3, func(c *coding.SetupChange) { c.Agent = agentlog.Pi }, "this line is for Pi, and Crossrig can run only Claude Code and Codex in a test so far"},
 		"for all projects": {3, func(c *coding.SetupChange) { c.Project = "" }, "this line is for all your projects"},
 		"not a line":       {3, func(c *coding.SetupChange) { c.Kind = "skill" }, "only a line that Crossrig added"},
 	} {

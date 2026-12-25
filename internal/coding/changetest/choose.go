@@ -211,7 +211,7 @@ func (t *Test) tryCopies(ctx context.Context, some []Request, known *tries, firs
 	return nil
 }
 
-// mustWork is an error when Claude Code did not work in any closed copy, because the runs could not work either. When it
+// mustWork is an error when the agent did not work in any closed copy, because the runs could not work either. When it
 // worked at an earlier start, one of those tasks says if it still does. When its check does not pass any more, it is left out:
 // whys are the failures of some.
 func (t *Test) mustWork(ctx context.Context, some []Request, whys []*failure, known *tries) error {
@@ -224,7 +224,7 @@ func (t *Test) mustWork(ctx context.Context, some []Request, whys []*failure, kn
 		if last, isKnown := known.of(one); !isKnown || last.Why != "" {
 			continue
 		}
-		t.Say("Claude Code did not work there. Crossrig tries it once more with a task whose check passed at the last start.")
+		t.Say(t.agent() + " did not work there. Crossrig tries it once more with a task whose check passed at the last start.")
 		if err := t.copyAll(ctx, all[i:i+1]); err != nil {
 			return err
 		}
@@ -247,15 +247,15 @@ func (t *Test) mustWork(ctx context.Context, some []Request, whys []*failure, kn
 		}
 		break
 	}
-	return noRun("a closed copy of your project", t.noStart)
+	return t.noRun("a closed copy of your project", t.noStart)
 }
 
-// works starts Claude Code in an empty project. When it does not work even there, nobody has to wait for the copies.
+// works starts the agent in an empty project. When it does not work even there, nobody has to wait for the copies.
 func (t *Test) works(ctx context.Context) error {
 	if t.Works == nil {
 		return nil
 	}
-	t.Say("Crossrig starts Claude Code once behind the lock of the runs, to see if it works. This asks no model.")
+	t.Say("Crossrig starts " + t.agent() + " once behind the lock of the runs, to see if it works. This asks no model.")
 	folder := filepath.Join(t.Runs, hash(t.started, rand.Text()))
 	run := filepath.Join(folder, "copy")
 	if err := os.MkdirAll(run, 0o700); err != nil {
@@ -266,21 +266,19 @@ func (t *Test) works(ctx context.Context) error {
 		return err
 	}
 	const longest = 2 * time.Minute
-	err := t.Works(ctx, &skilltest.Job{
-		Claude: t.Claude, Out: filepath.Join(folder, "out"), Limit: longest,
-		Lock:   &skilltest.Lock{Run: run, Home: t.Home, Person: t.Person, Closed: []string{t.Change.Project, t.Data}},
-		Expect: skilltest.Expect{Lines: []string{t.line()}},
-	})
+	job := t.jobIn(folder)
+	job.Limit, job.Expect.Lines = longest, []string{t.line()}
+	err := t.Works(ctx, job)
 	if errors.Is(err, skilltest.ErrNoStart) {
-		return noRun("a closed folder", err)
+		return t.noRun("a closed folder", err)
 	}
 	return err
 }
 
-// noRun is the end of the test because of a Claude Code that does not work.
-func noRun(where string, err error) error {
+// noRun is the end of the test because of an agent that does not work.
+func (t *Test) noRun(where string, err error) error {
 	why := strings.TrimPrefix(strings.TrimPrefix(err.Error(), skilltest.ErrNotTried.Error()+": "), skilltest.ErrNoStart.Error()+": ")
-	return fmt.Errorf("Claude Code does not work in %s, so no run could: %s. No run was started. `claude doctor` looks for what is wrong with Claude Code, and `claude update` gets its newest version. Then start this test again", where, why) //nolint:staticcheck // ST1005: a name.
+	return fmt.Errorf("%[1]s does not work in %[2]s, so no run could: %[3]s. No run was started. `%[4]s doctor` looks for what is wrong with %[1]s, and `%[4]s update` gets its newest version. Then start this test again", t.agent(), where, why, Program(t.Change))
 }
 
 func (t *Test) copyAll(ctx context.Context, some []Request) error {
@@ -390,7 +388,7 @@ func movedTo(line, project, run, home string) (_ string, isInside bool) {
 }
 
 // byLock is in the output of a command that needs what the lock of the runs does not allow, or a package that is not there.
-var byLock = regexp.MustCompile(`(?im)^deny \S+|not permitted|missing go\.sum|not on the allow|network allowlist|no such host|network is unreachable`)
+var byLock = regexp.MustCompile(`(?im)^deny \S+|not permitted|missing go\.sum|not on the allow|network allowlist|no such host|network is unreachable|read-only file system|failure in name resolution`)
 
 // says are the words in the line of an output that most likely says why a check failed, the best first.
 // Claude Code adds the ones with "deny" for what its sandbox did not allow.

@@ -46,18 +46,18 @@ func TestChanges(t *testing.T) {
 	require.ErrorContains(t, err, "Crossrig has no sessions of your coding agents")
 
 	w := madeup.New(t, home, 4, nil)
-	codex := *w.Change
-	codex.Item, codex.Agent = "b", agentlog.Codex
-	codex.Edit = agentsetup.Advice(w.Project, filepath.Join(w.Project, "AGENTS.md"), madeup.Line)
-	codexID, err := w.DB.SwitchOff(t.Context(), &codex)
+	other := *w.Change
+	other.Item, other.Agent = "b", agentlog.Pi
+	other.Edit = agentsetup.Advice(w.Project, filepath.Join(w.Project, "AGENTS.md"), madeup.Line)
+	otherID, err := w.DB.SwitchOff(t.Context(), &other)
 	require.NoError(t, err)
 	w.Close(t)
 
 	_, err = run("change_99")
 	require.ErrorContains(t, err, "there is no change change_99")
-	_, err = run(codexID)
+	_, err = run(otherID)
 	require.ErrorIs(t, err, changetest.ErrNoTest)
-	require.ErrorContains(t, err, "this line is for Codex")
+	require.ErrorContains(t, err, "this line is for Pi")
 
 	out, err := run(w.Change.ID())
 	require.ErrorContains(t, err, "--yes starts it without asking")
@@ -118,4 +118,38 @@ func TestChanges(t *testing.T) {
 	assert.Contains(t, out, "The line works")
 	_, err = run(w.Change.ID(), "--again")
 	require.ErrorIs(t, err, changetest.ErrNoTest)
+}
+
+// TestChanges_Codex shows what a test of a line for Codex would do. Nobody said yes, so Codex does not start.
+func TestChanges_Codex(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the program of this test is a shell script")
+	}
+	home := madeup.Home(t, "../../internal/coding/skilltest/testdata")
+	for name, value := range map[string]string{
+		"HOME": home, "CROSSRIG_HOME": filepath.Join(home, ".crossrig"), "CODEX_HOME": "", "OPENAI_API_KEY": "", "XDG_CACHE_HOME": "",
+		"PATH": filepath.Join(home, "bin") + string(os.PathListSeparator) + os.Getenv("PATH"),
+	} {
+		t.Setenv(name, value)
+	}
+	require.NoError(t, os.MkdirAll(filepath.Join(home, "bin"), 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(home, "bin", "codex"), []byte("#!/bin/sh\necho started > \"$HOME/started\"\n"), 0o700)) //nolint:gosec // G306: a program.
+	w := madeup.NewCodex(t, home, 4)
+	w.Close(t)
+	var out bytes.Buffer
+	cmd := newRootCmd()
+	cmd.SetArgs([]string{"changes", "test", w.Change.ID()})
+	cmd.SetOut(&out)
+	cmd.SetErr(&out)
+	cmd.SetIn(strings.NewReader(""))
+	err := cmd.ExecuteContext(t.Context())
+	require.ErrorContains(t, err, "--yes", out.String())
+	for _, says := range []string{
+		"AGENTS.md\nModel:   " + madeup.CodexModel, "That is 8 runs", "So 24 runs are the most", "Each run starts Codex once.",
+		"Before each run Crossrig asks Codex how much of the limit is used", "tests with Codex were tried only with a scripted model",
+	} {
+		assert.Contains(t, out.String(), says)
+	}
+	assert.NotContains(t, out.String(), "Claude")
+	assert.NoFileExists(t, filepath.Join(home, "started"))
 }

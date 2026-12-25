@@ -4390,7 +4390,7 @@ describe('the buttons that do it here', () => {
   });
 
   /** An API where Crossrig added one line for an agent. */
-  const withLine = async (agent: 'claude_code' | 'codex') => {
+  const withLine = async (agent: 'claude_code' | 'codex' | 'pi') => {
     const api = createSampleApi();
     const list = api.listClaims.bind(api);
     api.listClaims = async (query) => {
@@ -4627,11 +4627,40 @@ describe('the buttons that do it here', () => {
     expect(screen.getByText(/It can’t be tested again now\. You took it back\./)).toBeVisible();
   });
 
-  it('says why a line can’t be tested, and offers nothing', async () => {
+  it('starts a test of a line for Codex, also without Claude Code', async () => {
     const api = await withLine('codex');
+    api.listHelpers = async () => ({ helpers: [{ agent: 'claude_code', state: 'signed_out' }] });
+    const start = vi.spyOn(api, 'doChangeTest');
     const { user } = open(PATHS.done, api);
     await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
-    expect(await screen.findByText(/It can’t be tested\. This line is for Codex/)).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: /^Test it/ }));
+    expect(await screen.findByText(/The runs use your own Codex/)).toBeVisible();
+    expect(screen.queryByText(/in a terminal and sign in/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start the test: 8 runs' }));
+    expect(start).toHaveBeenCalledWith(expect.any(String), {
+      action: 'start',
+      most_runs: 24,
+      shows_problem: true,
+    });
+  });
+
+  it('sends a line for Codex to the terminal when nobody knows its model', async () => {
+    const api = await withLine('codex');
+    const getTest = api.getChangeTest.bind(api);
+    api.getChangeTest = async (id) => ({ ...(await getTest(id)), model: undefined });
+    const { user } = open(PATHS.done, api);
+    await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
+    await user.click(await screen.findByRole('button', { name: /^Test it/ }));
+    expect(await screen.findByText(/which model your Codex uses/)).toBeVisible();
+    expect(screen.getByText('crossrig changes test change_12 --model MODEL')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Start the test/ })).not.toBeInTheDocument();
+  });
+
+  it('says why a line can’t be tested, and offers nothing', async () => {
+    const api = await withLine('pi');
+    const { user } = open(PATHS.done, api);
+    await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
+    expect(await screen.findByText(/It can’t be tested\. This line is for Pi/)).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Test it/ })).not.toBeInTheDocument();
   });
 
