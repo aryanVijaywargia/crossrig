@@ -117,8 +117,13 @@ func (db *DB) arguments(ctx context.Context, outputs []codingsqlite.ListLargeOut
 // inParts reads the rows of the sessions in several queries at once. The rows of one session stay
 // together and in their order.
 func inParts[T any](ctx context.Context, what string, sessions []int64, read func(context.Context, []int64) ([]T, error)) ([]T, error) {
-	size := min(maxIDs, len(sessions)/readers+1)
-	parts := slices.Collect(slices.Chunk(sessions, size))
+	return inPartsOf(ctx, what, sessions, len(sessions)/readers+1, read)
+}
+
+// inPartsOf is inParts with so many sessions in one query. Small parts are for a query that reads all
+// texts: a few sessions can have most of them, and then the other connections have something to do.
+func inPartsOf[T any](ctx context.Context, what string, sessions []int64, size int, read func(context.Context, []int64) ([]T, error)) ([]T, error) {
+	parts := slices.Collect(slices.Chunk(sessions, min(maxIDs, size)))
 	found := make([][]T, len(parts))
 	var reads errgroup.Group
 	for i, part := range parts {

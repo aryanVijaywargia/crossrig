@@ -24,14 +24,13 @@ func spendingIn(t *testing.T, db *DB, filter *Filter) (Spending, Spent, agentlog
 	t.Helper()
 	activity, err := db.Activity(context.Background(), filter)
 	require.NoError(t, err)
-	var all Spending
 	var spent Spent
 	var tokens agentlog.Tokens
 	for i := range activity.Slots {
 		slot := &activity.Slots[i]
-		all, spent, tokens = all.Add(&slot.For), spent.Add(slot.Spent), tokens.Add(slot.Tokens)
+		spent, tokens = spent.Add(slot.Spent), tokens.Add(slot.Tokens)
 	}
-	return all, spent, tokens
+	return activity.For, spent, tokens
 }
 
 func TestSpending(t *testing.T) {

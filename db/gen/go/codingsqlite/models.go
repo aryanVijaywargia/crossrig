@@ -213,6 +213,25 @@ type Source struct {
 	SkippedLines  int64
 }
 
+type Spending struct {
+	Session        int64
+	Quarter        int64
+	SetupTokens    int64
+	SetupNanos     int64
+	HistoryTokens  int64
+	HistoryNanos   int64
+	LostTokens     int64
+	LostNanos      int64
+	FreshTokens    int64
+	FreshNanos     int64
+	OutputTokens   int64
+	OutputNanos    int64
+	SubagentTokens int64
+	SubagentNanos  int64
+	LongTokens     int64
+	LongNanos      int64
+}
+
 type StepDetail struct {
 	Source           int64
 	Seq              int64
@@ -259,4 +278,10 @@ type ToolUse struct {
 	Calls     int64
 	Failed    int64
 	Durations string
+}
+
+type Work struct {
+	Session   int64
+	StartedAt int64
+	EndedAt   int64
 }

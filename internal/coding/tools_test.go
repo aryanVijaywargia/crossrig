@@ -323,7 +323,7 @@ func TestTools_CommandsWithMissingValues(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		return (&Update{ctx: ctx, q: db.writeQ.WithTx(tx)}).setActivity(1)
+		return (&Update{ctx: ctx, q: db.writeQ.WithTx(tx)}).totals(1)
 	}))
 	assert.Greater(t, len(quarterRows(t, db, "command_uses")), 1000)
 	assertActivity(t, db)
