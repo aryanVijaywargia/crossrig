@@ -827,8 +827,13 @@ type CodingChangeTestAction struct {
 	// Again Start a new test after the one whose `result` the user saw
 	Again *bool `json:"again,omitempty"`
 
-	// MostRuns The number of runs that the user agreed to. `start` needs it
+	// MostRuns The number of runs that the user agreed to. `start` needs it. A run that Claude Code breaks
+	// off is done again, at most twice, and is not in this number
 	MostRuns *int `json:"most_runs,omitempty"`
+
+	// ShowsProblem `shows_problem` as the user saw it, or true when it is left out. With false, `start` does not ask again when the runs
+	// will most likely not show the problem
+	ShowsProblem *bool `json:"shows_problem,omitempty"`
 }
 
 // CodingChangeTestActionAction defines model for CodingChangeTestAction.Action.

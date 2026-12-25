@@ -40,9 +40,12 @@ func UsePersonPath(ctx context.Context) {
 	}
 }
 
+// longestShell is how long the files of a shell can take.
+var longestShell = 10 * time.Second
+
 func pathOf(ctx context.Context, shell string) (string, error) {
-	const mark, longest = "crossrig-path:", 10 * time.Second
-	ctx, stop := context.WithTimeout(ctx, longest)
+	const mark = "crossrig-path:"
+	ctx, stop := context.WithTimeout(ctx, longestShell)
 	defer stop()
 	// Most people set it in a file that only an interactive shell reads.
 	cmd := exec.CommandContext(ctx, shell, "-l", "-i", "-c", `printf '\n`+mark+`%s\n' "$PATH"`) //nolint:gosec // G204: the shell of the person.

@@ -4514,7 +4514,7 @@ describe('the buttons that do it here', () => {
     expect(screen.getByText(/The runs use a part of your plan’s limit/)).toBeVisible();
     expect(start).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Start the test: 8 runs' }));
-    expect(start).toHaveBeenCalledWith(expect.any(String), { action: 'start', most_runs: 24 });
+    expect(start).toHaveBeenCalledWith(expect.any(String), { action: 'start', most_runs: 24, shows_problem: true });
     expect(await screen.findByText(/^Trying the checks of the tasks/)).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Start the test/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Stop' }));
@@ -4531,6 +4531,7 @@ describe('the buttons that do it here', () => {
     expect(start).toHaveBeenCalledWith(expect.any(String), {
       action: 'start',
       most_runs: 24,
+      shows_problem: true,
       again: true,
     });
   });
@@ -4567,7 +4568,9 @@ describe('the buttons that do it here', () => {
     });
     const send = vi.spyOn(api, 'doChangeTest');
     const user = await openTest(api);
-    expect(await screen.findByText(/most likely not show it\. 8 runs, at most 24\./)).toBeVisible();
+    expect(
+      await screen.findByText(/not show it\. 8 runs, at most 24\. The runs use a part of your plan/)
+    ).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Start 8 runs' }));
     expect(send).toHaveBeenCalledWith(expect.any(String), { action: 'go_on' });
   });

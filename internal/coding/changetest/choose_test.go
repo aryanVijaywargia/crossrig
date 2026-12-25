@@ -268,6 +268,32 @@ func TestPrepare_GoesOn(t *testing.T) {
 	require.NoError(t, test.Close())
 }
 
+// TestPrepare_GoesOnAfterResult is the same after a finished test, where each start has to be a new one.
+func TestPrepare_GoesOnAfterResult(t *testing.T) {
+	t.Parallel()
+	w := newWorld(t, 1, nil)
+	names := append(make([]string, 0, 3+mostTried), "good1", "good2", "good3")
+	for i := range mostTried {
+		names = append(names, fmt.Sprintf("port%d", i))
+	}
+	numbered(t, w, names...)
+	first := filepath.Join(folderOf(w.Data, w.Change), "1")
+	require.NoError(t, os.MkdirAll(first, 0o700))
+	require.NoError(t, end(first, "its copies are gone"))
+	start := func() (*Test, error) {
+		test := newTest(t, w, careful)
+		test.Try = (&checks{}).try
+		_, err := test.Prepare(t.Context(), true)
+		require.NoError(t, test.Close())
+		return test, err
+	}
+	_, err := start()
+	require.ErrorContains(t, err, "only 1 of 12 are left")
+	test, err := start()
+	require.NoError(t, err)
+	assert.Len(t, test.Requests, 4)
+}
+
 // numbered makes a commit with a change in each of some folders. The name of a folder without its number says how its check ends.
 func numbered(t *testing.T, w *madeup.World, names ...string) {
 	t.Helper()

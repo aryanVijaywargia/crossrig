@@ -37,6 +37,8 @@ func newService(t *testing.T, w *madeup.World, use func(*Test)) *Service {
 	return s
 }
 
+func agreedTo(runs int) Agreed { return Agreed{MostRuns: runs, ShowsProblem: true} }
+
 // ended waits until no test of the change is going on, and returns why there is no result.
 func ended(t *testing.T, s *Service, change string) (problem string) {
 	t.Helper()
@@ -79,18 +81,18 @@ func TestService(t *testing.T) {
 		return e
 	}
 
-	require.ErrorIs(t, s.Start(t.Context(), id, 8, false), ErrMoreRuns, "the person agreed to 8, and it can take 24")
-	require.ErrorIs(t, s.Start(t.Context(), "change_99", 24, false), coding.ErrNotFound)
+	require.ErrorIs(t, s.Start(t.Context(), id, agreedTo(8)), ErrMoreRuns, "the person agreed to 8, and it can take 24")
+	require.ErrorIs(t, s.Start(t.Context(), "change_99", agreedTo(24)), coding.ErrNotFound)
 	is, _ := s.Now(id)
 	assert.Nil(t, is)
 
 	// A stop after some runs keeps them.
 	request, done := context.WithCancel(t.Context())
-	require.NoError(t, s.Start(request, id, 24, false))
+	require.NoError(t, s.Start(request, id, agreedTo(24)))
 	done() // The request of the page ends, and the test goes on.
 	is = inPhase(t, s, id, Running)
 	assert.Equal(t, []any{0, 8, 4}, []any{is.Done, is.Of, len(is.Requests)})
-	require.ErrorIs(t, s.Start(t.Context(), id, 24, false), ErrOneRuns)
+	require.ErrorIs(t, s.Start(t.Context(), id, agreedTo(24)), ErrOneRuns)
 	require.ErrorIs(t, s.GoOn(id), ErrNotWaiting)
 	for range 3 {
 		open <- struct{}{}
@@ -105,7 +107,7 @@ func TestService(t *testing.T) {
 	assert.Equal(t, Command(w.Change), e.Command(w.Change), "it goes on, and is no new one")
 
 	// It goes on with those that are missing.
-	require.NoError(t, s.Start(t.Context(), id, 24, false))
+	require.NoError(t, s.Start(t.Context(), id, agreedTo(24)))
 	assert.Equal(t, 3, inPhase(t, s, id, Running).Done)
 	close(open)
 	assert.Empty(t, ended(t, s, id))
@@ -117,10 +119,10 @@ func TestService(t *testing.T) {
 
 	// Without again, a result that the person has not seen is not thrown away, and nothing runs.
 	first := e.Last.FinishedAt
-	require.NoError(t, s.Start(t.Context(), id, 24, false))
+	require.NoError(t, s.Start(t.Context(), id, agreedTo(24)))
 	assert.Empty(t, ended(t, s, id))
 	assert.Equal(t, first, earlier().Last.FinishedAt)
-	require.NoError(t, s.Start(t.Context(), id, 24, true))
+	require.NoError(t, s.Start(t.Context(), id, Agreed{MostRuns: 24, ShowsProblem: true, Again: true}))
 	assert.Empty(t, ended(t, s, id))
 	assert.True(t, earlier().Last.FinishedAt.After(first))
 	assert.NoDirExists(t, (&Place{Home: w.Home, Data: w.Data}).runs(w.Change), "no copy stays")
@@ -139,7 +141,7 @@ func TestService_Problems(t *testing.T) {
 	})
 	start := func() string {
 		t.Helper()
-		require.NoError(t, s.Start(t.Context(), id, 24, false))
+		require.NoError(t, s.Start(t.Context(), id, agreedTo(24)))
 		return ended(t, s, id)
 	}
 
@@ -149,7 +151,9 @@ func TestService_Problems(t *testing.T) {
 
 	release, err := skilltest.Hold(filepath.Join(folderOf(w.Data, w.Change), lockName))
 	require.NoError(t, err)
-	assert.Contains(t, start(), "This test runs already, in a terminal")
+	require.ErrorIs(t, s.Start(t.Context(), id, agreedTo(24)), skilltest.ErrBusy)
+	_, why := s.Now(id)
+	assert.Empty(t, why, "it is not true any more when the other one is done")
 	require.NoError(t, release())
 
 	do = func(ctx context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
@@ -159,6 +163,18 @@ func TestService_Problems(t *testing.T) {
 	}
 	assert.Equal(t, "The test waits: the five hour limit is nearly used up. The runs that are done are kept.", start())
 
+	log := filepath.Join(folderOf(w.Data, w.Change), "1", logName)
+	later := time.Now().Add(time.Second)
+	require.NoError(t, os.Chtimes(log, later, later))
+	_, why = s.Now(id)
+	assert.Empty(t, why, "a terminal went on with it")
+	require.NoError(t, os.Chtimes(log, time.Time{}, time.Now()))
+
+	assert.NotEmpty(t, start())
+	s.StopAll()
+	_, why = s.Now(id)
+	assert.Empty(t, why, "another line can get this id after Delete everything")
+
 	do = careful
 	assert.Empty(t, start(), "it goes on, and the old problem is gone")
 
@@ -167,12 +183,12 @@ func TestService_Problems(t *testing.T) {
 		<-ctx.Done()
 		return nil, ctx.Err()
 	}
-	require.NoError(t, s.Start(t.Context(), id, 24, true))
+	require.NoError(t, s.Start(t.Context(), id, Agreed{MostRuns: 24, ShowsProblem: true, Again: true}))
 	inPhase(t, s, id, Running)
 	s.Close()
 	is, _ := s.Now(id)
 	assert.Nil(t, is)
-	require.ErrorIs(t, s.Start(t.Context(), id, 24, true), context.Canceled)
+	require.ErrorIs(t, s.Start(t.Context(), id, Agreed{MostRuns: 24, ShowsProblem: true, Again: true}), context.Canceled)
 }
 
 // TestService_Asks has requests that can show the problem, and whose checks can't pass in a copy. The commits in their
@@ -200,7 +216,7 @@ func TestService_Asks(t *testing.T) {
 			return attempt(1, bash(lines[0])), nil
 		}
 	})
-	require.NoError(t, s.Start(t.Context(), id, 24, false))
+	require.NoError(t, s.Start(t.Context(), id, agreedTo(24)))
 	is := inPhase(t, s, id, Asking)
 	assert.Contains(t, is.Unseen, "only 1 of 10 earlier sessions")
 	assert.Empty(t, runs, "no run without the yes")
@@ -208,11 +224,36 @@ func TestService_Asks(t *testing.T) {
 	assert.Empty(t, ended(t, s, id))
 	assert.Empty(t, runs)
 
-	require.NoError(t, s.Start(t.Context(), id, 24, false))
+	require.NoError(t, s.Start(t.Context(), id, agreedTo(24)))
 	inPhase(t, s, id, Asking)
 	require.NoError(t, s.GoOn(id))
 	assert.Empty(t, ended(t, s, id))
 	assert.Len(t, runs, 8)
+
+	// The page said it before the click.
+	require.NoError(t, s.Start(t.Context(), id, Agreed{MostRuns: 24, Again: true}))
+	assert.Empty(t, ended(t, s, id))
+	assert.Len(t, runs, 16)
+}
+
+// TestService_LineGone has a line that an agent or an editor takes out while its test runs.
+func TestService_LineGone(t *testing.T) {
+	w := newWorld(t, 4, nil)
+	id := w.Change.ID()
+	s := newService(t, w, func(test *Test) {
+		test.Do = func(ctx context.Context, _ *skilltest.Job) (*skilltest.Attempt, error) {
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+	})
+	s.lookEvery = 10 * time.Millisecond
+	require.NoError(t, s.Start(t.Context(), id, agreedTo(24)))
+	inPhase(t, s, id, Running)
+	time.Sleep(10 * s.lookEvery)
+	is, _ := s.Now(id)
+	require.NotNil(t, is, "the line is there")
+	require.NoError(t, os.WriteFile(w.Change.Edit.File, []byte("# Notes\n"), 0o600))
+	assert.Contains(t, ended(t, s, id), "The test stopped, because the line is not in "+w.Change.Edit.File)
 }
 
 // TestEarlierOf_TriedAll has a start that found too few tasks and knows no other ones: the next one has to try them anew.

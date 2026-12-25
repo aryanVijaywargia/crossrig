@@ -9,6 +9,7 @@ import (
 	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/changetest"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
@@ -100,7 +101,9 @@ func (s *Server) ChangeCodingChangeTest(w http.ResponseWriter, r *http.Request, 
 	var err error
 	switch body.Action {
 	case CodingChangeTestActionActionStart:
-		err = s.helpers.tests.Start(r.Context(), id, most, valueOf(body.Again))
+		err = s.helpers.tests.Start(r.Context(), id, changetest.Agreed{
+			MostRuns: most, ShowsProblem: body.ShowsProblem == nil || *body.ShowsProblem, Again: valueOf(body.Again),
+		})
 	case CodingChangeTestActionActionGoOn:
 		err = s.helpers.tests.GoOn(id)
 	case CodingChangeTestActionActionStop:
@@ -136,6 +139,8 @@ func writeChangeTestError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, changetest.ErrOneRuns):
 		conflict("coding_test_running", "A test of a line runs already. Wait until it is done, or stop it.")
+	case errors.Is(err, skilltest.ErrBusy):
+		conflict("coding_test_running", "This test runs already, in a terminal or in another Crossrig. Load the page again when it is done.")
 	case errors.Is(err, changetest.ErrMoreRuns), errors.Is(err, changetest.ErrNotWaiting):
 		conflict("coding_test_changed", "The test is another one now. Load the page again and look at it.")
 	case errors.Is(err, changetest.ErrNoTest):

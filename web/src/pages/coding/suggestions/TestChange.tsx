@@ -139,7 +139,9 @@ function Start({ command, id, test }: { command: string; id: string; test: Codin
               ? ''
               : unseen
             : `${requests.length} earlier tasks are done again in copies of this project, with the line and without it. ${what}`}
-        {canStart ? ` ${testPriceOf(helper)}` : null}
+        {canStart
+          ? ` A run that breaks off is done again and not counted. ${testPriceOf(helper)}`
+          : null}
       </p>
       {canStart ? (
         <>
@@ -151,6 +153,7 @@ function Start({ command, id, test }: { command: string; id: string; test: Codin
                 change.mutate({
                   action: 'start',
                   most_runs,
+                  shows_problem,
                   ...(result ? { again: true } : {}),
                 })
               }
@@ -239,6 +242,7 @@ function Working({
   test: CodingChangeTest;
   work: CodingChangeTestWork;
 }) {
+  const { helper } = useHelper();
   const change = useDoChangeTest(id);
   const stop = () => change.mutate({ action: 'stop' });
   if (phase === 'asking') {
@@ -246,7 +250,8 @@ function Working({
       <div role="status" className="rounded-[8px] border border-line bg-soft px-3 py-3">
         <p className="m-0 font-medium">Some tasks were left out. Do you still want the runs?</p>
         <p className="m-0 mt-1 text-fg-2">
-          {unseen} {plural(usual_runs, 'run')}, at most {most_runs}.
+          {unseen} {plural(usual_runs, 'run')}, at most {most_runs}.{' '}
+          {helper ? testPriceOf(helper) : null}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Action busy={change.isPending} onClick={() => change.mutate({ action: 'go_on' })}>

@@ -80,6 +80,14 @@ func (t *Test) Prepare(ctx context.Context, isAgain bool) (*Report, error) {
 	case report != nil, why != "":
 		t.started = filepath.Join(t.Folder, strconv.Itoa(last+1))
 	}
+	if t.afterEnd = isAgain && (report != nil || why != ""); t.afterEnd {
+		// Here every start is a new test, so this one goes on with other tasks when the last one said so.
+		last, isAll, err := noStart(t.Data, t.Change)
+		if err != nil {
+			return nil, err
+		}
+		t.keepsTries = last != "" && !isAll
+	}
 	if err := skilltest.TakeAway(t.Runs); err != nil { // Copies from a test that was killed.
 		return nil, err
 	}

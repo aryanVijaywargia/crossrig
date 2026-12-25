@@ -2454,8 +2454,14 @@ export interface components {
         CodingChangeTestAction: {
             /** @enum {string} */
             action: "start" | "go_on" | "stop";
-            /** @description The number of runs that the user agreed to. `start` needs it */
+            /** @description The number of runs that the user agreed to. `start` needs it. A run that Claude Code breaks
+             *     off is done again, at most twice, and is not in this number
+             *      */
             most_runs?: number;
+            /** @description `shows_problem` as the user saw it, or true when it is left out. With false, `start` does not ask again when the runs
+             *     will most likely not show the problem
+             *      */
+            shows_problem?: boolean;
             /** @description Start a new test after the one whose `result` the user saw */
             again?: boolean;
         };

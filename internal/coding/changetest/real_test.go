@@ -83,7 +83,7 @@ func TestRealClaude_Service(t *testing.T) {
 		t.Setenv(name, value)
 	}
 	s := newService(t, w, func(test *Test) { test.UseClaude(program) })
-	require.NoError(t, s.Start(t.Context(), w.Change.ID(), 18, false))
+	require.NoError(t, s.Start(t.Context(), w.Change.ID(), agreedTo(18)))
 	assert.Empty(t, ended(t, s, w.Change.ID()))
 	r, err := Last(w.Data, w.Change)
 	require.NoError(t, err)

@@ -348,15 +348,18 @@ type Test struct {
 	// Try runs the checks of a task in its copy, skilltest.Try. Without it no task is tried.
 	Try func(ctx context.Context, job *skilltest.Job, lines []string) (*skilltest.Attempt, error)
 
-	leftOut  []LeftOut
-	started  string                         // The folder of this start in Folder.
-	replaces string                         // That of a paused one with another model, which can't go on after this one began.
-	supplies map[string]*skilltest.Supplies // By the key of the request.
-	canRun   atomic.Bool                    // Claude Code did work in a closed copy.
-	noStart  error                          // Why it did not work in one of them.
-	gets     map[string][]string            // What the runs of a request get and do not get, for the person. By its key.
-	said     []string
-	release  func() error
+	leftOut []LeftOut
+	started string // The folder of this start in Folder.
+	// afterEnd is true when the last start is finished or can't go on, so each next one is a new test. keepsTries is true
+	// when it then goes on with the tasks that nobody tried yet.
+	afterEnd, keepsTries bool
+	replaces             string                         // That of a paused one with another model, which can't go on after this one began.
+	supplies             map[string]*skilltest.Supplies // By the key of the request.
+	canRun               atomic.Bool                    // Claude Code did work in a closed copy.
+	noStart              error                          // Why it did not work in one of them.
+	gets                 map[string][]string            // What the runs of a request get and do not get, for the person. By its key.
+	said                 []string
+	release              func() error
 }
 
 // Open makes a test of the change ready. For the runs it needs the program of Claude Code and Do.

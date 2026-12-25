@@ -50,10 +50,10 @@ const (
 
 // choose tries the tasks in copies of the project and keeps those whose check passes there, until it has enough. A check
 // can need the network, a port or a package that a run does not have. To find that out takes no model. isAgain forgets the
-// tries of an earlier start.
+// tries of an earlier start, unless keepsTries.
 func (t *Test) choose(ctx context.Context, isAgain bool) error {
 	next, known := append(append([]Request{}, t.Requests...), t.spare...), readTries(t.Folder, t.AtOnce)
-	if isAgain {
+	if isAgain && !t.keepsTries {
 		clear(known.Tried)
 	}
 	t.Requests, t.leftOut = nil, nil
@@ -117,7 +117,10 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 	if n < verdict.FewestRequests {
 		more := ". With --again it tries them once more"
 		if len(next) > 0 {
-			more = ". There are more commits. The same command goes on with them, and with --again it tries all of them once more"
+			more = ". There are more commits. The same command goes on with them"
+			if !t.afterEnd {
+				more += ", and with --again it tries all of them once more"
+			}
 		}
 		return fmt.Errorf("%w: it needs %d earlier tasks, and only %d of %d are left. %s", ErrNoTest, verdict.FewestRequests, n, n+len(t.leftOut), strings.TrimSuffix(t.LeftOutText(), ".")+more)
 	}

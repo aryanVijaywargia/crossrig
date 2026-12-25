@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -51,46 +53,88 @@ type Working struct {
 	Done, Of int
 
 	change string
+	// promised is true when the page said that the runs can show the problem.
+	promised bool
+	// isGone is true when the line went out of its file.
+	isGone bool
 	stop   context.CancelFunc
 	yes    chan struct{}
+	ended  chan struct{}
 }
+
+// Agreed is what the page said before the person started a test.
+type Agreed struct {
+	// MostRuns is the number of runs that it can take.
+	MostRuns int
+	// ShowsProblem is false when the page said that the runs will most likely not show the problem.
+	ShowsProblem bool
+	// Again starts a new test after a finished one. The person can't have seen the result of one in a terminal.
+	Again bool
+}
+
+// problem says why a start came to no result.
+type problem struct {
+	text, folder string
+	at           time.Time
+}
+
+// isOld is true when a terminal or another Crossrig did something in the test since then, so the files say it better.
+func (p *problem) isOld() bool {
+	files, _ := filepath.Glob(filepath.Join(p.folder, "*", "*")) // The pattern is right, and that is all it can say.
+	for _, name := range append(files, filepath.Join(p.folder, startName)) {
+		if info, err := os.Lstat(name); err == nil && !info.IsDir() && info.ModTime().After(p.at) {
+			return true
+		}
+	}
+	return false
+}
+
+// lookEvery is how often a test looks if its line is still there.
+const lookEvery = 5 * time.Second
 
 // Service does tests for the pages, one at a time. What a test came to is in the files, as after one in a terminal, so it
 // goes on there and the other way round.
 type Service struct {
 	section *coding.Service
 	// use gives a test its agent.
-	use func(context.Context, *Test) error
+	use       func(context.Context, *Test) error
+	lookEvery time.Duration
 
 	mu      sync.Mutex
 	working *Working
 	// problems say why the last start came to no result, by the id of the change, when the files do not say it.
-	problems map[string]string
+	problems map[string]problem
 	closed   bool
-	ended    sync.WaitGroup
 }
 
 // NewService returns the tests for the lines in this section. use gives each test its agent, such as with Test.UseClaude.
 func NewService(section *coding.Service, use func(context.Context, *Test) error) *Service {
-	return &Service{section: section, use: use, problems: map[string]string{}}
+	return &Service{section: section, use: use, lookEvery: lookEvery, problems: map[string]problem{}}
 }
 
 // Now returns the test of a change that is going on, or nil, and why the last one ended without a result.
-func (s *Service) Now(change string) (working *Working, problem string) {
+func (s *Service) Now(change string) (working *Working, why string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.working != nil && s.working.change == change {
 		is := *s.working
 		return &is, ""
 	}
-	return nil, s.problems[change]
+	last, isThere := s.problems[change]
+	if isThere && last.isOld() {
+		delete(s.problems, change)
+		return nil, ""
+	}
+	return nil, last.text
 }
 
-// Start does the test of a change in the background, or goes on with it. mostRuns is what the person agreed to. A test
-// with a result starts anew only with again, because the person can't have seen the result of one in a terminal.
-func (s *Service) Start(ctx context.Context, id string, mostRuns int, again bool) error {
+// Start does the test of a change in the background, or goes on with it.
+func (s *Service) Start(ctx context.Context, id string, agreed Agreed) error {
 	working, stop := context.WithCancel(context.WithoutCancel(ctx)) // It goes on after the request.
-	is := &Working{Phase: Checking, StartedAt: time.Now(), change: id, stop: stop, yes: make(chan struct{}, 1)}
+	is := &Working{
+		Phase: Checking, StartedAt: time.Now(), change: id, promised: agreed.ShowsProblem,
+		stop: stop, yes: make(chan struct{}, 1), ended: make(chan struct{}),
+	}
 	s.mu.Lock()
 	switch {
 	case s.closed:
@@ -103,32 +147,61 @@ func (s *Service) Start(ctx context.Context, id string, mostRuns int, again bool
 		return ErrOneRuns
 	}
 	s.working = is // The look for the tasks can take seconds, and nobody has to wait for it to read Now.
-	s.ended.Add(1)
 	s.mu.Unlock()
 
-	t, isNew, err := s.open(ctx, is, mostRuns, again)
+	t, isNew, err := s.open(ctx, is, agreed)
 	if err != nil {
-		s.end(is, "")
+		s.end(is, problem{})
 		return err
 	}
-	go func() { s.end(is, s.run(working, is, t, isNew)) }()
+	go s.watch(working, is, t)
+	go func() {
+		why := s.run(working, is, t, isNew)
+		s.end(is, problem{text: why, folder: t.Folder, at: time.Now()})
+	}()
 	return nil
 }
 
-func (s *Service) end(is *Working, problem string) {
+func (s *Service) end(is *Working, why problem) {
 	is.stop()
 	s.mu.Lock()
 	s.working = nil
 	delete(s.problems, is.change)
-	if problem != "" {
-		s.problems[is.change] = problem
+	if why.text != "" {
+		s.problems[is.change] = why
 	}
 	s.mu.Unlock()
-	s.ended.Done()
+	close(is.ended)
+}
+
+// watch stops a test whose line is gone, because an undo can come from an agent, a terminal or an editor too. Then no page
+// has the line, and nobody could stop the runs. A single look can fall into the moment in which an editor saves the file.
+func (s *Service) watch(ctx context.Context, is *Working, t *Test) {
+	look := time.NewTicker(s.lookEvery)
+	defer look.Stop()
+	for missed := 0; missed < 2; {
+		select {
+		case <-ctx.Done():
+			return
+		case <-look.C:
+		}
+		text, err := os.ReadFile(t.Change.Edit.File)
+		if err == nil && strings.Contains(string(text), t.line()) || err != nil && !errors.Is(err, os.ErrNotExist) {
+			missed = 0
+			continue
+		}
+		missed++
+	}
+	s.note(func() {
+		if ctx.Err() == nil {
+			is.isGone, is.Phase = true, Stopping
+			is.stop()
+		}
+	})
 }
 
 // open makes the test ready. isNew says if it begins anew after one that is over.
-func (s *Service) open(ctx context.Context, is *Working, mostRuns int, again bool) (t *Test, isNew bool, err error) {
+func (s *Service) open(ctx context.Context, is *Working, agreed Agreed) (t *Test, isNew bool, err error) {
 	place := PlaceOf(s.section.Folder())
 	var earlier *Earlier
 	err = s.section.View(func(db *coding.DB) error {
@@ -147,11 +220,17 @@ func (s *Service) open(ctx context.Context, is *Working, mostRuns int, again boo
 	if err != nil {
 		return nil, false, err
 	}
+	// Said at the click, it does not stay on the page after the other one is done.
+	if release, err := skilltest.Hold(filepath.Join(t.Folder, lockName)); err == nil {
+		_ = release() // Prepare takes it.
+	} else if errors.Is(err, skilltest.ErrBusy) {
+		return nil, false, err
+	}
 	requests := t.Requests
 	if earlier.Paused != nil {
 		requests, t.Model = earlier.Paused.Requests, earlier.Paused.Model
 	}
-	if _, most := verdict.ChangeRuns(len(requests)); most > mostRuns {
+	if _, most := verdict.ChangeRuns(len(requests)); most > agreed.MostRuns {
 		return nil, false, ErrMoreRuns
 	}
 	if err := s.use(ctx, t); err != nil {
@@ -160,7 +239,7 @@ func (s *Service) open(ctx context.Context, is *Working, mostRuns int, again boo
 	t.Say = func(line string) { s.note(func() { is.Says = line }) }
 	t.Note = func(done, of int) { s.note(func() { is.Done, is.Of = done, of }) }
 	s.note(func() { is.Requests, is.Model, is.Unseen = requests, t.Model, t.Unseen })
-	return t, again || earlier.Again && !hasResult(earlier), nil
+	return t, agreed.Again || earlier.Again && !hasResult(earlier), nil
 }
 
 // hasResult is true when the last start is finished.
@@ -182,15 +261,23 @@ func (s *Service) goTo(ctx context.Context, is *Working, phase Phase) {
 }
 
 // run does the test and says why it came to no result, or "" when the files say it or the person stopped it.
-func (s *Service) run(ctx context.Context, is *Working, t *Test, isNew bool) (problem string) {
+func (s *Service) run(ctx context.Context, is *Working, t *Test, isNew bool) (why string) {
 	defer func() {
 		if err := t.Close(); err != nil {
 			slog.Warn("coding_change_test_copies_stay", "err", err)
 		}
 	}()
 	err := s.play(ctx, is, t, isNew)
-	if err == nil || ctx.Err() != nil {
+	if err == nil {
 		return ""
+	}
+	if ctx.Err() != nil {
+		s.note(func() {
+			if is.isGone {
+				why = "The test stopped, because the line is not in " + t.Change.Edit.File + " any more. The runs that are done are kept."
+			}
+		})
+		return why
 	}
 	if errors.Is(err, ErrNoTest) || errors.Is(err, skilltest.ErrOver) {
 		if earlier, err := EarlierOf(ctx, t.Data, t.Change); err == nil && earlier.Why != "" {
@@ -201,13 +288,12 @@ func (s *Service) run(ctx context.Context, is *Working, t *Test, isNew bool) (pr
 }
 
 func (s *Service) play(ctx context.Context, is *Working, t *Test, isNew bool) error {
-	promised := t.Unseen == ""
 	last, err := t.Prepare(ctx, isNew)
 	if err != nil || last != nil {
 		return err
 	}
 	s.note(func() { is.Requests, is.Unseen, is.Model = t.Requests, t.Unseen, t.Model })
-	if promised && t.Unseen != "" { // The person agreed to runs that can show the problem.
+	if is.promised && t.Unseen != "" {
 		s.goTo(ctx, is, Asking)
 		select {
 		case <-ctx.Done():
@@ -266,12 +352,18 @@ func (s *Service) Stop(change string) {
 // StopAll ends the test and waits for that, before the data of the person goes.
 func (s *Service) StopAll() {
 	s.mu.Lock()
-	if s.working != nil {
-		s.working.Phase = Stopping
-		s.working.stop()
+	is := s.working
+	if is != nil {
+		is.Phase = Stopping
+		is.stop()
 	}
 	s.mu.Unlock()
-	s.ended.Wait()
+	if is != nil {
+		<-is.ended
+	}
+	s.mu.Lock()
+	clear(s.problems) // The next line can get the id of one that was deleted.
+	s.mu.Unlock()
 }
 
 // Close is StopAll for the end of the server.
