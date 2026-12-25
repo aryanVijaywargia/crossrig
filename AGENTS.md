@@ -58,7 +58,7 @@ are. When code and notes differ, trust the code, and correct the note.
 **Speed**
 
 - A page never waits for the search for findings (`DB.Quick`), and never for a look at a folder.
-- Charts read the tables `activity`, `tool_uses` and `command_uses`, never all steps.
+- Charts read the tables `activity`, `tool_uses` and `command_uses`, and Home `spending` and `work` too, never all steps.
 
 **The pages**
 

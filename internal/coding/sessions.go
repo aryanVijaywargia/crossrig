@@ -253,17 +253,26 @@ func (db *DB) Sessions(ctx context.Context, query *SessionQuery) (*SessionPage, 
 		}
 		maps.DeleteFunc(inPeriod, func(id int64, _ bool) bool { return !users[id] })
 	}
-	var inTexts map[int64]*codingsqlite.SearchSessionsRow
 	if query.Text != "" {
-		if inTexts, err = db.searchSessions(ctx, query.Text); err != nil {
+		var unsure []int64 // The search of their texts takes long.
+		for i := range all {
+			if s := &all[i]; inPeriod[s.row.ID] && !s.contains(query.Text) {
+				unsure = append(unsure, s.row.ID)
+			}
+		}
+		has, err := db.withText(ctx, unsure, query.Text)
+		if err != nil {
 			return nil, err
+		}
+		for _, id := range unsure {
+			inPeriod[id] = has[id]
 		}
 	}
 	page := &SessionPage{}
 	var found []Session
 	for i := range all {
 		session := &all[i]
-		if !inPeriod[session.row.ID] || inTexts[session.row.ID] == nil && !session.contains(query.Text) {
+		if !inPeriod[session.row.ID] {
 			continue
 		}
 		agent, repository, machine, fact := query.hasAgent(session), query.hasProject(session), query.hasMachine(session),
@@ -301,7 +310,7 @@ func (db *DB) Sessions(ctx context.Context, query *SessionQuery) (*SessionPage, 
 	page.Total = len(found)
 	start := min(query.Offset, len(found))
 	page.Sessions = found[start:min(start+query.Limit, len(found))]
-	if err := db.addFound(ctx, page.Sessions, query.Text, inTexts); err != nil {
+	if err := db.addFound(ctx, page.Sessions, query.Text); err != nil {
 		return nil, err
 	}
 	return page, db.addDetails(ctx, page.Sessions)

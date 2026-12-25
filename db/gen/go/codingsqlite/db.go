@@ -57,6 +57,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.addSetupChangeStmt, err = db.PrepareContext(ctx, addSetupChange); err != nil {
 		return nil, fmt.Errorf("error preparing query AddSetupChange: %w", err)
 	}
+	if q.addSpendingStmt, err = db.PrepareContext(ctx, addSpending); err != nil {
+		return nil, fmt.Errorf("error preparing query AddSpending: %w", err)
+	}
 	if q.addStartStmt, err = db.PrepareContext(ctx, addStart); err != nil {
 		return nil, fmt.Errorf("error preparing query AddStart: %w", err)
 	}
@@ -71,6 +74,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.addVersionStmt, err = db.PrepareContext(ctx, addVersion); err != nil {
 		return nil, fmt.Errorf("error preparing query AddVersion: %w", err)
+	}
+	if q.addWorkStmt, err = db.PrepareContext(ctx, addWork); err != nil {
+		return nil, fmt.Errorf("error preparing query AddWork: %w", err)
 	}
 	if q.addWorkElsewhereStmt, err = db.PrepareContext(ctx, addWorkElsewhere); err != nil {
 		return nil, fmt.Errorf("error preparing query AddWorkElsewhere: %w", err)
@@ -186,6 +192,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.deleteSourceWorkElsewhereStmt, err = db.PrepareContext(ctx, deleteSourceWorkElsewhere); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteSourceWorkElsewhere: %w", err)
 	}
+	if q.deleteSpendingStmt, err = db.PrepareContext(ctx, deleteSpending); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteSpending: %w", err)
+	}
 	if q.deleteTextStmt, err = db.PrepareContext(ctx, deleteText); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteText: %w", err)
 	}
@@ -200,6 +209,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.deleteUnusedRepositoriesStmt, err = db.PrepareContext(ctx, deleteUnusedRepositories); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteUnusedRepositories: %w", err)
+	}
+	if q.deleteWorkStmt, err = db.PrepareContext(ctx, deleteWork); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteWork: %w", err)
 	}
 	if q.describeSessionStmt, err = db.PrepareContext(ctx, describeSession); err != nil {
 		return nil, fmt.Errorf("error preparing query DescribeSession: %w", err)
@@ -477,9 +489,6 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.listRepairsStmt, err = db.PrepareContext(ctx, listRepairs); err != nil {
 		return nil, fmt.Errorf("error preparing query ListRepairs: %w", err)
 	}
-	if q.listRequestSpansStmt, err = db.PrepareContext(ctx, listRequestSpans); err != nil {
-		return nil, fmt.Errorf("error preparing query ListRequestSpans: %w", err)
-	}
 	if q.listRequestStartsStmt, err = db.PrepareContext(ctx, listRequestStarts); err != nil {
 		return nil, fmt.Errorf("error preparing query ListRequestStarts: %w", err)
 	}
@@ -522,6 +531,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.listSessionsOfModelStmt, err = db.PrepareContext(ctx, listSessionsOfModel); err != nil {
 		return nil, fmt.Errorf("error preparing query ListSessionsOfModel: %w", err)
 	}
+	if q.listSessionsWithTextStmt, err = db.PrepareContext(ctx, listSessionsWithText); err != nil {
+		return nil, fmt.Errorf("error preparing query ListSessionsWithText: %w", err)
+	}
 	if q.listSessionsWithoutTextStmt, err = db.PrepareContext(ctx, listSessionsWithoutText); err != nil {
 		return nil, fmt.Errorf("error preparing query ListSessionsWithoutText: %w", err)
 	}
@@ -542,6 +554,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.listSourcesStmt, err = db.PrepareContext(ctx, listSources); err != nil {
 		return nil, fmt.Errorf("error preparing query ListSources: %w", err)
+	}
+	if q.listSpendingStmt, err = db.PrepareContext(ctx, listSpending); err != nil {
+		return nil, fmt.Errorf("error preparing query ListSpending: %w", err)
 	}
 	if q.listStepsStmt, err = db.PrepareContext(ctx, listSteps); err != nil {
 		return nil, fmt.Errorf("error preparing query ListSteps: %w", err)
@@ -578,6 +593,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.listVersionsStmt, err = db.PrepareContext(ctx, listVersions); err != nil {
 		return nil, fmt.Errorf("error preparing query ListVersions: %w", err)
+	}
+	if q.listWorkStmt, err = db.PrepareContext(ctx, listWork); err != nil {
+		return nil, fmt.Errorf("error preparing query ListWork: %w", err)
 	}
 	if q.listWorkElsewhereStmt, err = db.PrepareContext(ctx, listWorkElsewhere); err != nil {
 		return nil, fmt.Errorf("error preparing query ListWorkElsewhere: %w", err)
@@ -843,6 +861,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing addSetupChangeStmt: %w", cerr)
 		}
 	}
+	if q.addSpendingStmt != nil {
+		if cerr := q.addSpendingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing addSpendingStmt: %w", cerr)
+		}
+	}
 	if q.addStartStmt != nil {
 		if cerr := q.addStartStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing addStartStmt: %w", cerr)
@@ -866,6 +889,11 @@ func (q *Queries) Close() error {
 	if q.addVersionStmt != nil {
 		if cerr := q.addVersionStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing addVersionStmt: %w", cerr)
+		}
+	}
+	if q.addWorkStmt != nil {
+		if cerr := q.addWorkStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing addWorkStmt: %w", cerr)
 		}
 	}
 	if q.addWorkElsewhereStmt != nil {
@@ -1058,6 +1086,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing deleteSourceWorkElsewhereStmt: %w", cerr)
 		}
 	}
+	if q.deleteSpendingStmt != nil {
+		if cerr := q.deleteSpendingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteSpendingStmt: %w", cerr)
+		}
+	}
 	if q.deleteTextStmt != nil {
 		if cerr := q.deleteTextStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteTextStmt: %w", cerr)
@@ -1081,6 +1114,11 @@ func (q *Queries) Close() error {
 	if q.deleteUnusedRepositoriesStmt != nil {
 		if cerr := q.deleteUnusedRepositoriesStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteUnusedRepositoriesStmt: %w", cerr)
+		}
+	}
+	if q.deleteWorkStmt != nil {
+		if cerr := q.deleteWorkStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteWorkStmt: %w", cerr)
 		}
 	}
 	if q.describeSessionStmt != nil {
@@ -1543,11 +1581,6 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing listRepairsStmt: %w", cerr)
 		}
 	}
-	if q.listRequestSpansStmt != nil {
-		if cerr := q.listRequestSpansStmt.Close(); cerr != nil {
-			err = fmt.Errorf("error closing listRequestSpansStmt: %w", cerr)
-		}
-	}
 	if q.listRequestStartsStmt != nil {
 		if cerr := q.listRequestStartsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listRequestStartsStmt: %w", cerr)
@@ -1618,6 +1651,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing listSessionsOfModelStmt: %w", cerr)
 		}
 	}
+	if q.listSessionsWithTextStmt != nil {
+		if cerr := q.listSessionsWithTextStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listSessionsWithTextStmt: %w", cerr)
+		}
+	}
 	if q.listSessionsWithoutTextStmt != nil {
 		if cerr := q.listSessionsWithoutTextStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listSessionsWithoutTextStmt: %w", cerr)
@@ -1651,6 +1689,11 @@ func (q *Queries) Close() error {
 	if q.listSourcesStmt != nil {
 		if cerr := q.listSourcesStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listSourcesStmt: %w", cerr)
+		}
+	}
+	if q.listSpendingStmt != nil {
+		if cerr := q.listSpendingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listSpendingStmt: %w", cerr)
 		}
 	}
 	if q.listStepsStmt != nil {
@@ -1711,6 +1754,11 @@ func (q *Queries) Close() error {
 	if q.listVersionsStmt != nil {
 		if cerr := q.listVersionsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listVersionsStmt: %w", cerr)
+		}
+	}
+	if q.listWorkStmt != nil {
+		if cerr := q.listWorkStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listWorkStmt: %w", cerr)
 		}
 	}
 	if q.listWorkElsewhereStmt != nil {
@@ -2103,11 +2151,13 @@ type Queries struct {
 	addRepairFileStmt             *sql.Stmt
 	addSaidStmt                   *sql.Stmt
 	addSetupChangeStmt            *sql.Stmt
+	addSpendingStmt               *sql.Stmt
 	addStartStmt                  *sql.Stmt
 	addStepTitleStmt              *sql.Stmt
 	addToolUsesStmt               *sql.Stmt
 	addUnknownStmt                *sql.Stmt
 	addVersionStmt                *sql.Stmt
+	addWorkStmt                   *sql.Stmt
 	addWorkElsewhereStmt          *sql.Stmt
 	answersToPriceStmt            *sql.Stmt
 	belongsElsewhereStmt          *sql.Stmt
@@ -2146,11 +2196,13 @@ type Queries struct {
 	deleteSourceUnknownsStmt      *sql.Stmt
 	deleteSourceVersionsStmt      *sql.Stmt
 	deleteSourceWorkElsewhereStmt *sql.Stmt
+	deleteSpendingStmt            *sql.Stmt
 	deleteTextStmt                *sql.Stmt
 	deleteToolUsesStmt            *sql.Stmt
 	deleteUnusedAnswersStmt       *sql.Stmt
 	deleteUnusedCheckupsStmt      *sql.Stmt
 	deleteUnusedRepositoriesStmt  *sql.Stmt
+	deleteWorkStmt                *sql.Stmt
 	describeSessionStmt           *sql.Stmt
 	describeSourceStmt            *sql.Stmt
 	discardOlderComparedStmt      *sql.Stmt
@@ -2243,7 +2295,6 @@ type Queries struct {
 	listRefusedCommandsStmt       *sql.Stmt
 	listRepairFilesStmt           *sql.Stmt
 	listRepairsStmt               *sql.Stmt
-	listRequestSpansStmt          *sql.Stmt
 	listRequestStartsStmt         *sql.Stmt
 	listRequestsStmt              *sql.Stmt
 	listRunsOfCommandStmt         *sql.Stmt
@@ -2258,6 +2309,7 @@ type Queries struct {
 	listSessionStepTimesStmt      *sql.Stmt
 	listSessionTotalsStmt         *sql.Stmt
 	listSessionsOfModelStmt       *sql.Stmt
+	listSessionsWithTextStmt      *sql.Stmt
 	listSessionsWithoutTextStmt   *sql.Stmt
 	listSetupChangesStmt          *sql.Stmt
 	listSkillOpeningsStmt         *sql.Stmt
@@ -2265,6 +2317,7 @@ type Queries struct {
 	listSkillsInSessionsStmt      *sql.Stmt
 	listSkippedLinesStmt          *sql.Stmt
 	listSourcesStmt               *sql.Stmt
+	listSpendingStmt              *sql.Stmt
 	listStepsStmt                 *sql.Stmt
 	listStepsOfFirstRequestStmt   *sql.Stmt
 	listSubagentRowsStmt          *sql.Stmt
@@ -2277,6 +2330,7 @@ type Queries struct {
 	listUnseenEditsStmt           *sql.Stmt
 	listUsedExtensionsStmt        *sql.Stmt
 	listVersionsStmt              *sql.Stmt
+	listWorkStmt                  *sql.Stmt
 	listWorkElsewhereStmt         *sql.Stmt
 	listWorktreeCommandsStmt      *sql.Stmt
 	listWrittenLinesStmt          *sql.Stmt
@@ -2362,11 +2416,13 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		addRepairFileStmt:             q.addRepairFileStmt,
 		addSaidStmt:                   q.addSaidStmt,
 		addSetupChangeStmt:            q.addSetupChangeStmt,
+		addSpendingStmt:               q.addSpendingStmt,
 		addStartStmt:                  q.addStartStmt,
 		addStepTitleStmt:              q.addStepTitleStmt,
 		addToolUsesStmt:               q.addToolUsesStmt,
 		addUnknownStmt:                q.addUnknownStmt,
 		addVersionStmt:                q.addVersionStmt,
+		addWorkStmt:                   q.addWorkStmt,
 		addWorkElsewhereStmt:          q.addWorkElsewhereStmt,
 		answersToPriceStmt:            q.answersToPriceStmt,
 		belongsElsewhereStmt:          q.belongsElsewhereStmt,
@@ -2405,11 +2461,13 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		deleteSourceUnknownsStmt:      q.deleteSourceUnknownsStmt,
 		deleteSourceVersionsStmt:      q.deleteSourceVersionsStmt,
 		deleteSourceWorkElsewhereStmt: q.deleteSourceWorkElsewhereStmt,
+		deleteSpendingStmt:            q.deleteSpendingStmt,
 		deleteTextStmt:                q.deleteTextStmt,
 		deleteToolUsesStmt:            q.deleteToolUsesStmt,
 		deleteUnusedAnswersStmt:       q.deleteUnusedAnswersStmt,
 		deleteUnusedCheckupsStmt:      q.deleteUnusedCheckupsStmt,
 		deleteUnusedRepositoriesStmt:  q.deleteUnusedRepositoriesStmt,
+		deleteWorkStmt:                q.deleteWorkStmt,
 		describeSessionStmt:           q.describeSessionStmt,
 		describeSourceStmt:            q.describeSourceStmt,
 		discardOlderComparedStmt:      q.discardOlderComparedStmt,
@@ -2502,7 +2560,6 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listRefusedCommandsStmt:       q.listRefusedCommandsStmt,
 		listRepairFilesStmt:           q.listRepairFilesStmt,
 		listRepairsStmt:               q.listRepairsStmt,
-		listRequestSpansStmt:          q.listRequestSpansStmt,
 		listRequestStartsStmt:         q.listRequestStartsStmt,
 		listRequestsStmt:              q.listRequestsStmt,
 		listRunsOfCommandStmt:         q.listRunsOfCommandStmt,
@@ -2517,6 +2574,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listSessionStepTimesStmt:      q.listSessionStepTimesStmt,
 		listSessionTotalsStmt:         q.listSessionTotalsStmt,
 		listSessionsOfModelStmt:       q.listSessionsOfModelStmt,
+		listSessionsWithTextStmt:      q.listSessionsWithTextStmt,
 		listSessionsWithoutTextStmt:   q.listSessionsWithoutTextStmt,
 		listSetupChangesStmt:          q.listSetupChangesStmt,
 		listSkillOpeningsStmt:         q.listSkillOpeningsStmt,
@@ -2524,6 +2582,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listSkillsInSessionsStmt:      q.listSkillsInSessionsStmt,
 		listSkippedLinesStmt:          q.listSkippedLinesStmt,
 		listSourcesStmt:               q.listSourcesStmt,
+		listSpendingStmt:              q.listSpendingStmt,
 		listStepsStmt:                 q.listStepsStmt,
 		listStepsOfFirstRequestStmt:   q.listStepsOfFirstRequestStmt,
 		listSubagentRowsStmt:          q.listSubagentRowsStmt,
@@ -2536,6 +2595,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listUnseenEditsStmt:           q.listUnseenEditsStmt,
 		listUsedExtensionsStmt:        q.listUsedExtensionsStmt,
 		listVersionsStmt:              q.listVersionsStmt,
+		listWorkStmt:                  q.listWorkStmt,
 		listWorkElsewhereStmt:         q.listWorkElsewhereStmt,
 		listWorktreeCommandsStmt:      q.listWorktreeCommandsStmt,
 		listWrittenLinesStmt:          q.listWrittenLinesStmt,

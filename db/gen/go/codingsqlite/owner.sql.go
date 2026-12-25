@@ -480,7 +480,7 @@ type ListSessionRequestTimesRow struct {
 	Inherited bool
 }
 
-// As ListRequestSpans, for one session and with the inherited requests.
+// When the main agent of a session was asked something, with the inherited requests.
 func (q *Queries) ListSessionRequestTimes(ctx context.Context, session int64) ([]ListSessionRequestTimesRow, error) {
 	rows, err := q.query(ctx, q.listSessionRequestTimesStmt, listSessionRequestTimes, session)
 	if err != nil {
@@ -533,7 +533,9 @@ type ListSessionStepTimesRow struct {
 	EndedAt   int64
 }
 
-// As SumActivity, for one session and with the inherited steps.
+// When a session and its subagents did something in each minute, with the inherited steps. A step counts
+// for at most longest_us of work, and a question or a refused call only for its start, because the agent
+// waited.
 func (q *Queries) ListSessionStepTimes(ctx context.Context, arg ListSessionStepTimesParams) ([]ListSessionStepTimesRow, error) {
 	rows, err := q.query(ctx, q.listSessionStepTimesStmt, listSessionStepTimes, arg.LongestUs, arg.Session)
 	if err != nil {

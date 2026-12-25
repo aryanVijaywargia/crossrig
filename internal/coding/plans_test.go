@@ -20,7 +20,7 @@ func TestSlowQueriesUseAnIndex(t *testing.T) {
 	require.NoError(t, err)
 	defer db.Close()
 	var source []byte
-	for _, name := range []string{"answers", "read"} {
+	for _, name := range []string{"activity", "answers", "read"} {
 		queries, err := os.ReadFile("../../db/queries/" + name + ".sql")
 		require.NoError(t, err)
 		source = append(source, queries...)
@@ -38,6 +38,11 @@ func TestSlowQueriesUseAnIndex(t *testing.T) {
 		"ListCommandsAfterSkills :many": {
 			"SCAN opened USING INDEX idx_steps_extensions", "SEARCH commands USING INDEX sqlite_autoindex_commands_1 (source=? AND seq>? AND seq<?)",
 		},
+		// Only the texts of the sessions that it is asked about, and the rest for those that match.
+		"ListSessionsWithText :many": {"SEARCH texts USING INDEX sqlite_autoindex_texts_1 (source=? AND role=?)", "SEARCH steps USING PRIMARY KEY (source=? AND seq=?)"},
+		"SearchSessions :many":       {"SEARCH texts USING INDEX sqlite_autoindex_texts_1 (source=? AND role=?)"},
+		// The part of a quarter that a period begins in, from the steps of a few sessions.
+		"SumActivity :many": {"SEARCH sources USING", "SEARCH steps USING PRIMARY KEY (source=?)"},
 		// Once, and not again for each skill.
 		"ListInvokedSkills :many": {"LIST SUBQUERY 1\nSCAN steps USING INDEX idx_steps_extensions"},
 	} {

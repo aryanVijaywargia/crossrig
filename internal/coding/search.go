@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -72,29 +73,45 @@ func lower(text string) string {
 	return string(in)
 }
 
-// searchSessions looks for a text in the prompts and steps of all sessions.
-func (db *DB) searchSessions(ctx context.Context, text string) (map[int64]*codingsqlite.SearchSessionsRow, error) {
+// searchParts is into how many parts the sessions of a search go.
+const searchParts = 8 * readers
+
+// withText says which of these sessions have a text in their prompts and steps.
+func (db *DB) withText(ctx context.Context, sessions []int64, text string) (map[int64]bool, error) {
 	n := needleOf(text)
-	rows, err := db.q.SearchSessions(ctx, codingsqlite.SearchSessionsParams{Plain: n.plain, Escaped: n.escaped})
+	found, err := inPartsOf(ctx, "texts", sessions, len(sessions)/searchParts+1, func(ctx context.Context, part []int64) ([]int64, error) {
+		return db.q.ListSessionsWithText(ctx, codingsqlite.ListSessionsWithTextParams{Plain: n.plain, Escaped: n.escaped, Sessions: part})
+	})
 	if err != nil {
-		return nil, fmt.Errorf("search the texts: %w", err)
+		return nil, err
 	}
-	bySession := make(map[int64]*codingsqlite.SearchSessionsRow, len(rows))
-	for i := range rows {
-		bySession[rows[i].Session] = &rows[i]
+	has := make(map[int64]bool, len(found))
+	for _, id := range found {
+		has[id] = true
 	}
-	return bySession, nil
+	return has, nil
 }
 
 // addFound says of each of these sessions where the text is.
-func (db *DB) addFound(ctx context.Context, sessions []Session, text string, found map[int64]*codingsqlite.SearchSessionsRow) error {
-	n := needleOf(text)
+func (db *DB) addFound(ctx context.Context, sessions []Session, text string) error {
+	if text == "" {
+		return nil
+	}
+	ids := make([]int64, len(sessions))
 	for i := range sessions {
-		row := found[sessions[i].row.ID]
-		if row == nil {
-			continue
-		}
-		best, err := db.match(ctx, sessions[i].ID, n, &codingsqlite.SearchSessionRow{
+		ids[i] = sessions[i].row.ID
+	}
+	n := needleOf(text)
+	rows, err := inPartsOf(ctx, "texts", ids, len(ids)/searchParts+1, func(ctx context.Context, part []int64) ([]codingsqlite.SearchSessionsRow, error) {
+		return db.q.SearchSessions(ctx, codingsqlite.SearchSessionsParams{Plain: n.plain, Escaped: n.escaped, Sessions: part})
+	})
+	if err != nil {
+		return err
+	}
+	for i := range rows {
+		row := &rows[i]
+		session := &sessions[slices.Index(ids, row.Session)]
+		best, err := db.match(ctx, session.ID, n, &codingsqlite.SearchSessionRow{
 			Source: row.Source, Role: row.Role, N: row.N, Name: row.Name, Kind: row.Kind, SubagentID: row.SubagentID,
 		})
 		if err != nil {
@@ -103,7 +120,7 @@ func (db *DB) addFound(ctx context.Context, sessions []Session, text string, fou
 		if best.Text == "" {
 			continue // It was removed or changed since the search.
 		}
-		sessions[i].Found = &Found{Total: int(row.Total), Best: best}
+		session.Found = &Found{Total: int(row.Total), Best: best}
 	}
 	return nil
 }

@@ -141,8 +141,9 @@ func (u *Update) totals(session int64) error {
 	if err != nil {
 		return err
 	}
+	work := times.work()
 	row := codingsqlite.SetTotalsParams{
-		LengthUs:    times.length(),
+		LengthUs:    lengthOf(work),
 		InputTokens: steps.InputTokens, CacheWriteTokens: steps.CacheWriteTokens,
 		CacheReadTokens: steps.CacheReadTokens, OutputTokens: steps.OutputTokens,
 		RequestCount: requests.Requests, StepCount: steps.Steps, InheritedSteps: inherited, ID: session,
@@ -183,5 +184,5 @@ func (u *Update) totals(session int64) error {
 	if err := u.q.SetTotals(u.ctx, row); err != nil {
 		return err
 	}
-	return u.setActivity(session)
+	return u.setActivity(session, work)
 }

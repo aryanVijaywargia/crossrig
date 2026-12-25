@@ -23,10 +23,22 @@ type Quarter struct {
 	Spent   Spent
 }
 
-// setActivity writes the rows of a session again, in the tables with a row for each quarter.
-func (u *Update) setActivity(session int64) error {
+// setActivity writes the rows of a session again, in the tables with a row for each quarter, and in the
+// one that says when its main agent worked.
+func (u *Update) setActivity(session int64, work []span) error {
+	if err := u.q.DeleteWork(u.ctx, session); err != nil {
+		return err
+	}
+	for _, span := range work {
+		if err := u.q.AddWork(u.ctx, codingsqlite.AddWorkParams{Session: session, StartedAt: span.from, EndedAt: span.to}); err != nil {
+			return err
+		}
+	}
+	addSpending := func(ctx context.Context, session int64) error {
+		return u.q.AddSpending(ctx, codingsqlite.AddSpendingParams{Session: session, LongContext: longContext})
+	}
 	for _, write := range []func(context.Context, int64) error{
-		u.q.DeleteActivity, u.q.AddActivity, u.q.AddStart,
+		u.q.DeleteActivity, u.q.AddActivity, u.q.AddStart, u.q.DeleteSpending, addSpending,
 		u.q.DeleteToolUses, u.q.AddToolUses, u.q.DeleteCommandUses, u.q.AddCommandUses,
 	} {
 		if err := write(u.ctx, session); err != nil {
@@ -46,6 +58,16 @@ func (f *Filter) quarters() (since, before int64) {
 		before = (f.To.UnixMicro() + QuarterLength.Microseconds() - 1) / QuarterLength.Microseconds()
 	}
 	return since, before
+}
+
+// cutQuarters returns the quarters that are only in part in the period.
+func (f *Filter) cutQuarters() (cut []int64) {
+	for _, at := range []time.Time{f.From, f.To} {
+		if quarter := QuarterLength.Microseconds(); !at.IsZero() && at.UnixMicro()%quarter != 0 {
+			cut = append(cut, at.UnixMicro()/quarter)
+		}
+	}
+	return cut
 }
 
 // Quarters returns what the sessions that the filter picks did in its period, all of one session
@@ -68,15 +90,19 @@ func (db *DB) Quarters(ctx context.Context, filter *Filter) ([]Quarter, error) {
 		if s == nil {
 			continue
 		}
-		quarters = append(quarters, Quarter{
-			Session: s, At: timeOf(row.Quarter * QuarterLength.Microseconds()), Model: modelOf(row.Model),
-			Tokens: agentlog.Tokens{
-				Input: row.InputTokens, CacheWrite: row.CacheWriteTokens, CacheRead: row.CacheReadTokens, Output: row.OutputTokens,
-			},
-			Spent: Spent{Nanos: row.CostNanos, Unpriced: row.UnpricedAnswers},
-		})
+		quarters = append(quarters, quarterOf(s, row))
 	}
 	return quarters, nil
+}
+
+func quarterOf(s *Session, row *codingsqlite.Activity) Quarter {
+	return Quarter{
+		Session: s, At: timeOf(row.Quarter * QuarterLength.Microseconds()), Model: modelOf(row.Model),
+		Tokens: agentlog.Tokens{
+			Input: row.InputTokens, CacheWrite: row.CacheWriteTokens, CacheRead: row.CacheReadTokens, Output: row.OutputTokens,
+		},
+		Spent: Spent{Nanos: row.CostNanos, Unpriced: row.UnpricedAnswers},
+	}
 }
 
 // noModel is what Claude Code writes as the model of a message that it made itself, such as one

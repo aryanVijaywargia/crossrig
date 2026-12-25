@@ -7,6 +7,7 @@ package codingsqlite
 
 import (
 	"context"
+	"strings"
 )
 
 const addActivity = `-- name: AddActivity :exec
@@ -28,6 +29,43 @@ func (q *Queries) AddActivity(ctx context.Context, session int64) error {
 	return err
 }
 
+const addSpending = `-- name: AddSpending :exec
+INSERT INTO spending
+SELECT session, quarter,
+       coalesce(sum(CASE WHEN is_main THEN setup_tokens END), 0), coalesce(sum(CASE WHEN is_main THEN setup_nanos END), 0),
+       coalesce(sum(CASE WHEN is_main THEN history_tokens END), 0), coalesce(sum(CASE WHEN is_main THEN history_nanos END), 0),
+       coalesce(sum(CASE WHEN is_main THEN lost_tokens END), 0), coalesce(sum(CASE WHEN is_main THEN lost_nanos END), 0),
+       coalesce(sum(CASE WHEN is_main THEN context - setup_tokens - history_tokens - lost_tokens END), 0),
+       coalesce(sum(CASE WHEN is_main THEN coalesce(cost_nanos, 0) - setup_nanos - history_nanos - lost_nanos - output_nanos END), 0),
+       coalesce(sum(CASE WHEN is_main THEN output_tokens END), 0), coalesce(sum(CASE WHEN is_main THEN output_nanos END), 0),
+       coalesce(sum(CASE WHEN NOT is_main THEN context + output_tokens END), 0), coalesce(sum(CASE WHEN NOT is_main THEN cost_nanos END), 0),
+       coalesce(sum(CASE WHEN is_main AND context > CAST(?1 AS INTEGER) THEN context + output_tokens END), 0),
+       coalesce(sum(CASE WHEN is_main AND context > CAST(?1 AS INTEGER) THEN cost_nanos END), 0)
+FROM (
+    SELECT sources.session, sources.subagent_id = '' AS is_main, steps.started_at / 900000000 AS quarter,
+           steps.input_tokens + steps.cache_write_tokens + steps.cache_read_tokens AS context, steps.output_tokens, steps.cost_nanos,
+           steps.setup_tokens, steps.setup_nanos, steps.history_tokens, steps.history_nanos, steps.lost_tokens, steps.lost_nanos, steps.output_nanos
+    FROM sources
+    JOIN steps ON steps.source = sources.id
+    JOIN messages ON messages.id = steps.message
+    WHERE sources.session = ?2 AND messages.counted_in IS NULL
+      AND steps.input_tokens + steps.cache_write_tokens + steps.cache_read_tokens + steps.output_tokens > 0
+)
+GROUP BY session, quarter
+`
+
+type AddSpendingParams struct {
+	LongContext int64
+	Session     int64
+}
+
+// What the tokens of a session and its subagents that count in it were for in each quarter of an hour.
+// An answer without tokens is in none.
+func (q *Queries) AddSpending(ctx context.Context, arg AddSpendingParams) error {
+	_, err := q.exec(ctx, q.addSpendingStmt, addSpending, arg.LongContext, arg.Session)
+	return err
+}
+
 const addStart = `-- name: AddStart :exec
 INSERT OR IGNORE INTO activity
 SELECT id, started_at / 900000000, '', started_at, 0, 0, 0, 0, 0, 0 FROM sessions WHERE id = ? AND started_at IS NOT NULL
@@ -39,12 +77,45 @@ func (q *Queries) AddStart(ctx context.Context, id int64) error {
 	return err
 }
 
+const addWork = `-- name: AddWork :exec
+INSERT INTO work (session, started_at, ended_at) VALUES (?, ?, ?)
+`
+
+type AddWorkParams struct {
+	Session   int64
+	StartedAt int64
+	EndedAt   int64
+}
+
+func (q *Queries) AddWork(ctx context.Context, arg AddWorkParams) error {
+	_, err := q.exec(ctx, q.addWorkStmt, addWork, arg.Session, arg.StartedAt, arg.EndedAt)
+	return err
+}
+
 const deleteActivity = `-- name: DeleteActivity :exec
 DELETE FROM activity WHERE session = ?
 `
 
 func (q *Queries) DeleteActivity(ctx context.Context, session int64) error {
 	_, err := q.exec(ctx, q.deleteActivityStmt, deleteActivity, session)
+	return err
+}
+
+const deleteSpending = `-- name: DeleteSpending :exec
+DELETE FROM spending WHERE session = ?
+`
+
+func (q *Queries) DeleteSpending(ctx context.Context, session int64) error {
+	_, err := q.exec(ctx, q.deleteSpendingStmt, deleteSpending, session)
+	return err
+}
+
+const deleteWork = `-- name: DeleteWork :exec
+DELETE FROM work WHERE session = ?
+`
+
+func (q *Queries) DeleteWork(ctx context.Context, session int64) error {
+	_, err := q.exec(ctx, q.deleteWorkStmt, deleteWork, session)
 	return err
 }
 
@@ -252,6 +323,221 @@ func (q *Queries) ListSessionsOfModel(ctx context.Context, arg ListSessionsOfMod
 			return nil, err
 		}
 		items = append(items, session)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSpending = `-- name: ListSpending :many
+SELECT session, quarter, setup_tokens, setup_nanos, history_tokens, history_nanos, lost_tokens, lost_nanos, fresh_tokens, fresh_nanos, output_tokens, output_nanos, subagent_tokens, subagent_nanos, long_tokens, long_nanos FROM spending WHERE quarter >= CAST(?1 AS INTEGER) AND quarter < CAST(?2 AS INTEGER)
+`
+
+type ListSpendingParams struct {
+	Since  int64
+	Before int64
+}
+
+func (q *Queries) ListSpending(ctx context.Context, arg ListSpendingParams) ([]Spending, error) {
+	rows, err := q.query(ctx, q.listSpendingStmt, listSpending, arg.Since, arg.Before)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Spending{}
+	for rows.Next() {
+		var i Spending
+		if err := rows.Scan(
+			&i.Session,
+			&i.Quarter,
+			&i.SetupTokens,
+			&i.SetupNanos,
+			&i.HistoryTokens,
+			&i.HistoryNanos,
+			&i.LostTokens,
+			&i.LostNanos,
+			&i.FreshTokens,
+			&i.FreshNanos,
+			&i.OutputTokens,
+			&i.OutputNanos,
+			&i.SubagentTokens,
+			&i.SubagentNanos,
+			&i.LongTokens,
+			&i.LongNanos,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listWork = `-- name: ListWork :many
+SELECT session, started_at, ended_at FROM work WHERE ended_at > CAST(?1 AS INTEGER) AND started_at < CAST(?2 AS INTEGER)
+ORDER BY session, started_at
+`
+
+type ListWorkParams struct {
+	Since  int64
+	Before int64
+}
+
+// When the main agent of each session worked, in a period.
+func (q *Queries) ListWork(ctx context.Context, arg ListWorkParams) ([]Work, error) {
+	rows, err := q.query(ctx, q.listWorkStmt, listWork, arg.Since, arg.Before)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Work{}
+	for rows.Next() {
+		var i Work
+		if err := rows.Scan(&i.Session, &i.StartedAt, &i.EndedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const sumActivity = `-- name: SumActivity :many
+SELECT sources.session, CAST(CASE steps.kind WHEN 'LLM' THEN steps.name ELSE '' END AS TEXT) AS model,
+       CAST(sum(steps.input_tokens) AS INTEGER) AS input_tokens,
+       CAST(sum(steps.cache_write_tokens) AS INTEGER) AS cache_write_tokens,
+       CAST(sum(steps.cache_read_tokens) AS INTEGER) AS cache_read_tokens,
+       CAST(sum(steps.output_tokens) AS INTEGER) AS output_tokens,
+       CAST(coalesce(sum(steps.cost_nanos), 0) AS INTEGER) AS cost_nanos,
+       CAST(coalesce(sum(steps.cost_nanos IS NULL AND steps.input_tokens + steps.cache_write_tokens + steps.cache_read_tokens
+           + steps.output_tokens > 0), 0) AS INTEGER) AS unpriced_answers,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN steps.setup_tokens END), 0) AS INTEGER) AS setup_tokens,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN steps.setup_nanos END), 0) AS INTEGER) AS setup_nanos,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN steps.history_tokens END), 0) AS INTEGER) AS history_tokens,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN steps.history_nanos END), 0) AS INTEGER) AS history_nanos,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN steps.lost_tokens END), 0) AS INTEGER) AS lost_tokens,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN steps.lost_nanos END), 0) AS INTEGER) AS lost_nanos,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN steps.input_tokens + steps.cache_write_tokens + steps.cache_read_tokens
+           - steps.setup_tokens - steps.history_tokens - steps.lost_tokens END), 0) AS INTEGER) AS fresh_tokens,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN coalesce(steps.cost_nanos, 0)
+           - steps.setup_nanos - steps.history_nanos - steps.lost_nanos - steps.output_nanos END), 0) AS INTEGER) AS fresh_nanos,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN steps.output_tokens END), 0) AS INTEGER) AS main_output_tokens,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' THEN steps.output_nanos END), 0) AS INTEGER) AS main_output_nanos,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id <> ''
+           THEN steps.input_tokens + steps.cache_write_tokens + steps.cache_read_tokens + steps.output_tokens END), 0) AS INTEGER) AS subagent_tokens,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id <> '' THEN steps.cost_nanos END), 0) AS INTEGER) AS subagent_nanos,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' AND steps.input_tokens + steps.cache_write_tokens + steps.cache_read_tokens > CAST(?1 AS INTEGER)
+           THEN steps.input_tokens + steps.cache_write_tokens + steps.cache_read_tokens + steps.output_tokens END), 0) AS INTEGER) AS long_tokens,
+       CAST(coalesce(sum(CASE WHEN sources.subagent_id = '' AND steps.input_tokens + steps.cache_write_tokens + steps.cache_read_tokens > CAST(?1 AS INTEGER)
+           THEN steps.cost_nanos END), 0) AS INTEGER) AS long_nanos
+FROM sources
+JOIN steps ON steps.source = sources.id
+JOIN messages ON messages.id = steps.message
+WHERE messages.counted_in IS NULL
+  AND steps.started_at >= CAST(?2 AS INTEGER) AND steps.started_at < CAST(?3 AS INTEGER)
+  -- The list comes last: sqlc gives the parameters after one wrong numbers.
+  AND sources.session IN (/*SLICE:sessions*/?)
+GROUP BY sources.session, model
+ORDER BY sources.session, model
+`
+
+type SumActivityParams struct {
+	LongContext int64
+	Since       int64
+	Before      int64
+	Sessions    []int64
+}
+
+type SumActivityRow struct {
+	Session          int64
+	Model            string
+	InputTokens      int64
+	CacheWriteTokens int64
+	CacheReadTokens  int64
+	OutputTokens     int64
+	CostNanos        int64
+	UnpricedAnswers  int64
+	SetupTokens      int64
+	SetupNanos       int64
+	HistoryTokens    int64
+	HistoryNanos     int64
+	LostTokens       int64
+	LostNanos        int64
+	FreshTokens      int64
+	FreshNanos       int64
+	MainOutputTokens int64
+	MainOutputNanos  int64
+	SubagentTokens   int64
+	SubagentNanos    int64
+	LongTokens       int64
+	LongNanos        int64
+}
+
+// What each of these sessions and its subagents did in a part of a quarter, by the model, which is ” for
+// what is no answer. The columns are as in activity and spending.
+func (q *Queries) SumActivity(ctx context.Context, arg SumActivityParams) ([]SumActivityRow, error) {
+	query := sumActivity
+	var queryParams []interface{}
+	queryParams = append(queryParams, arg.LongContext)
+	queryParams = append(queryParams, arg.Since)
+	queryParams = append(queryParams, arg.Before)
+	if len(arg.Sessions) > 0 {
+		for _, v := range arg.Sessions {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:sessions*/?", strings.Repeat(",?", len(arg.Sessions))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:sessions*/?", "NULL", 1)
+	}
+	rows, err := q.query(ctx, nil, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SumActivityRow{}
+	for rows.Next() {
+		var i SumActivityRow
+		if err := rows.Scan(
+			&i.Session,
+			&i.Model,
+			&i.InputTokens,
+			&i.CacheWriteTokens,
+			&i.CacheReadTokens,
+			&i.OutputTokens,
+			&i.CostNanos,
+			&i.UnpricedAnswers,
+			&i.SetupTokens,
+			&i.SetupNanos,
+			&i.HistoryTokens,
+			&i.HistoryNanos,
+			&i.LostTokens,
+			&i.LostNanos,
+			&i.FreshTokens,
+			&i.FreshNanos,
+			&i.MainOutputTokens,
+			&i.MainOutputNanos,
+			&i.SubagentTokens,
+			&i.SubagentNanos,
+			&i.LongTokens,
+			&i.LongNanos,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

@@ -81,8 +81,8 @@ func readTimes(ctx context.Context, q *codingsqlite.Queries, session int64) (*se
 	return &sessionTimes{requests, steps}, err
 }
 
-// length is how long the main agent worked on what counts in the session.
-func (t *sessionTimes) length() int64 {
+// work is when the main agent worked on what counts in the session.
+func (t *sessionTimes) work() []span {
 	var requests, steps []span
 	for _, r := range t.requests {
 		if !r.Inherited {
@@ -94,7 +94,7 @@ func (t *sessionTimes) length() int64 {
 			steps = append(steps, span{s.StartedAt, s.EndedAt})
 		}
 	}
-	return lengthOf(workIn(requests, steps))
+	return workIn(requests, steps)
 }
 
 // ofRequest is how long the main agent worked on one request, which can be an inherited one.

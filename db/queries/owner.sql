@@ -183,7 +183,7 @@ JOIN messages ON messages.id = requests.message
 WHERE sources.session = ? AND sources.subagent_id = '' AND messages.counted_in IS NULL;
 
 -- name: ListSessionRequestTimes :many
--- As ListRequestSpans, for one session and with the inherited requests.
+-- When the main agent of a session was asked something, with the inherited requests.
 SELECT requests.number, requests.started_at, requests.ended_at, messages.counted_in IS NOT NULL AS inherited
 FROM sources
 JOIN requests ON requests.source = sources.id
@@ -192,7 +192,9 @@ WHERE sources.session = ? AND sources.subagent_id = ''
 ORDER BY requests.started_at;
 
 -- name: ListSessionStepTimes :many
--- As SumActivity, for one session and with the inherited steps.
+-- When a session and its subagents did something in each minute, with the inherited steps. A step counts
+-- for at most longest_us of work, and a question or a refused call only for its start, because the agent
+-- waited.
 SELECT messages.counted_in IS NOT NULL AS inherited, CAST(min(steps.started_at) AS INTEGER) AS started_at,
        CAST(max(min(steps.started_at + CAST(sqlc.arg(longest_us) AS INTEGER),
            CASE WHEN steps.mark IN ('denied', 'hook_blocked') OR steps.name IN ('AskUserQuestion', 'ExitPlanMode', 'request_user_input')

@@ -3,31 +3,21 @@ package coding
 import (
 	"context"
 	"fmt"
-	"maps"
 	"slices"
 	"time"
 
 	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
-	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // Activity is what the picked sessions did in the period of a filter.
 type Activity struct {
 	// Sessions are those that the filter picks, without their models and facts.
 	Sessions []*Session
-	Slots    []Slot
-	Spans    []Span
-}
-
-// Slot is what a session did in a minute, from the first step in it. Model is "" for what is no
-// answer.
-type Slot struct {
-	Session *Session
-	At      time.Time
-	Model   string
-	Tokens  agentlog.Tokens
-	Spent   Spent
-	// For says what the tokens were for.
+	// Slots has what they did in each quarter of an hour. Of a quarter in which the period starts or
+	// ends it has only the part in the period.
+	Slots []Quarter
+	Spans []Span
+	// For says what the tokens of all slots were for.
 	For Spending
 }
 
@@ -38,7 +28,8 @@ type Span struct {
 	From, To time.Time
 }
 
-// Activity reads what the sessions that the filter picks did in its period.
+// Activity reads what the sessions that the filter picks did in its period. Like Quarters it reads
+// small tables, and steps only for a quarter that is not all in the period.
 func (db *DB) Activity(ctx context.Context, filter *Filter) (*Activity, error) {
 	all, err := db.allSessions(ctx)
 	if err != nil {
@@ -54,55 +45,81 @@ func (db *DB) Activity(ctx context.Context, filter *Filter) (*Activity, error) {
 			activity.Sessions = append(activity.Sessions, s)
 		}
 	}
-	from, to := filter.period()
-	requests, err := db.q.ListRequestSpans(ctx, codingsqlite.ListRequestSpansParams{Since: from, Before: to})
+	since, before := filter.quarters()
+	rows, err := db.q.ListActivity(ctx, codingsqlite.ListActivityParams{Since: since, Before: before})
 	if err != nil {
-		return nil, fmt.Errorf("read the times of the requests: %w", err)
+		return nil, fmt.Errorf("read what the sessions did: %w", err)
 	}
-	params := codingsqlite.SumActivityParams{PeriodFrom: from, PeriodTo: to, Since: from, Before: to, LongestUs: longestStep.Microseconds(), LongContext: longContext}
-	asked, did := map[int64][]span{}, map[int64][]span{}
-	for _, row := range requests {
-		if picked[row.Session] != nil {
-			asked[row.Session] = append(asked[row.Session], span{row.StartedAt, row.EndedAt})
-			// A step from before the request can still run in it.
-			params.Since = min(params.Since, max(0, row.StartedAt-maxCall.Microseconds()))
-			params.Before = max(params.Before, row.EndedAt)
-		}
-	}
-	rows, err := inParts(ctx, "steps", slices.Sorted(maps.Keys(picked)), func(ctx context.Context, part []int64) ([]codingsqlite.SumActivityRow, error) {
-		params := params
-		params.Sessions = part
-		return db.q.SumActivity(ctx, params)
-	})
-	if err != nil {
-		return nil, err
-	}
+	cut := filter.cutQuarters()
+	inCut := map[int64][]int64{} // The sessions of each quarter that is cut.
 	for i := range rows {
 		row := &rows[i]
 		s := picked[row.Session]
-		if s == nil {
-			continue
-		}
-		did[row.Session] = append(did[row.Session], span{row.StartedAt, row.EndedAt})
-		if row.InPeriod == 1 {
-			activity.Slots = append(activity.Slots, Slot{
-				Session: s, At: timeOf(row.StartedAt), Model: modelOf(row.Model),
-				Tokens: agentlog.Tokens{
-					Input: row.InputTokens, CacheWrite: row.CacheWriteTokens, CacheRead: row.CacheReadTokens, Output: row.OutputTokens,
-				},
-				Spent: Spent{Nanos: row.CostNanos, Unpriced: row.UnpricedAnswers},
-				For:   spendingOf(row),
-			})
+		switch {
+		case s == nil:
+		case slices.Contains(cut, row.Quarter):
+			if ids := inCut[row.Quarter]; !slices.Contains(ids, row.Session) {
+				inCut[row.Quarter] = append(ids, row.Session)
+			}
+		default:
+			activity.Slots = append(activity.Slots, quarterOf(s, row))
 		}
 	}
-	for _, id := range slices.Sorted(maps.Keys(asked)) {
-		for _, work := range workIn(asked[id], did[id]) {
-			if work.from < to && work.to > from {
-				activity.Spans = append(activity.Spans, Span{Session: picked[id], From: timeOf(max(from, work.from)), To: timeOf(min(to, work.to))})
-			}
+	spending, err := db.q.ListSpending(ctx, codingsqlite.ListSpendingParams{Since: since, Before: before})
+	if err != nil {
+		return nil, fmt.Errorf("read what the tokens were for: %w", err)
+	}
+	for i := range spending {
+		if row := &spending[i]; picked[row.Session] != nil && !slices.Contains(cut, row.Quarter) {
+			activity.For = activity.For.Add(partsOf(row))
+		}
+	}
+	for quarter, sessions := range inCut {
+		if err := db.addCut(ctx, activity, filter, quarter, sessions, picked); err != nil {
+			return nil, err
+		}
+	}
+
+	from, to := filter.period()
+	work, err := db.q.ListWork(ctx, codingsqlite.ListWorkParams{Since: from, Before: to})
+	if err != nil {
+		return nil, fmt.Errorf("read when the agents worked: %w", err)
+	}
+	for _, row := range work {
+		if s := picked[row.Session]; s != nil {
+			activity.Spans = append(activity.Spans, Span{Session: s, From: timeOf(max(from, row.StartedAt)), To: timeOf(min(to, row.EndedAt))})
 		}
 	}
 	return activity, nil
+}
+
+// addCut adds the part of a quarter that is in the period of the filter, from the steps.
+func (db *DB) addCut(ctx context.Context, activity *Activity, filter *Filter, quarter int64, sessions []int64, picked map[int64]*Session) error {
+	from, to := filter.period()
+	start := quarter * QuarterLength.Microseconds()
+	params := codingsqlite.SumActivityParams{Since: max(from, start), Before: min(to, start+QuarterLength.Microseconds()), LongContext: longContext}
+	for ids := range slices.Chunk(sessions, maxIDs) {
+		params.Sessions = ids
+		rows, err := db.q.SumActivity(ctx, params)
+		if err != nil {
+			return fmt.Errorf("read the steps of a part of a quarter: %w", err)
+		}
+		for i := range rows {
+			row := &rows[i]
+			activity.Slots = append(activity.Slots, quarterOf(picked[row.Session], &codingsqlite.Activity{
+				Quarter: quarter, Model: row.Model,
+				InputTokens: row.InputTokens, CacheWriteTokens: row.CacheWriteTokens, CacheReadTokens: row.CacheReadTokens, OutputTokens: row.OutputTokens,
+				CostNanos: row.CostNanos, UnpricedAnswers: row.UnpricedAnswers,
+			}))
+			activity.For = activity.For.Add(partsOf(&codingsqlite.Spending{
+				SetupTokens: row.SetupTokens, SetupNanos: row.SetupNanos, HistoryTokens: row.HistoryTokens, HistoryNanos: row.HistoryNanos,
+				LostTokens: row.LostTokens, LostNanos: row.LostNanos, FreshTokens: row.FreshTokens, FreshNanos: row.FreshNanos,
+				OutputTokens: row.MainOutputTokens, OutputNanos: row.MainOutputNanos,
+				SubagentTokens: row.SubagentTokens, SubagentNanos: row.SubagentNanos, LongTokens: row.LongTokens, LongNanos: row.LongNanos,
+			}))
+		}
+	}
+	return nil
 }
 
 // Count is how many sessions a filter picks, and how many of them have a problem.

@@ -12,7 +12,8 @@ import (
 )
 
 const (
-	// longContext is from how many tokens a conversation is long. Each answer reads all of it again.
+	// longContext is from how many tokens a conversation is long. Each answer reads all of it again. The
+	// table spending is made with it, so another number needs a new totalsVersion.
 	longContext = 200_000
 	// shortCache is how long the providers keep a conversation at least.
 	shortCache = 5 * time.Minute
@@ -244,17 +245,13 @@ func (p *answerParts) changed() bool {
 		SpentOn{r.LostTokens, r.LostNanos} != p.lost || r.OutputNanos != p.output
 }
 
-// spendingOf reads a sum of steps. What no part of the main agent has is new text.
-func spendingOf(row *codingsqlite.SumActivityRow) Spending {
-	s := Spending{
+// partsOf has what a stored sum says.
+func partsOf(row *codingsqlite.Spending) *Spending {
+	return &Spending{
 		Setup: SpentOn{row.SetupTokens, row.SetupNanos}, History: SpentOn{row.HistoryTokens, row.HistoryNanos}, Lost: SpentOn{row.LostTokens, row.LostNanos},
-		Output: SpentOn{row.OutputTokens - row.SubagentOutputTokens, row.OutputNanos}, Subagents: SpentOn{row.SubagentTokens, row.SubagentNanos},
+		Fresh: SpentOn{row.FreshTokens, row.FreshNanos}, Output: SpentOn{row.OutputTokens, row.OutputNanos}, Subagents: SpentOn{row.SubagentTokens, row.SubagentNanos},
 		Long: SpentOn{row.LongTokens, row.LongNanos},
 	}
-	known := s.All()
-	all := row.InputTokens + row.CacheWriteTokens + row.CacheReadTokens + row.OutputTokens
-	s.Fresh = SpentOn{all - known.Tokens, row.CostNanos - known.Nanos}
-	return s
 }
 
 const (

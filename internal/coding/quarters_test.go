@@ -23,7 +23,7 @@ func quarterRows(t *testing.T, db *DB, table string) (lines []string) {
 	t.Helper()
 	columns, err := db.columns(context.Background(), table)
 	require.NoError(t, err)
-	rows, err := db.file.ReadDB().Query("SELECT * FROM " + table + " ORDER BY 1, 2, 3, 4")
+	rows, err := db.file.ReadDB().Query("SELECT * FROM " + table + " ORDER BY 1, 2, 3")
 	require.NoError(t, err)
 	defer rows.Close()
 	for rows.Next() {
@@ -55,8 +55,16 @@ func assertActivity(t *testing.T, db *DB) {
 			IS NOT (sessions.input_tokens, sessions.cache_write_tokens, sessions.cache_read_tokens, sessions.output_tokens,
 				coalesce(sessions.cost_nanos, 0), sessions.unpriced_answers)`).Scan(&wrong))
 	assert.Zero(t, wrong, "sessions whose rows are not their totals")
+	require.NoError(t, db.file.ReadDB().QueryRow(`SELECT count(*) FROM sessions
+		LEFT JOIN (SELECT session, sum(ended_at - started_at) AS worked FROM work GROUP BY session) AS times ON times.session = sessions.id
+		LEFT JOIN (SELECT session, sum(setup_tokens + history_tokens + lost_tokens + fresh_tokens + output_tokens + subagent_tokens) AS tokens,
+				sum(setup_nanos + history_nanos + lost_nanos + fresh_nanos + output_nanos + subagent_nanos) AS cost
+			FROM spending GROUP BY session) AS parts ON parts.session = sessions.id
+		WHERE coalesce(worked, 0) <> length_us OR coalesce(cost, 0) <> cost_nanos
+			OR coalesce(tokens, 0) <> input_tokens + cache_write_tokens + cache_read_tokens + output_tokens`).Scan(&wrong))
+	assert.Zero(t, wrong, "sessions whose times or parts are not their totals")
 
-	for name, tables := range map[string][]string{"0012_activity.sql": {"activity"}, "0017_tool_uses.sql": {"tool_uses", "command_uses"}} {
+	for name, tables := range map[string][]string{"0012_activity.sql": {"activity"}, "0017_tool_uses.sql": {"tool_uses", "command_uses"}, "0022_faster_home.sql": {"spending", "work"}} {
 		kept := map[string][]string{}
 		migration, err := fs.ReadFile(codingschema.Migrations, name)
 		require.NoError(t, err)
@@ -78,7 +86,9 @@ func assertActivity(t *testing.T, db *DB) {
 			update := &Update{ctx: context.Background(), q: db.writeQ.WithTx(tx)}
 			sessions, err := update.q.ListSessionIDs(update.ctx)
 			for _, session := range sessions {
-				err = errors.Join(err, update.setActivity(session))
+				times, readErr := readTimes(update.ctx, update.q, session)
+				require.NoError(t, readErr)
+				err = errors.Join(err, update.setActivity(session, times.work()))
 			}
 			return err
 		}))

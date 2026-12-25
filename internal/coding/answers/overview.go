@@ -153,10 +153,7 @@ func Count(ctx context.Context, db *coding.DB, filter *coding.Filter) (*Overview
 	if err := reads.Wait(); err != nil {
 		return nil, err
 	}
-	overview := &Overview{Total: totalsOf(activity)}
-	for i := range activity.Slots {
-		overview.For = overview.For.Add(&activity.Slots[i].For)
-	}
+	overview := &Overview{Total: totalsOf(activity), For: activity.For}
 	overview.addParts(activity, firstUse)
 	overview.addProblems(activity)
 	if before != nil && len(before.Sessions) > 0 {
