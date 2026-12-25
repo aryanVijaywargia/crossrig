@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import type {
   CodingAgentId,
   CodingApi,
+  CodingChangeTestAction,
   CodingClaimList,
   CodingDecisionRequest,
   CodingDraft,
@@ -582,14 +583,42 @@ export function useCodingMissed(skill: string, filter: CodingFilter) {
   });
 }
 
-/** The test of a line that Crossrig added. A terminal does it, so its result can come at any time. */
+const changeTestKey = (change: string) => [...CODING_KEY, 'change-test', change];
+const CLEAN_UP_KEY = [...CODING_KEY, 'clean-up'];
+
+/** The test of a line that Crossrig added. A terminal can do it too, so its result can come at any time. */
 export function useCodingChangeTest(change: string) {
   const api = useCodingApi();
-  return useQuery({
-    queryKey: [...CODING_KEY, 'change-test', change],
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: changeTestKey(change),
     queryFn: ({ signal }) => api.getChangeTest(change, signal),
     staleTime: FRESH_MS,
     refetchOnWindowFocus: true,
+    refetchInterval: ({ state }) => (state.data?.working ? REPAIR_POLL_MS : false),
+  });
+  // The list has the answer of the last test, and says which ones run.
+  const isWorking = query.data?.working !== undefined;
+  const wasWorking = useRef(isWorking);
+  useEffect(() => {
+    if (wasWorking.current !== isWorking) {
+      void client.invalidateQueries({ queryKey: CLEAN_UP_KEY });
+    }
+    wasWorking.current = isWorking;
+  }, [client, isWorking]);
+  return query;
+}
+
+export function useDoChangeTest(change: string) {
+  const client = useQueryClient();
+  const api = useCodingApi();
+  return useMutation({
+    mutationFn: (body: CodingChangeTestAction) => api.doChangeTest(change, body),
+    onSuccess: (test) => {
+      // An answer that is on its way can be older than this.
+      void client.cancelQueries({ queryKey: changeTestKey(change) });
+      client.setQueryData(changeTestKey(change), test);
+    },
   });
 }
 
@@ -598,9 +627,11 @@ export function useCodingCleanUp(filter: CodingFilter, enabled = true) {
   const api = useCodingApi();
   const query = setupQuery(filter);
   return useQuery({
-    queryKey: [...CODING_KEY, 'clean-up', query],
+    queryKey: [...CLEAN_UP_KEY, query],
     queryFn: ({ signal }) => api.getCleanUp(query, signal),
     enabled,
+    refetchInterval: ({ state }) =>
+      state.data?.done.some(({ test_runs }) => test_runs) ? CHANGE_POLL_MS : false,
   });
 }
 

@@ -50,7 +50,7 @@ func newConfiguredServer(lc fx.Lifecycle, cfg *config.Config, version BuildVersi
 	server.version = version
 	if !cfg.AgentsOff && helper.IsSupported {
 		server.useHelpers(cfg.KeysFile())
-		lc.Append(fx.StopHook(server.helpers.repairs.Close))
+		lc.Append(fx.StopHook(server.helpers.Close))
 	}
 	return server
 }

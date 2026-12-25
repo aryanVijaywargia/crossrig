@@ -140,16 +140,7 @@ func TestRealCodex(t *testing.T) {
 	if program == "" {
 		t.Skip("CROSSRIG_TEST_CODEX is not set")
 	}
-	model := httptest.NewServer(http.HandlerFunc(answerAsCodexModel))
-	t.Cleanup(model.Close)
-	w := newCodexWorld(t, 3)
-	require.NoError(t, os.MkdirAll(filepath.Join(w.Home, ".codex"), 0o700))
-	settings := fmt.Sprintf("model = %q\nmodel_provider = \"own\"\n[model_providers.own]\nname = \"own\"\nbase_url = \"%s/v1\"\nexperimental_bearer_token = %q\nwire_api = \"responses\"\n",
-		madeup.CodexModel, model.URL, standin.Key)
-	require.NoError(t, os.WriteFile(filepath.Join(w.Home, ".codex", "config.toml"), []byte(settings), 0o600))
-	for name, value := range map[string]string{"HOME": w.Home, "CODEX_HOME": "", "HTTPS_PROXY": "", "HTTP_PROXY": "", "NO_PROXY": "*", "XDG_CACHE_HOME": ""} {
-		t.Setenv(name, value)
-	}
+	w := scriptedCodex(t)
 	place := PlaceOf(w.Data)
 	offer, err := Look(t.Context(), w.DB, place, w.Change)
 	require.NoError(t, err)
@@ -164,6 +155,39 @@ func TestRealCodex(t *testing.T) {
 	text, err := os.ReadFile(filepath.Join(w.Project, "cart.go"))
 	require.NoError(t, err)
 	assert.Equal(t, "package cart // new\n", string(text), "the runs work in copies")
+}
+
+// TestRealCodex_Service does a whole test as the button on the page does.
+func TestRealCodex_Service(t *testing.T) {
+	program := os.Getenv("CROSSRIG_TEST_CODEX")
+	if program == "" {
+		t.Skip("CROSSRIG_TEST_CODEX is not set")
+	}
+	w := scriptedCodex(t)
+	s := newService(t, w, func(test *Test) { test.Use(program) })
+	require.NoError(t, s.Start(t.Context(), w.Change.ID(), agreedTo(18)))
+	assert.Empty(t, ended(t, s, w.Change.ID()))
+	r, err := Last(w.Data, w.Change)
+	require.NoError(t, err)
+	require.NotNil(t, r)
+	t.Log(r.Text())
+	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}}, r.Verdict)
+}
+
+// scriptedCodex is a made-up home folder whose Codex asks a scripted model.
+func scriptedCodex(t *testing.T) *madeup.World {
+	t.Helper()
+	model := httptest.NewServer(http.HandlerFunc(answerAsCodexModel))
+	t.Cleanup(model.Close)
+	w := newCodexWorld(t, 3)
+	require.NoError(t, os.MkdirAll(filepath.Join(w.Home, ".codex"), 0o700))
+	settings := fmt.Sprintf("model = %q\nmodel_provider = \"own\"\n[model_providers.own]\nname = \"own\"\nbase_url = \"%s/v1\"\nexperimental_bearer_token = %q\nwire_api = \"responses\"\n",
+		madeup.CodexModel, model.URL, standin.Key)
+	require.NoError(t, os.WriteFile(filepath.Join(w.Home, ".codex", "config.toml"), []byte(settings), 0o600))
+	for name, value := range map[string]string{"HOME": w.Home, "CODEX_HOME": "", "HTTPS_PROXY": "", "HTTP_PROXY": "", "NO_PROXY": "*", "XDG_CACHE_HOME": ""} {
+		t.Setenv(name, value)
+	}
+	return w
 }
 
 // answerAsCodexModel changes a file and runs the tests, as the line says when it was told so.

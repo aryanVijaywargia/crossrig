@@ -10,6 +10,7 @@ import (
 	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/changetest"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/repair"
 	"github.com/aryanvijaywargia/crossrig/internal/keys"
@@ -25,6 +26,7 @@ type codingHelpers struct {
 	claude  *helper.Claude
 	key     *keys.StoredKey
 	repairs *repair.Service
+	tests   *changetest.Service
 }
 
 // useHelpers turns the work of agents on. Without it Crossrig knows no agent, and the pages offer only the text to copy.
@@ -33,6 +35,13 @@ func (s *Server) useHelpers(keysFile string) {
 	key := keys.New(keysFile, "claude_code")
 	claude := helper.NewClaude(s.coding.Places(), key.Get)
 	s.helpers = &codingHelpers{claude: claude, key: key, repairs: repair.New(s.coding, claude)}
+	s.helpers.tests = changetest.NewService(s.coding, s.helpers.giveAgent)
+}
+
+// Close ends the work of all agents, for the end of the server.
+func (h *codingHelpers) Close() {
+	h.tests.Close()
+	h.repairs.Close()
 }
 
 // ListCodingHelpers handles GET /api/coding/helpers.

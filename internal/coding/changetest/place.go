@@ -112,10 +112,11 @@ func (p *Place) canHold(ctx context.Context, change *coding.SetupChange, runs st
 	}
 	lock := p.lock(change, filepath.Join(runs, "1", "copy"))
 	from := project
-	isPaused, err := isPaused(folderOf(p.Data, change))
+	paused, _, err := pausedIn(folderOf(p.Data, change))
 	if err != nil {
 		return err
 	}
+	isPaused := paused != ""
 	if isPaused { // It has its copies already, with the instructions and settings from its start.
 		from = lock.Run
 	}
@@ -167,19 +168,21 @@ func (p *Place) codexReads(change *coding.SetupChange) error {
 	return nil
 }
 
-// isPaused reports whether a test has runs and no end.
-func isPaused(folder string) (bool, error) {
+// pausedIn is the folder of a start that has runs and no end, with how many are done, or "".
+func pausedIn(folder string) (started string, done int, err error) {
 	last, err := lastStart(folder)
 	if err != nil || last == 0 {
-		return false, err
+		return "", 0, err
 	}
-	started := filepath.Join(folder, strconv.Itoa(last))
+	started = filepath.Join(folder, strconv.Itoa(last))
 	report, why, err := endOf(started)
 	if err != nil || report != nil || why != "" {
-		return false, err
+		return "", 0, err
 	}
-	done, err := runsIn(started)
-	return done > 0, err
+	if done, err = runsIn(started); err != nil || done == 0 {
+		return "", 0, err
+	}
+	return started, done, nil
 }
 
 // instructionFiles are those in which Claude Code or Codex can find the line.

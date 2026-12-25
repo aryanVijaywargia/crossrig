@@ -1,6 +1,6 @@
 /** The work of an agent, such as the repair of skills: the button, what the agent does, and the yes of the person. */
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { CodingRepair } from '../../../api/coding';
 import { Action, QUIET_ACTION } from '../kit';
 import { useChangeRepair, useCodingRepair, useRepairFiles, useStartRepair } from '../queries';
@@ -10,6 +10,7 @@ import { FileChanges } from './FileChanges';
 import { priceOf, useHelper } from './helper';
 import type { RepairKind } from './repairs';
 import { useNotice } from './useNotice';
+import { WorkingBox } from './WorkingBox';
 
 export function RepairButton({
   claim,
@@ -207,38 +208,16 @@ export function RepairPanel({
   );
 }
 
-function Working({ repair }: { repair: CodingRepair }) {
-  const { agent, id, skills, started_at } = repair;
+function Working({ repair: { agent, id, skills, started_at } }: { repair: CodingRepair }) {
   const change = useChangeRepair(id);
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const seconds = Math.max(0, Math.round((now - Date.parse(started_at)) / 1000));
   return (
-    <div className={`${BOX} flex flex-wrap items-center gap-x-3 gap-y-2`}>
-      <span
-        aria-hidden="true"
-        className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line-strong border-t-fg motion-reduce:animate-none"
-      />
-      <span role="status">
-        {AGENT_NAMES[agent]} works on {skills.length > 1 ? `${skills.length} skills` : 'it'}
-      </span>
-      <span className="tabular-nums text-fg-3">
-        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
-      </span>
-      <span className="ml-auto">
-        <Action busy={change.isPending} onClick={() => change.mutate({ action: 'stop' })}>
-          Stop
-        </Action>
-      </span>
-      {change.isError ? (
-        <p role="alert" className="m-0 basis-full text-xs text-err">
-          {change.error.message}
-        </p>
-      ) : null}
-    </div>
+    <WorkingBox
+      error={change.error?.message}
+      isStopping={change.isPending}
+      label={`${AGENT_NAMES[agent]} works on ${skills.length > 1 ? `${skills.length} skills` : 'it'}`}
+      onStop={() => change.mutate({ action: 'stop' })}
+      startedAt={started_at}
+    />
   );
 }
 

@@ -209,7 +209,7 @@ On a plan, the runs use a part of its limit. With a paid API key they cost money
 		fmt.Fprintln(out, "\n"+t.Unseen)
 	}
 	if t.Change.Agent == agentlog.Codex {
-		fmt.Fprintln(out, "So far, tests with Codex were tried only with a scripted model, not with a real one.")
+		fmt.Fprintln(out, changetest.ScriptedText)
 	} else if runtime.GOOS != "darwin" {
 		fmt.Fprintln(out, "So far, only macOS was tried with a real model.")
 	}

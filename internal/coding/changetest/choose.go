@@ -50,10 +50,10 @@ const (
 
 // choose tries the tasks in copies of the project and keeps those whose check passes there, until it has enough. A check
 // can need the network, a port or a package that a run does not have. To find that out takes no model. isAgain forgets the
-// tries of an earlier start.
+// tries of an earlier start, unless keepsTries.
 func (t *Test) choose(ctx context.Context, isAgain bool) error {
 	next, known := append(append([]Request{}, t.Requests...), t.spare...), readTries(t.Folder, t.AtOnce)
-	if isAgain {
+	if isAgain && !t.keepsTries {
 		clear(known.Tried)
 	}
 	t.Requests, t.leftOut = nil, nil
@@ -81,7 +81,11 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 			}
 			if isKnown { // So the next start gets to other ones.
 				t.leaveOut(one, last.Why)
-				t.Say(one.ID() + ": left out, as at the last start. --again tries it once more.")
+				said := one.ID() + ": left out, as at the last start."
+				if !t.keepsTries {
+					said += " --again tries it once more."
+				}
+				t.Say(said)
 				continue
 			}
 			module, err := skilltest.MissingModule(ctx, t.Change.Project, one.Commit, one.files, filepath.Join(t.Runs, "modules"))
@@ -110,14 +114,17 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 	n := len(t.Requests)
 	t.Unseen = t.unseen(t.past) // A request with the problem can be gone.
 	if t.Try != nil {
-		if err := t.noteStart(n < verdict.FewestRequests); err != nil {
+		if err := t.noteStart(n < verdict.FewestRequests, len(next) > 0); err != nil {
 			return err
 		}
 	}
 	if n < verdict.FewestRequests {
 		more := ". With --again it tries them once more"
 		if len(next) > 0 {
-			more = ". There are more commits. The same command goes on with them, and with --again it tries all of them once more"
+			more = ". There are more commits. The same command goes on with them"
+			if !t.afterEnd {
+				more += ", and with --again it tries all of them once more"
+			}
 		}
 		return fmt.Errorf("%w: it needs %d earlier tasks, and only %d of %d are left. %s", ErrNoTest, verdict.FewestRequests, n, n+len(t.leftOut), strings.TrimSuffix(t.LeftOutText(), ".")+more)
 	}
@@ -382,10 +389,12 @@ type lastTry struct {
 	Line    string    `json:"line"`
 	Kept    int       `json:"kept"`
 	LeftOut []LeftOut `json:"left_out"`
+	// HasMore is true when there are commits that nobody tried yet.
+	HasMore bool `json:"has_more,omitempty"`
 }
 
 // noteStart keeps why a start came to no run, until another one does.
-func (t *Test) noteStart(isOver bool) error {
+func (t *Test) noteStart(isOver, hasMore bool) error {
 	name := filepath.Join(t.Folder, startName)
 	if !isOver {
 		if err := os.Remove(name); !errors.Is(err, fs.ErrNotExist) {
@@ -393,24 +402,28 @@ func (t *Test) noteStart(isOver bool) error {
 		}
 		return nil
 	}
-	data, err := json.Marshal(&lastTry{Line: t.line(), Kept: len(t.Requests), LeftOut: t.leftOut})
+	data, err := json.Marshal(&lastTry{Line: t.line(), Kept: len(t.Requests), LeftOut: t.leftOut, HasMore: hasMore})
 	if err != nil {
 		return err
 	}
 	return os.WriteFile(name, data, 0o600)
 }
 
-// NoStart says why the last start of a test came to no run, or "".
-func NoStart(data string, change *coding.SetupChange) (string, error) {
+// noStart says why the last start of a test came to no run, or "". isAll is true when it tried all tasks that there are.
+func noStart(data string, change *coding.SetupChange) (why string, isAll bool, err error) {
 	text, err := os.ReadFile(filepath.Join(folderOf(data, change), startName))
 	if errors.Is(err, fs.ErrNotExist) {
-		return "", nil
+		return "", false, nil
 	}
 	var last lastTry
 	if err != nil || json.Unmarshal(text, &last) != nil || last.Line != lineOf(change) {
-		return "", err
+		return "", false, err
 	}
-	return fmt.Sprintf("The last start came to no run, because only %d of %d tasks were left. %s", last.Kept, last.Kept+len(last.LeftOut), leftOutText(last.LeftOut)), nil
+	next := "The next start tries all of them once more."
+	if last.HasMore {
+		next = "There are more commits, and the next start goes on with them."
+	}
+	return fmt.Sprintf("The last start came to no run, because only %d of %d tasks were left. %s %s", last.Kept, last.Kept+len(last.LeftOut), leftOutText(last.LeftOut), next), !last.HasMore, nil
 }
 
 // LeftOutText says how many tasks the tries left out, and why, or "".

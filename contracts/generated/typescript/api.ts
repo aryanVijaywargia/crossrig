@@ -610,12 +610,23 @@ export interface paths {
         /**
          * Say how a line in the instructions can be tested, and what the test showed
          * @description A test does some earlier tasks of the same project again, with the line that Crossrig added
-         *     and without it. The user starts it in a terminal with `command`. This request starts nothing.
-         *     It looks for the tasks in the stored sessions and in the Git history of the project.
+         *     and without it. The user starts it with `PUT`, or in a terminal with `command`. This request
+         *     starts nothing. It looks for the tasks in the stored sessions and in the Git history of the
+         *     project.
          *
          */
         get: operations["getCodingChangeTest"];
-        put?: never;
+        /**
+         * Start or stop the test of a line in the instructions
+         * @description `start` does the test in the background, or goes on with one that has runs already. First it
+         *     tries the check of each task in a closed copy, which asks no model. Then the runs use a part of the
+         *     limit of the user's plan, or cost money with an API key. When the tasks that are left will
+         *     most likely not show the problem, and the user was not told so before, the test waits with the phase
+         *     `asking` for `go_on`. `stop` ends it and keeps the runs that are done. One test runs at a
+         *     time.
+         *
+         */
+        put: operations["changeCodingChangeTest"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2378,6 +2389,8 @@ export interface components {
              */
             at?: string;
             test?: components["schemas"]["CodingChangeTestAnswer"];
+            /** @description True while Crossrig does a test of this `advice` */
+            test_runs?: boolean;
             /** @description Why no test can try this `advice`. Absent when `GET /api/coding/changes/{id}/test` says more */
             no_test?: string;
         };
@@ -2389,28 +2402,72 @@ export interface components {
             /** Format: date-time */
             finished_at: string;
         };
-        /** @description Has a `command` and `requests`, or else `why_not`. A `result` can be there with both. */
+        /** @description Has a `command` and `requests`, or `working` and `requests`, or else `why_not`. A `result` can be
+         *     there with each.
+         *      */
         CodingChangeTest: {
             /** @description Why no test is possible now */
             why_not?: string;
             /** @description Starts the test in a terminal, or goes on with it. After a `result` it starts a new one */
             command?: string;
+            /** @description The model of the runs. Absent when Crossrig does not know which one Codex uses */
+            model?: string;
+            /** @description What the runs of a line for Codex use. Only when Crossrig can start them. For a line for Claude
+             *     Code, `pays` of `GET /api/coding/helpers` says it
+             *      */
+            price?: string;
+            working?: components["schemas"]["CodingChangeTestWork"];
+            /** @description How many runs of a test are done that can go on. Absent when there is none */
+            paused_runs?: number;
             /** @description How often the test starts the agent, when no request has to run again */
             usual_runs?: number;
             most_runs?: number;
             /** @description True when the runs can show if the problem that the line is for is gone */
             shows_problem: boolean;
             /** @description Why the runs will most likely not show the problem, and what they say instead. Only with a
-             *     `command`, when `shows_problem` is false
+             *     `command` or `working`, when `shows_problem` is false
              *      */
             unseen?: string;
-            /** @description Why the last start of the test came to no run, when too few tasks have a check that passes in a closed copy */
-            no_start?: string;
+            /** @description Why the last start of the test came to no result */
+            no_result?: string;
             /** @description The earlier requests and commits whose work would be done again. The command tries their checks
              *     first, and another commit takes the place of one whose check can't pass
              *      */
             requests: components["schemas"]["CodingChangeTestRequest"][];
             result?: components["schemas"]["CodingChangeTestResult"];
+        };
+        /** @description A test that Crossrig does in the background */
+        CodingChangeTestWork: {
+            /**
+             * @description - `checking`: it tries the checks of the tasks, without a model
+             *     - `asking`: it waits for `go_on`, because the runs will most likely not show the problem
+             *     - `running`: the runs
+             *     - `stopping`: it takes its copies away
+             *
+             * @enum {string}
+             */
+            phase: "checking" | "asking" | "running" | "stopping";
+            /** Format: date-time */
+            started_at: string;
+            /** @description The last sentence about a step */
+            says?: string;
+            runs_done: number;
+            /** @description How many runs it takes at least. 0 before the first one */
+            runs_of: number;
+        };
+        CodingChangeTestAction: {
+            /** @enum {string} */
+            action: "start" | "go_on" | "stop";
+            /** @description The number of runs that the user agreed to. `start` needs it. A run that the agent breaks
+             *     off is done again, and is not in this number
+             *      */
+            most_runs?: number;
+            /** @description `shows_problem` as the user saw it, or true when it is left out. With false, `start` does not ask again when the runs
+             *     will most likely not show the problem
+             *      */
+            shows_problem?: boolean;
+            /** @description Start a new test after the one whose `result` the user saw */
+            again?: boolean;
         };
         /** @description A request of the user, which has a `session_id`, or a commit, which has a `commit` */
         CodingChangeTestRequest: {
@@ -4387,6 +4444,50 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["CodingNotFound"];
             409: components["responses"]["CodingNoConsent"];
+        };
+    };
+    changeCodingChangeTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id of a change, from `done` of `GET /api/coding/clean-up` */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodingChangeTestAction"];
+            };
+        };
+        responses: {
+            /** @description The test after it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodingChangeTest"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["CodingRemoteChange"];
+            404: components["responses"]["CodingNotFound"];
+            /** @description A test runs already (code `coding_test_running`), no agent is ready (code
+             *     `coding_no_helper`), the line can't be tested or the test is another one than the user
+             *     saw (code `coding_test_changed`), or the user has not allowed to read sessions (code
+             *     `coding_consent_needed`)
+             *      */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     reviewCodingFinding: {

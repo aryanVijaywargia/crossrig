@@ -343,19 +343,24 @@ type Test struct {
 	AtOnce int
 	// Say gets a line about each step.
 	Say func(string)
-	Do  Agent
+	// Note, when it is there, hears after each run how many are done and how many it takes at least, and Say does not.
+	Note func(done, of int)
+	Do   Agent
 	// Try runs the checks of a task in its copy, skilltest.Try. Without it no task is tried.
 	Try func(ctx context.Context, job *skilltest.Job, lines []string) (*skilltest.Attempt, error)
 
-	leftOut  []LeftOut
-	started  string                         // The folder of this start in Folder.
-	replaces string                         // That of a paused one with another model, which can't go on after this one began.
-	supplies map[string]*skilltest.Supplies // By the key of the request.
-	canRun   atomic.Bool                    // The agent did work in a closed copy.
-	noStart  error                          // Why it did not work in one of them.
-	gets     map[string][]string            // What the runs of a request get and do not get, for the person. By its key.
-	said     []string
-	release  func() error
+	leftOut []LeftOut
+	started string // The folder of this start in Folder.
+	// afterEnd is true when the last start is finished or can't go on, so each next one is a new test. keepsTries is true
+	// when it then goes on with the tasks that nobody tried yet.
+	afterEnd, keepsTries bool
+	replaces             string                         // That of a paused one with another model, which can't go on after this one began.
+	supplies             map[string]*skilltest.Supplies // By the key of the request.
+	canRun               atomic.Bool                    // The agent did work in a closed copy.
+	noStart              error                          // Why it did not work in one of them.
+	gets                 map[string][]string            // What the runs of a request get and do not get, for the person. By its key.
+	said                 []string
+	release              func() error
 }
 
 // Open makes a test of the change ready. For the runs it needs Use.
@@ -396,6 +401,19 @@ func (t *Test) AtLimit() string {
 	}
 	return "Before each run Crossrig asks Codex how much of the limit is used, and stops at 90%. With an API key Codex can't say it."
 }
+
+// Price says what the runs of a Codex test use, before the person starts it. For Claude Code it is "", because the page
+// knows from its sign-in who pays.
+func (t *Test) Price() string {
+	if t.Change.Agent != agentlog.Codex {
+		return ""
+	}
+	return "The runs use your own Codex: a part of the limit of your plan, or money with an API key. Crossrig can't see which one you have. " +
+		t.AtLimit() + " " + ScriptedText
+}
+
+// ScriptedText is what a person has to know before a test with Codex.
+const ScriptedText = "So far, tests with Codex were tried only with a scripted model, not with a real one."
 
 func folderOf(data string, change *coding.SetupChange) string {
 	return filepath.Join(data, FolderName, change.ID())

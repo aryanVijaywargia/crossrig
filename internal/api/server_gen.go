@@ -45,6 +45,13 @@ const (
 	Pi          CodingAgentId = "pi"
 )
 
+// Defines values for CodingChangeTestActionAction.
+const (
+	CodingChangeTestActionActionGoOn  CodingChangeTestActionAction = "go_on"
+	CodingChangeTestActionActionStart CodingChangeTestActionAction = "start"
+	CodingChangeTestActionActionStop  CodingChangeTestActionAction = "stop"
+)
+
 // Defines values for CodingChangeTestAnswerTone.
 const (
 	CodingChangeTestAnswerToneBad     CodingChangeTestAnswerTone = "bad"
@@ -57,6 +64,14 @@ const (
 	CodingChangeTestWordRight   CodingChangeTestWord = "right"
 	CodingChangeTestWordUnclear CodingChangeTestWord = "unclear"
 	CodingChangeTestWordWrong   CodingChangeTestWord = "wrong"
+)
+
+// Defines values for CodingChangeTestWorkPhase.
+const (
+	Asking   CodingChangeTestWorkPhase = "asking"
+	Checking CodingChangeTestWorkPhase = "checking"
+	Running  CodingChangeTestWorkPhase = "running"
+	Stopping CodingChangeTestWorkPhase = "stopping"
 )
 
 // Defines values for CodingCheckVerdict.
@@ -406,12 +421,12 @@ const (
 
 // Defines values for CodingSetupRequestAction.
 const (
-	AddAdvice        CodingSetupRequestAction = "add_advice"
-	BringBack        CodingSetupRequestAction = "bring_back"
-	Keep             CodingSetupRequestAction = "keep"
-	SwitchOff        CodingSetupRequestAction = "switch_off"
-	SwitchOffServers CodingSetupRequestAction = "switch_off_servers"
-	SwitchOffSkills  CodingSetupRequestAction = "switch_off_skills"
+	CodingSetupRequestActionAddAdvice        CodingSetupRequestAction = "add_advice"
+	CodingSetupRequestActionBringBack        CodingSetupRequestAction = "bring_back"
+	CodingSetupRequestActionKeep             CodingSetupRequestAction = "keep"
+	CodingSetupRequestActionSwitchOff        CodingSetupRequestAction = "switch_off"
+	CodingSetupRequestActionSwitchOffServers CodingSetupRequestAction = "switch_off_servers"
+	CodingSetupRequestActionSwitchOffSkills  CodingSetupRequestAction = "switch_off_skills"
 )
 
 // Defines values for CodingSharedChangeAction.
@@ -767,14 +782,25 @@ type CodingChange struct {
 	Text string `json:"text"`
 }
 
-// CodingChangeTest Has a `command` and `requests`, or else `why_not`. A `result` can be there with both.
+// CodingChangeTest Has a `command` and `requests`, or `working` and `requests`, or else `why_not`. A `result` can be
+// there with each.
 type CodingChangeTest struct {
 	// Command Starts the test in a terminal, or goes on with it. After a `result` it starts a new one
-	Command  *string `json:"command,omitempty"`
+	Command *string `json:"command,omitempty"`
+
+	// Model The model of the runs. Absent when Crossrig does not know which one Codex uses
+	Model    *string `json:"model,omitempty"`
 	MostRuns *int    `json:"most_runs,omitempty"`
 
-	// NoStart Why the last start of the test came to no run, when too few tasks have a check that passes in a closed copy
-	NoStart *string `json:"no_start,omitempty"`
+	// NoResult Why the last start of the test came to no result
+	NoResult *string `json:"no_result,omitempty"`
+
+	// PausedRuns How many runs of a test are done that can go on. Absent when there is none
+	PausedRuns *int `json:"paused_runs,omitempty"`
+
+	// Price What the runs of a line for Codex use. Only when Crossrig can start them. For a line for Claude
+	// Code, `pays` of `GET /api/coding/helpers` says it
+	Price *string `json:"price,omitempty"`
 
 	// Requests The earlier requests and commits whose work would be done again. The command tries their checks
 	// first, and another commit takes the place of one whose check can't pass
@@ -785,7 +811,7 @@ type CodingChangeTest struct {
 	ShowsProblem bool `json:"shows_problem"`
 
 	// Unseen Why the runs will most likely not show the problem, and what they say instead. Only with a
-	// `command`, when `shows_problem` is false
+	// `command` or `working`, when `shows_problem` is false
 	Unseen *string `json:"unseen,omitempty"`
 
 	// UsualRuns How often the test starts the agent, when no request has to run again
@@ -793,7 +819,29 @@ type CodingChangeTest struct {
 
 	// WhyNot Why no test is possible now
 	WhyNot *string `json:"why_not,omitempty"`
+
+	// Working A test that Crossrig does in the background
+	Working *CodingChangeTestWork `json:"working,omitempty"`
 }
+
+// CodingChangeTestAction defines model for CodingChangeTestAction.
+type CodingChangeTestAction struct {
+	Action CodingChangeTestActionAction `json:"action"`
+
+	// Again Start a new test after the one whose `result` the user saw
+	Again *bool `json:"again,omitempty"`
+
+	// MostRuns The number of runs that the user agreed to. `start` needs it. A run that the agent breaks
+	// off is done again, and is not in this number
+	MostRuns *int `json:"most_runs,omitempty"`
+
+	// ShowsProblem `shows_problem` as the user saw it, or true when it is left out. With false, `start` does not ask again when the runs
+	// will most likely not show the problem
+	ShowsProblem *bool `json:"shows_problem,omitempty"`
+}
+
+// CodingChangeTestActionAction defines model for CodingChangeTestAction.Action.
+type CodingChangeTestActionAction string
 
 // CodingChangeTestAnswer The answer of the last test of an `advice`
 type CodingChangeTestAnswer struct {
@@ -843,6 +891,29 @@ type CodingChangeTestRow struct {
 
 // CodingChangeTestWord defines model for CodingChangeTestWord.
 type CodingChangeTestWord string
+
+// CodingChangeTestWork A test that Crossrig does in the background
+type CodingChangeTestWork struct {
+	// Phase - `checking`: it tries the checks of the tasks, without a model
+	// - `asking`: it waits for `go_on`, because the runs will most likely not show the problem
+	// - `running`: the runs
+	// - `stopping`: it takes its copies away
+	Phase    CodingChangeTestWorkPhase `json:"phase"`
+	RunsDone int                       `json:"runs_done"`
+
+	// RunsOf How many runs it takes at least. 0 before the first one
+	RunsOf int `json:"runs_of"`
+
+	// Says The last sentence about a step
+	Says      *string   `json:"says,omitempty"`
+	StartedAt time.Time `json:"started_at"`
+}
+
+// CodingChangeTestWorkPhase - `checking`: it tries the checks of the tasks, without a model
+// - `asking`: it waits for `go_on`, because the runs will most likely not show the problem
+// - `running`: the runs
+// - `stopping`: it takes its copies away
+type CodingChangeTestWorkPhase string
 
 // CodingCheck What the output of a test, build, lint or type check shows. Only a command that the
 // reader knows has one.
@@ -2529,6 +2600,9 @@ type CodingSetupItem struct {
 
 	// Test The answer of the last test of an `advice`
 	Test *CodingChangeTestAnswer `json:"test,omitempty"`
+
+	// TestRuns True while Crossrig does a test of this `advice`
+	TestRuns *bool `json:"test_runs,omitempty"`
 }
 
 // CodingSetupItemKind defines model for CodingSetupItem.Kind.
@@ -4081,6 +4155,9 @@ type ListCodingToolsParams struct {
 	To *CodingTo `form:"to,omitempty" json:"to,omitempty"`
 }
 
+// ChangeCodingChangeTestJSONRequestBody defines body for ChangeCodingChangeTest for application/json ContentType.
+type ChangeCodingChangeTestJSONRequestBody = CodingChangeTestAction
+
 // ChangeCodingSetupJSONRequestBody defines body for ChangeCodingSetup for application/json ContentType.
 type ChangeCodingSetupJSONRequestBody = CodingSetupRequest
 
@@ -4128,6 +4205,9 @@ type ServerInterface interface {
 	// Say how a line in the instructions can be tested, and what the test showed
 	// (GET /api/coding/changes/{id}/test)
 	GetCodingChangeTest(w http.ResponseWriter, r *http.Request, id string)
+	// Start or stop the test of a line in the instructions
+	// (PUT /api/coding/changes/{id}/test)
+	ChangeCodingChangeTest(w http.ResponseWriter, r *http.Request, id string)
 	// List what the sessions show, in plain sentences
 	// (GET /api/coding/claims)
 	ListCodingClaims(w http.ResponseWriter, r *http.Request, params ListCodingClaimsParams)
@@ -4287,6 +4367,12 @@ func (_ Unimplemented) ListCodingEffects(w http.ResponseWriter, r *http.Request,
 // Say how a line in the instructions can be tested, and what the test showed
 // (GET /api/coding/changes/{id}/test)
 func (_ Unimplemented) GetCodingChangeTest(w http.ResponseWriter, r *http.Request, id string) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// Start or stop the test of a line in the instructions
+// (PUT /api/coding/changes/{id}/test)
+func (_ Unimplemented) ChangeCodingChangeTest(w http.ResponseWriter, r *http.Request, id string) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -4812,6 +4898,37 @@ func (siw *ServerInterfaceWrapper) GetCodingChangeTest(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetCodingChangeTest(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ChangeCodingChangeTest operation middleware
+func (siw *ServerInterfaceWrapper) ChangeCodingChangeTest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", chi.URLParam(r, "id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, BearerAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChangeCodingChangeTest(w, r, id)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -6738,6 +6855,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/coding/changes/{id}/test", wrapper.GetCodingChangeTest)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/api/coding/changes/{id}/test", wrapper.ChangeCodingChangeTest)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/coding/claims", wrapper.ListCodingClaims)

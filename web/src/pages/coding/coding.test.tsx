@@ -8,6 +8,7 @@ import {
   RouterProvider,
 } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../api/client';
 import type {
   CodingApi,
   CodingClaim,
@@ -4417,7 +4418,7 @@ describe('the buttons that do it here', () => {
     await user.click((await screen.findAllByRole('button', { name: /^Add it to / }))[0]);
     await user.click(await screen.findByRole('link', { name: 'Test it' }));
     const added = await screen.findByRole('region', { name: 'Added to your instructions' });
-    expect(await within(added).findByText('8 runs, at most 24.')).toBeVisible();
+    expect(await within(added).findByText('8 runs, at most 24, with Opus 5.6.')).toBeVisible();
     expect(within(added).getByText('crossrig changes test change_12')).toBeVisible();
     expect(added).toHaveTextContent('4 earlier tasks are done again in copies');
     expect(within(added).getAllByRole('link', { name: /^Your first request of / })).toHaveLength(2);
@@ -4458,12 +4459,12 @@ describe('the buttons that do it here', () => {
   it('says why the last start of a test came to no run', async () => {
     const api = await withLine('claude_code');
     const getTest = api.getChangeTest.bind(api);
-    const no_start = 'The last start came to no run, because only 2 of 6 tasks were left.';
-    api.getChangeTest = async (id) => ({ ...(await getTest(id)), no_start });
+    const no_result = 'The last start came to no run, because only 2 of 6 tasks were left.';
+    api.getChangeTest = async (id) => ({ ...(await getTest(id)), no_result });
     const { user } = open(PATHS.done, api);
     await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
     await user.click(await screen.findByRole('button', { name: /^Test it/ }));
-    expect(await screen.findByText(no_start)).toBeVisible();
+    expect(await screen.findByText(no_result)).toBeVisible();
     expect(screen.getByText('crossrig changes test change_12')).toBeVisible();
   });
 
@@ -4481,10 +4482,115 @@ describe('the buttons that do it here', () => {
     const { user } = open(PATHS.done, api);
     await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
     await user.click(await screen.findByRole('button', { name: /^Test it/ }));
-    expect(
-      await screen.findByText(/most likely not show it\. To test it again, start it/)
-    ).toBeVisible();
+    expect(await screen.findByText(/most likely not show it\.$/)).toBeVisible();
+    expect(screen.getByText(/Start it in a terminal:$/)).toBeVisible();
     expect(screen.getByText('Commit 91f2a3bc: Show the tax below the price')).toBeInTheDocument();
+  });
+
+  /** The test of an added line on the page of what is done. */
+  const openTest = async (api: ReturnType<typeof createSampleApi>) => {
+    const { claims } = await api.listClaims({});
+    await api.changeSetup({ action: 'add_advice', ids: [claims.find(({ where }) => where)!.id] });
+    const { user } = open(PATHS.done, api);
+    await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
+    await user.click(await screen.findByRole('button', { name: /^Test it: / }));
+    return user;
+  };
+  const sampleOfClaude = (options: Parameters<typeof createSampleApi>[0]) => {
+    const api = createSampleApi(options);
+    const list = api.listClaims.bind(api);
+    api.listClaims = async (query) => {
+      const found = await list(query);
+      return { ...found, claims: found.claims.map((one) => ({ ...one, agent: 'claude_code' })) };
+    };
+    return api;
+  };
+
+  it('starts a test with one button, after the number of runs and what they use, and shows the result', async () => {
+    const api = sampleOfClaude({ helper: 'ready', testMs: 60_000 });
+    const start = vi.spyOn(api, 'doChangeTest');
+    const user = await openTest(api);
+    expect(await screen.findByText('8 runs, at most 24, with Opus 5.6.')).toBeVisible();
+    expect(screen.getByText(/The runs use a part of your plan’s limit/)).toBeVisible();
+    expect(start).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Start the test: 8 runs' }));
+    expect(start).toHaveBeenCalledWith(expect.any(String), { action: 'start', most_runs: 24, shows_problem: true });
+    expect(await screen.findByText(/^Trying the checks of the tasks/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Start the test/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(await screen.findByRole('button', { name: 'Start the test: 8 runs' })).toBeVisible();
+  });
+
+  it('shows the result when the runs are done, and asks for a new test with the result in view', async () => {
+    const api = sampleOfClaude({ helper: 'ready', testMs: 0 });
+    const user = await openTest(api);
+    await user.click(await screen.findByRole('button', { name: /^Start the test/ }));
+    expect(await screen.findByRole('row', { name: 'Commit 91f2a3bc Right Right' })).toBeVisible();
+    const start = vi.spyOn(api, 'doChangeTest');
+    await user.click(screen.getByRole('button', { name: 'Test it again: 8 runs' }));
+    expect(start).toHaveBeenCalledWith(expect.any(String), {
+      action: 'start',
+      most_runs: 24,
+      shows_problem: true,
+      again: true,
+    });
+  });
+
+  it('goes on with a test that has runs, and shows how far one is', async () => {
+    const api = sampleOfClaude({ helper: 'ready' });
+    const getTest = api.getChangeTest.bind(api);
+    api.getChangeTest = async (id) => ({
+      ...(await getTest(id)),
+      paused_runs: 3,
+      no_result: 'The test waits: the five hour limit is nearly used up.',
+    });
+    api.doChangeTest = async (id) => ({
+      ...(await getTest(id)),
+      command: undefined,
+      working: { phase: 'running', started_at: new Date().toISOString(), runs_done: 3, runs_of: 8 },
+    });
+    const user = await openTest(api);
+    expect(await screen.findByText(/^The test waits/)).toBeVisible();
+    expect(screen.getByText(/^3 runs of 8 done, at most 24 in all/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Go on with the test' }));
+    expect(await screen.findByText('3 of 8 runs done')).toBeVisible();
+  });
+
+  it('asks again when the tasks that are left will not show the problem', async () => {
+    const api = sampleOfClaude({ helper: 'ready' });
+    const getTest = api.getChangeTest.bind(api);
+    api.getChangeTest = async (id) => ({
+      ...(await getTest(id)),
+      command: undefined,
+      shows_problem: false,
+      unseen: 'These few runs will most likely not show it.',
+      working: { phase: 'asking', started_at: new Date().toISOString(), runs_done: 0, runs_of: 0 },
+    });
+    const send = vi.spyOn(api, 'doChangeTest');
+    const user = await openTest(api);
+    expect(
+      await screen.findByText(/not show it\. 8 runs, at most 24\. The runs use a part of your plan/)
+    ).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Start 8 runs' }));
+    expect(send).toHaveBeenCalledWith(expect.any(String), { action: 'go_on' });
+  });
+
+  it('says why a test can’t start here, and keeps the way with the terminal', async () => {
+    const api = sampleOfClaude({ helper: 'signed_out' });
+    await openTest(api);
+    expect(await screen.findByText(/in a terminal and sign in/)).toBeVisible();
+    expect(screen.getByText('crossrig changes test change_12')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Start the test/ })).not.toBeInTheDocument();
+  });
+
+  it('shows why a start was refused', async () => {
+    const api = sampleOfClaude({ helper: 'ready' });
+    api.doChangeTest = async () => {
+      throw new ApiError(409, 'coding_test_running', 'A test of a line runs already.');
+    };
+    const user = await openTest(api);
+    await user.click(await screen.findByRole('button', { name: /^Start the test/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('A test of a line runs already.');
   });
 
   it('shows what the test of a line came to', async () => {
@@ -4521,11 +4627,33 @@ describe('the buttons that do it here', () => {
     expect(screen.getByText(/It can’t be tested again now\. You took it back\./)).toBeVisible();
   });
 
-  it('offers a test of a line for Codex', async () => {
+  it('starts a test of a line for Codex, also without Claude Code', async () => {
     const api = await withLine('codex');
+    api.listHelpers = async () => ({ helpers: [{ agent: 'claude_code', state: 'signed_out' }] });
+    const start = vi.spyOn(api, 'doChangeTest');
     const { user } = open(PATHS.done, api);
     await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
-    expect(await screen.findByRole('button', { name: /^Test it/ })).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: /^Test it/ }));
+    expect(await screen.findByText(/The runs use your own Codex/)).toBeVisible();
+    expect(screen.queryByText(/in a terminal and sign in/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start the test: 8 runs' }));
+    expect(start).toHaveBeenCalledWith(expect.any(String), {
+      action: 'start',
+      most_runs: 24,
+      shows_problem: true,
+    });
+  });
+
+  it('sends a line for Codex to the terminal when nobody knows its model', async () => {
+    const api = await withLine('codex');
+    const getTest = api.getChangeTest.bind(api);
+    api.getChangeTest = async (id) => ({ ...(await getTest(id)), model: undefined });
+    const { user } = open(PATHS.done, api);
+    await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
+    await user.click(await screen.findByRole('button', { name: /^Test it/ }));
+    expect(await screen.findByText(/which model your Codex uses/)).toBeVisible();
+    expect(screen.getByText('crossrig changes test change_12 --model MODEL')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Start the test/ })).not.toBeInTheDocument();
   });
 
   it('says why a line can’t be tested, and offers nothing', async () => {

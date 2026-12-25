@@ -39,6 +39,7 @@ import type {
   CodingSkillAdvice,
   CodingSkillList,
   CodingChangeTest,
+  CodingChangeTestAction,
   CodingSkillTestList,
   CodingSkillUse,
   CodingSkillUseList,
@@ -60,6 +61,7 @@ import { AGENT_NAMES, problemOf } from '../words';
 import { countHours, drawActivity } from './activity';
 import { writeDraft } from './drafts';
 import { SampleSetup } from './cleanUp';
+import { SampleChangeTests } from './changeTests';
 import { SampleRepairs } from './repairs';
 import { SampleSharedSetups } from './sharedSetup';
 import { sampleEffects } from './effects';
@@ -133,6 +135,8 @@ export interface SampleApiOptions {
   helper?: CodingHelper['state'];
   /** How long a repair takes. */
   repairMs?: number;
+  /** How long the test of a line takes. */
+  testMs?: number;
   /** How long each answer of the import takes. */
   importTickMs?: number;
 }
@@ -159,6 +163,7 @@ class SampleApi implements CodingApi {
   private readonly reviews = new Map<string, CodingReview>();
   private readonly setup = new SampleSetup();
   private readonly repairs: SampleRepairs;
+  private readonly testMs: number;
   private readonly shared: SampleSharedSetups;
 
   constructor({
@@ -172,7 +177,9 @@ class SampleApi implements CodingApi {
     twoSetups = false,
     helper,
     repairMs = 6000,
+    testMs = 24_000,
   }: SampleApiOptions) {
+    this.testMs = testMs;
     this.repairs = new SampleRepairs(helper, repairMs);
     this.shared = new SampleSharedSetups(now, twoSetups, (id) => this.repairs.hasCompared(id));
     this.now = now;
@@ -736,14 +743,30 @@ class SampleApi implements CodingApi {
     };
   }
 
+  /** The made-up tests that run or are done, by the id of their change. */
+  private readonly tests = new SampleChangeTests();
+
+  async doChangeTest(change: string, { action }: CodingChangeTestAction) {
+    if (action === 'start') this.tests.start(change, this.testMs);
+    else if (action === 'stop') this.tests.stop(change);
+    return this.getChangeTest(change);
+  }
+
   async getChangeTest(change: string): Promise<CodingChangeTest> {
     this.requireConsent();
-    const { at, no_test } = this.advice.get(change) ?? {};
+    const { agent, at, no_test } = this.advice.get(change) ?? {};
     if (!at) throw new Error('There is no such change.');
     if (no_test) return { why_not: no_test, requests: [], shows_problem: false };
     const day = 86_400_000;
-    return {
+    return this.tests.look(change, {
       command: 'crossrig changes test change_12',
+      ...(agent === 'codex'
+        ? {
+            model: 'gpt-5.5-codex',
+            price:
+              'The runs use your own Codex: a part of the limit of your plan, or money with an API key. Crossrig can’t see which one you have. Before each run Crossrig asks Codex how much of the limit is used, and stops at 90%. With an API key Codex can’t say it. So far, tests with Codex were tried only with a scripted model, not with a real one.',
+          }
+        : { model: 'claude-opus-5-6' }),
       usual_runs: 8,
       most_runs: 24,
       shows_problem: true,
@@ -757,7 +780,7 @@ class SampleApi implements CodingApi {
         ...task,
         at: new Date(Date.parse(at) - (index + 1) * day).toISOString(),
       })),
-    };
+    });
   }
 
   async getCleanUp({ agent, project }: CodingFilter) {
@@ -775,7 +798,11 @@ class SampleApi implements CodingApi {
     return {
       ...list,
       items: list.items.map(named),
-      done: [...this.advice.values(), ...this.shared.done(), ...list.done.map(named)],
+      done: [
+        ...[...this.advice.values()].map((item) => this.tests.mark(item)),
+        ...this.shared.done(),
+        ...list.done.map(named),
+      ],
     };
   }
 
