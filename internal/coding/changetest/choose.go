@@ -122,7 +122,12 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 	if t.Try != nil && n >= verdict.FewestRequests && judged < verdict.FewestRequests {
 		const why = "the check of only %d of %d tasks can run in a closed copy, so these runs can't say if earlier work still succeeds with the line"
 		if t.Unseen != "" {
-			return fmt.Errorf("%w: "+why+", and they will most likely not show the problem either", ErrNoTest, judged, n)
+			reason := ""
+			if t.untried != nil {
+				reason = " (" + strings.TrimPrefix(t.untried.Error(), skilltest.ErrNotTried.Error()+": ") + ")"
+			}
+			err := fmt.Errorf("%w: "+why+", and they will most likely not show the problem either%s", errNoJudge, judged, n, reason)
+			return errors.Join(err, t.noteStart(false, false)) // Else the files say why another start came to nothing.
 		}
 		t.Unseen = strings.ToUpper(why[:1]) + fmt.Sprintf(why[1:], judged, n) + ". They only say if the problem came up less often."
 	}
@@ -146,6 +151,9 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 
 // errNeedsWork is for the check of a request that can need a test or a folder that its work made.
 var errNeedsWork = errors.New("its check needs the work of the task")
+
+// errNoJudge is ErrNoTest for a test whose runs could answer neither question.
+var errNoJudge = fmt.Errorf("%w", ErrNoTest)
 
 // failure is why a check did not pass.
 type failure struct {

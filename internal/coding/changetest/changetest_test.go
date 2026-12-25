@@ -366,6 +366,8 @@ func TestPlay_OtherRule(t *testing.T) {
 	earlier, err := EarlierOf(t.Context(), w.Data, w.Change)
 	require.NoError(t, err)
 	assert.Nil(t, earlier.Paused, "no page offers to go on with it")
+	assert.True(t, earlier.Again, "the next start is a new one")
+	assert.Contains(t, earlier.Why, whyOtherRule)
 	test = newTest(t, w, careful)
 	_, err = test.Prepare(t.Context(), false)
 	require.ErrorIs(t, err, skilltest.ErrOver)

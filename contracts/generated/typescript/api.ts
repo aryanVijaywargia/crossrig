@@ -620,8 +620,8 @@ export interface paths {
          * Start or stop the test of a line in the instructions
          * @description `start` does the test in the background, or goes on with one that has runs already. First it
          *     tries the check of each task in a closed copy, which asks no model. Then the runs use a part of the
-         *     limit of the user's plan, or cost money with an API key. When the tasks that are left will
-         *     most likely not show the problem, and the user was not told so before, the test waits with the phase
+         *     limit of the user's plan, or cost money with an API key. When the runs will most likely not
+         *     show the problem, or can't say if the tasks still work, and the user was not told so before, the test waits with the phase
          *     `asking` for `go_on`. `stop` ends it and keeps the runs that are done. One test runs at a
          *     time.
          *
@@ -2418,9 +2418,10 @@ export interface components {
             /** @description How often the test starts the agent, when no request has to run again */
             usual_runs?: number;
             most_runs?: number;
-            /** @description True when the runs can show if the problem that the line is for is gone */
+            /** @description True when the runs can show if the problem that the line is for is gone, and `unseen` is not there */
             shows_problem: boolean;
-            /** @description Why the runs will most likely not show the problem, and what they say instead. Only with a
+            /** @description Why the runs will most likely not show the problem, or can't say if the tasks still work, and
+             *     what they say instead. Only with a
              *     `command` or `working`, when `shows_problem` is false
              *      */
             unseen?: string;
@@ -2436,7 +2437,7 @@ export interface components {
         CodingChangeTestWork: {
             /**
              * @description - `checking`: it tries the checks of the tasks, without a model
-             *     - `asking`: it waits for `go_on`, because the runs will most likely not show the problem
+             *     - `asking`: it waits for `go_on`, because the runs can say less than the user was told
              *     - `running`: the runs
              *     - `stopping`: it takes its copies away
              *
@@ -2459,7 +2460,7 @@ export interface components {
              *      */
             most_runs?: number;
             /** @description `shows_problem` as the user saw it, or true when it is left out. With false, `start` does not ask again when the runs
-             *     will most likely not show the problem
+             *     will most likely not show the problem, or can't say if the tasks still work
              *      */
             shows_problem?: boolean;
             /** @description Start a new test after the one whose `result` the user saw */

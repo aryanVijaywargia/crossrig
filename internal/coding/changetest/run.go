@@ -157,7 +157,7 @@ func (t *Test) goOn(ctx context.Context, isAgain bool) error {
 			return err
 		}
 		isPlan := done > 0 && json.Unmarshal(data, &was) == nil
-		if isPlan && isAgain && (was.Model != now.Model || was.Rule != rule || slices.ContainsFunc(was.Requests, func(r Request) bool { return t.isSkipped(&r) })) {
+		if isPlan && isAgain && (was.Line != now.Line || was.Model != now.Model || was.Rule != rule || slices.ContainsFunc(was.Requests, func(r Request) bool { return t.isSkipped(&r) })) {
 			number, err := strconv.Atoi(filepath.Base(t.started))
 			if err != nil {
 				return err
@@ -169,7 +169,7 @@ func (t *Test) goOn(ctx context.Context, isAgain bool) error {
 			case was.Line != now.Line:
 				return t.over("it was for another line")
 			case was.Rule != rule: // One verdict can't come from two rules.
-				return t.over("another version of Crossrig judged its runs in another way")
+				return t.over(whyOtherRule)
 			}
 			for i := range was.Requests {
 				r := &was.Requests[i]
@@ -218,6 +218,8 @@ func (t *Test) goOn(ctx context.Context, isAgain bool) error {
 	}
 	return os.WriteFile(filepath.Join(t.started, planName), data, 0o600)
 }
+
+const whyOtherRule = "another version of Crossrig judged its runs in another way"
 
 // checksOfPaused are the checks of the requests of a test that did not come to its end.
 func checksOfPaused(folder string, past *coding.Past) (map[string]string, error) {

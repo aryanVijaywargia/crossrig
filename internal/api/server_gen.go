@@ -803,10 +803,11 @@ type CodingChangeTest struct {
 	Requests []CodingChangeTestRequest `json:"requests"`
 	Result   *CodingChangeTestResult   `json:"result,omitempty"`
 
-	// ShowsProblem True when the runs can show if the problem that the line is for is gone
+	// ShowsProblem True when the runs can show if the problem that the line is for is gone, and `unseen` is not there
 	ShowsProblem bool `json:"shows_problem"`
 
-	// Unseen Why the runs will most likely not show the problem, and what they say instead. Only with a
+	// Unseen Why the runs will most likely not show the problem, or can't say if the tasks still work, and
+	// what they say instead. Only with a
 	// `command` or `working`, when `shows_problem` is false
 	Unseen *string `json:"unseen,omitempty"`
 
@@ -832,7 +833,7 @@ type CodingChangeTestAction struct {
 	MostRuns *int `json:"most_runs,omitempty"`
 
 	// ShowsProblem `shows_problem` as the user saw it, or true when it is left out. With false, `start` does not ask again when the runs
-	// will most likely not show the problem
+	// will most likely not show the problem, or can't say if the tasks still work
 	ShowsProblem *bool `json:"shows_problem,omitempty"`
 }
 
@@ -891,7 +892,7 @@ type CodingChangeTestWord string
 // CodingChangeTestWork A test that Crossrig does in the background
 type CodingChangeTestWork struct {
 	// Phase - `checking`: it tries the checks of the tasks, without a model
-	// - `asking`: it waits for `go_on`, because the runs will most likely not show the problem
+	// - `asking`: it waits for `go_on`, because the runs can say less than the user was told
 	// - `running`: the runs
 	// - `stopping`: it takes its copies away
 	Phase    CodingChangeTestWorkPhase `json:"phase"`
@@ -906,7 +907,7 @@ type CodingChangeTestWork struct {
 }
 
 // CodingChangeTestWorkPhase - `checking`: it tries the checks of the tasks, without a model
-// - `asking`: it waits for `go_on`, because the runs will most likely not show the problem
+// - `asking`: it waits for `go_on`, because the runs can say less than the user was told
 // - `running`: the runs
 // - `stopping`: it takes its copies away
 type CodingChangeTestWorkPhase string

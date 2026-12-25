@@ -367,6 +367,7 @@ type Test struct {
 	replaces             string                         // That of a paused one with another model, which can't go on after this one began.
 	supplies             map[string]*skilltest.Supplies // By the key of the request.
 	canRun               atomic.Bool                    // Claude Code did work in a closed copy.
+	untried              error                          // Why the last check could not be tried.
 	noStart              error                          // Why it did not work in one of them.
 	gets                 map[string][]string            // What the runs of a request get and do not get, for the person. By its key.
 	said                 []string

@@ -248,7 +248,7 @@ function Working({
   if (phase === 'asking') {
     return (
       <div role="status" className="rounded-[8px] border border-line bg-soft px-3 py-3">
-        <p className="m-0 font-medium">Some tasks were left out. Do you still want the runs?</p>
+        <p className="m-0 font-medium">These runs can say less than this page said before. Do you still want them?</p>
         <p className="m-0 mt-1 text-fg-2">
           {unseen} {plural(usual_runs, 'run')}, at most {most_runs}.{' '}
           {helper ? testPriceOf(helper) : null}
