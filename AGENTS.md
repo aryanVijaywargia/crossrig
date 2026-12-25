@@ -96,8 +96,8 @@ make build && CROSSRIG_HOME=$(mktemp -d) ./bin/crossrig demo
 
 ## Left from Continua
 
-Crossrig was a part of Continua until December 2026. `Continua-955` in an old commit message is pull request or issue 955
-of `aryanVijaywargia/Continua`; the last commit from there is 779e2d23. These stay, so that data copied from there works: the mark
-`made-by-continua` in test results, folders set aside as `.continua-*`, and `~/.continua` is closed for test runs. The
-schema files still say Continua, because they are fixed. An API key has to be entered again, because the keychain has it
-under the old name.
+Crossrig was a part of Continua until December 2026. `Continua-955` in an old commit message is pull request or issue
+955 of `aryanVijaywargia/Continua`; the last commit from there is 779e2d23. These stay, so that data copied from there
+works: the mark `made-by-continua` in test results, folders set aside as `.continua-*`, and `~/.continua` is closed for
+test runs. The schema files still say Continua, because they are fixed. An API key has to be entered again, because the
+keychain has it under the old name.
