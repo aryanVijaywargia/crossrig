@@ -125,7 +125,7 @@ function Start({
   const { usual_runs = 0 } = test;
   const { helper } = useHelper();
   const change = useDoChangeTest(id);
-  // Crossrig can't ask Codex who is signed in. A test without a sign-in ends before it did anything.
+  // Crossrig can't ask Codex who is signed in. Its price says that it has to be signed in.
   const isCodex = agent === 'codex';
   const uses = isCodex
     ? model && price

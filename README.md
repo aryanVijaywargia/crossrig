@@ -171,7 +171,7 @@ You can also test a line that Crossrig added to a project's CLAUDE.md, or to its
 | `HOST` | The address to listen on. The default is `127.0.0.1` |
 | `CROSSRIG_AUTH_TOKEN` | The token that every request then needs. Required when `HOST` is not this computer |
 | `CROSSRIG_ALLOWED_HOSTS` | More names or addresses under which Crossrig answers, with commas between them. You need it with `HOST=0.0.0.0` |
-| `CROSSRIG_AI_DISABLED=1` | Turns off the buttons that start Claude Code, and the MCP server. The test commands still work |
+| `CROSSRIG_AI_DISABLED=1` | Turns off the buttons that start Claude Code or Codex, and the MCP server. The test commands still work |
 
 </details>
 

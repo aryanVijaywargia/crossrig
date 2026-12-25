@@ -408,8 +408,12 @@ func (t *Test) Price() string {
 	if t.Change.Agent != agentlog.Codex {
 		return ""
 	}
+	signIn := ""
+	if t.codex.Server == "" {
+		signIn = "It has to be signed in, and codex login in a terminal does that. "
+	}
 	return "The runs use your own Codex: a part of the limit of your plan, or money with an API key. Crossrig can't see which one you have. " +
-		t.AtLimit() + " " + ScriptedText
+		signIn + t.AtLimit() + " " + ScriptedText
 }
 
 // ScriptedText is what a person has to know before a test with Codex.

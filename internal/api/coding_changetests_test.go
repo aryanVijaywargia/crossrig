@@ -272,7 +272,7 @@ func TestCodingChangeTest_ButtonCodex(t *testing.T) {
 	})
 	test := getCoding[CodingChangeTest](t, router, target)
 	require.NotNil(t, test.Price)
-	assert.Contains(t, *test.Price, "The runs use your own Codex")
+	assert.Contains(t, *test.Price, "codex login")
 	assert.Equal(t, madeup.CodexModel, *test.Model)
 
 	const start = `{"action":"start","most_runs":24}`

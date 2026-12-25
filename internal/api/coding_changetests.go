@@ -103,7 +103,7 @@ func (s *Server) ChangeCodingChangeTest(w http.ResponseWriter, r *http.Request, 
 		writeError(w, http.StatusBadRequest, "invalid_request", "most_runs has the number of runs that the user agreed to.")
 		return
 	case s.helpers == nil:
-		writeChangeTestError(w, helper.ErrNotReady)
+		writeError(w, http.StatusConflict, "coding_no_helper", "This Crossrig starts no agents, because CROSSRIG_AI_DISABLED is set. Start the test in a terminal.")
 		return
 	}
 	var err error
@@ -134,7 +134,7 @@ var (
 )
 
 // giveAgent lets the agent of the line do the runs of a test, with its own sign-in: the key in Crossrig is only for its
-// repairs. Codex can't say without a model if the sign-in works, so a test without one ends at its first run.
+// repairs. Codex can't say without a model if the sign-in works, so the price of the test tells the person.
 func (h *codingHelpers) giveAgent(ctx context.Context, t *changetest.Test) error {
 	helper.UsePersonPath(ctx)
 	if t.Change.Agent == agentlog.Codex {

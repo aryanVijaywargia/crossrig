@@ -764,7 +764,7 @@ class SampleApi implements CodingApi {
         ? {
             model: 'gpt-5.5-codex',
             price:
-              'The runs use your own Codex: a part of the limit of your plan, or money with an API key. Crossrig can’t see which one you have. Before each run Crossrig asks Codex how much of the limit is used, and stops at 90%. With an API key Codex can’t say it. So far, tests with Codex were tried only with a scripted model, not with a real one.',
+              'The runs use your own Codex: a part of the limit of your plan, or money with an API key. Crossrig can’t see which one you have. It has to be signed in, and codex login in a terminal does that. Before each run Crossrig asks Codex how much of the limit is used, and stops at 90%. With an API key Codex can’t say it. So far, tests with Codex were tried only with a scripted model, not with a real one.',
           }
         : { model: 'claude-opus-5-6' }),
       usual_runs: 8,
