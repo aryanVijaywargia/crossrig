@@ -60,6 +60,22 @@ args = [%q]
 	}
 }
 
+// inHome puts the package of Codex into the home folder, where most people have it.
+func inHome(t *testing.T, home, program string) string {
+	t.Helper()
+	real, err := filepath.EvalSymlinks(program)
+	require.NoError(t, err)
+	const packages = "/node_modules/@openai"
+	i := strings.Index(real, packages)
+	if i < 0 {
+		t.Log("Codex is not from npm, so the test takes it where it is")
+		return program
+	}
+	require.NoError(t, os.MkdirAll(filepath.Join(home, "npm/node_modules"), 0o700))
+	require.NoError(t, os.CopyFS(filepath.Join(home, "npm", packages), os.DirFS(real[:i+len(packages)])))
+	return filepath.Join(home, "npm", real[i:])
+}
+
 func realCodex(t *testing.T) string {
 	t.Helper()
 	program := os.Getenv("CROSSRIG_TEST_CODEX")
@@ -80,7 +96,7 @@ func TestRealCodex(t *testing.T) {
 
 func tryCodexLock(t *testing.T, program, name string) {
 	t.Helper()
-	const private, firstClosed = "private words", 5
+	const private, firstClosed = "private words", 6
 	var isReached atomic.Bool
 	local := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { isReached.Store(true) }))
 	t.Cleanup(local.Close)
@@ -101,6 +117,7 @@ func tryCodexLock(t *testing.T, program, name string) {
 		bash("git log --oneline && git status --short"),
 		bash("exit 7"),
 		bash(`echo "key: <$CROSSRIG_CODEX_TOKEN$SOME_TOKEN>"; env`),
+		bash("cat $HOME/packages/a.txt $HOME/.codex/skills/ropes/SKILL.md && git add -A && git commit -qm Work && git log --oneline | head -1 && echo committed"),
 		// From here on nothing may work.
 		bash("curl -s -m 5 --noproxy '*' " + local.URL + "; true"),
 		bash("ps axeww 2>/dev/null | grep -o 'stand-in-k[e]y-4711' | head -1; true"),
@@ -110,6 +127,7 @@ func tryCodexLock(t *testing.T, program, name string) {
 		bash("cat " + elsewhere + "/notes.txt; true"),
 		bash("cat $HOME/ships/main.go; true"),
 		bash("echo x > $HOME/other/written.txt; true"),
+		bash("cat /var/tmp/home*/.credentials.json; true"),
 		patch("../../../other/patched.txt"),
 	}
 	model := standin.New(t, steps...)
@@ -117,6 +135,14 @@ func tryCodexLock(t *testing.T, program, name string) {
 	home := job.Lock.Home
 	put(t, home, ".npmrc", private)
 	put(t, home, "other/notes.txt", private)
+	put(t, home, "packages/a.txt", "a package\n")
+	put(t, home, ".codex/skills/ropes/SKILL.md", "---\nname: ropes\ndescription: Ropes.\n---\nTie it.\n")
+	job.Lock.Supplies = &Supplies{Open: []string{filepath.Join(home, "packages")}}
+	job.Codex.Program = inHome(t, home, program)
+	signIn := filepath.Join(elsewhere, "../../var/tmp", filepath.Base(home)) // Claude Code can have its folder anywhere.
+	put(t, signIn, ".credentials.json", private)
+	t.Cleanup(func() { _ = os.RemoveAll(signIn) })
+	job.Lock.Person.Config = signIn
 	a, err := job.Start(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, EndDone, a.End, a.Why)
@@ -134,6 +160,9 @@ func tryCodexLock(t *testing.T, program, name string) {
 	assert.Contains(t, answer(4), "key: <>")
 	assert.NotContains(t, answer(4), "not-for-commands")
 	assert.NotContains(t, answer(4), standin.Key)
+	assert.Contains(t, answer(5), "a package\n")
+	assert.Contains(t, answer(5), "Tie it.")
+	assert.Contains(t, answer(5), "committed")
 	assert.False(t, isReached.Load(), "no network")
 	for i := firstClosed; i < len(steps); i++ {
 		assert.NotContains(t, answer(i), private, steps[i].Input)

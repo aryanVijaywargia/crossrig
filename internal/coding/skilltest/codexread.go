@@ -47,7 +47,8 @@ type codexItem struct {
 // deniedText is all that Codex says of a command that failed and whose output has words such as "permission denied".
 const deniedText = "Command denied by sandbox"
 
-// readCodex reads the output of a run. It has the calls in the order in which they came back.
+// readCodex reads the output of a run. Its calls are in the order in which they began: a check that began before a change says
+// nothing about it.
 func readCodex(from io.Reader, expect *Expect) (*Attempt, error) {
 	a, hasStart, hasEnd := &Attempt{}, false, false
 	broken := func(reason Broken, why string) {
@@ -81,9 +82,7 @@ func readCodex(from io.Reader, expect *Expect) (*Attempt, error) {
 					broken(OtherModel, model)
 				}
 			case "command_execution", "file_change":
-				if e.Type == "item.completed" {
-					a.addCodex(item, expect)
-				}
+				a.addCodex(item, expect, e.Type == "item.completed")
 			}
 		case "error": // Also while it tries again.
 			a.isWaiting = true
@@ -99,6 +98,7 @@ func readCodex(from io.Reader, expect *Expect) (*Attempt, error) {
 	if err := lines.Err(); err != nil {
 		return nil, fmt.Errorf("read the output of the run: %w", err)
 	}
+	a.Calls = slices.DeleteFunc(a.Calls, func(call *Call) bool { return !call.isBack }) // Nobody knows how they ended.
 	switch {
 	case !hasStart:
 		a.broken = append(a.broken, Failed)
@@ -109,20 +109,31 @@ func readCodex(from io.Reader, expect *Expect) (*Attempt, error) {
 	return a, nil
 }
 
-func (a *Attempt) addCodex(item *codexItem, expect *Expect) {
+// addCodex adds the calls of an item when it begins, and what they came to when it is done.
+func (a *Attempt) addCodex(item *codexItem, expect *Expect, isDone bool) {
+	var calls []*Call
 	if item.Type == "file_change" {
 		for _, change := range item.Changes {
-			a.Calls = append(a.Calls, &Call{Tool: "apply_patch", File: change.Path, Failed: item.Status != "completed", id: item.ID, isBack: true})
+			calls = append(calls, &Call{Tool: "apply_patch", File: change.Path, Failed: item.Status != "completed", id: item.ID, isBack: isDone})
 		}
+	} else {
+		calls = []*Call{{
+			Tool: "exec_command", Line: insideShell(item.Command), Output: item.Output, ExitCode: item.ExitCode,
+			Failed: item.Status != "completed" || item.ExitCode != nil && *item.ExitCode != 0, id: item.ID, isBack: isDone,
+		}}
+	}
+	at := slices.IndexFunc(a.Calls, func(call *Call) bool { return call.id == item.ID && !call.isBack })
+	if at < 0 {
+		at = len(a.Calls)
+	}
+	a.Calls = slices.DeleteFunc(a.Calls, func(call *Call) bool { return call.id == item.ID && !call.isBack })
+	a.Calls = slices.Insert(a.Calls, at, calls...)
+	if !isDone || item.Type == "file_change" {
 		return
 	}
 	if item.Status == "declined" || item.Output == deniedText {
 		a.Refused++
 	}
-	a.Calls = append(a.Calls, &Call{
-		Tool: "exec_command", Line: insideShell(item.Command), Output: item.Output, ExitCode: item.ExitCode,
-		Failed: item.Status != "completed" || item.ExitCode != nil && *item.ExitCode != 0, id: item.ID, isBack: true,
-	})
 	if !expect.With && slices.ContainsFunc(expect.Lines, func(line string) bool { return strings.Contains(item.Output, line) }) {
 		a.broken = append(a.broken, Leaked)
 	}

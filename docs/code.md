@@ -110,7 +110,9 @@ After a change, or with a new version of Claude Code, run `CROSSRIG_TEST_CLAUDE=
 
 - `--ignore-user-config` keeps the servers, hooks and rules of the person out, so `ReadCodex` passes on the few settings that a run needs: who is asked for the model, and how. It never opens `auth.json`; Codex signs in by itself. A key in `config.toml` goes into a variable, because each program can see the arguments of another one, and the commands of the agent do not get that variable.
 - Settings of an employer, or another version, can win over ours, and the events do not say which sandbox a command had. So `proveCodex` tries the lock once in each process, before the first run: the real Codex with the person's sign-in and the settings of the runs, but a scripted model, tries to read, to write and to reach what is closed. When one of these works there is no run.
-- The package of Codex can be in the home folder, and Codex starts itself in the sandbox, so that folder is open for reading (`parts`).
+- The package of Codex can be in the home folder, and Codex starts itself in the sandbox, so that folder is open for reading (`parts`). A start through a script of Volta, mise or pnpm leads to no package, and then the test says that Codex does not work.
+- The sandbox of Linux opens nothing in a closed folder again but what a run writes. So on Linux the rules name what is open (`codexReads`), and on macOS what is closed.
+- `checkProvider` lets only known settings of a provider into the arguments, and a run without analytics keeps the person's no to them.
 - Newer models have one tool, `exec`, and call the others from a program. The events have the commands and patches in there too.
 - Of a command that failed with words such as "permission denied" the events have only "Command denied by sandbox". That is `Refused`, so the run is unclear and never wrong.
 - Nothing in the events says how near a limit is. `codex app-server` says it (`account/rateLimits/read`), so each run asks first and none starts from 90%. With an API key or another server than that of OpenAI it is not known.

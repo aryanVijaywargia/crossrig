@@ -42,7 +42,7 @@ type Job struct {
 }
 
 // errStart is for a program that the computer can't start at all.
-var errStart = errors.New("start Claude Code")
+var errStart = errors.New("start the agent")
 
 // Start does one run and reads what it did. An error means that there was none: the caller must not go on with
 // the next one. A run that says nothing about the skill has the reason in Broken.

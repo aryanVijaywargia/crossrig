@@ -9,10 +9,12 @@ import (
 	"io/fs"
 	"maps"
 	"net"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -82,6 +84,7 @@ func ReadCodex(environment []string, home string) (*Codex, error) {
 	c := &Codex{Home: filepath.Join(home, ".codex"), Person: &Person{Config: filepath.Join(home, ".claude")}, asks: map[string]any{}, others: map[string]any{}}
 	values := c.Person.readEnvironment(environment)
 	c.Home = cmp.Or(values["CODEX_HOME"], c.Home)
+	c.Person.Config = cmp.Or(values["CLAUDE_CONFIG_DIR"], c.Person.Config) // It is closed too, with the sign-in in it.
 	c.hidden = slices.Concat(signIn, codexSignIn)
 	for _, name := range codexSignIn {
 		if values[name] != "" {
@@ -121,6 +124,11 @@ func ReadCodex(environment []string, home string) (*Codex, error) {
 	if most, isSet := settings["project_doc_max_bytes"].(int64); isSet {
 		c.MostInstructions = int(most)
 	}
+	for _, key := range []string{"openai_base_url", "chatgpt_base_url"} {
+		if err := checkAddress(key, settings[key]); err != nil {
+			return nil, err
+		}
+	}
 	c.Server, _ = settings["openai_base_url"].(string)
 	if provider, _ := settings["model_provider"].(string); provider != "" && provider != "openai" {
 		providers, _ := settings["model_providers"].(map[string]any)
@@ -139,13 +147,64 @@ func ReadCodex(environment []string, home string) (*Codex, error) {
 	return c, nil
 }
 
+// codexProvider are the settings of a provider that can be arguments, and codexSecrets those that become variables. A run
+// needs neither of codexNotNeeded, and one with another setting does not start, because that can have a secret.
+var (
+	codexProvider = []string{
+		"name", "base_url", "env_key", "wire_api", "env_http_headers", "request_max_retries", "stream_max_retries", "stream_idle_timeout_ms",
+		"websocket_connect_timeout_ms", "requires_openai_auth", "supports_websockets", "supports_standalone_web_search", "include_internal_metadata",
+		"project_id", "location", "credential_file", "query_params", "auth", "aws",
+	}
+	codexSecrets   = []string{"experimental_bearer_token", "http_headers"}
+	codexNotNeeded = []string{"usage_url", "env_key_instructions"}
+	// codexInside are the settings in a setting that can be arguments.
+	codexInside = map[string][]string{
+		"query_params": {"api-version"}, "auth": {"command", "timeout_ms", "refresh_interval_ms", "cwd"}, "aws": {"profile", "region"},
+	}
+)
+
+// checkProvider is an error for a setting that each program on this computer could see, and that can have a secret.
+func checkProvider(provider map[string]any) error {
+	refuse := func(name string) error {
+		return fmt.Errorf("%w: the settings of Codex have %s for the provider. It can have a secret, which each program on this computer could see in a run", ErrLock, name)
+	}
+	for name, value := range provider {
+		if !slices.Contains(slices.Concat(codexProvider, codexSecrets, codexNotNeeded), name) {
+			return refuse(name)
+		}
+		allowed, hasInside := codexInside[name]
+		inside, _ := value.(map[string]any)
+		for one := range inside {
+			if hasInside && !slices.Contains(allowed, one) {
+				return refuse(name + "." + one)
+			}
+		}
+	}
+	return checkAddress("base_url", provider["base_url"])
+}
+
+func checkAddress(name string, value any) error {
+	text, _ := value.(string)
+	address, err := url.Parse(text)
+	if err != nil || address.User != nil || address.RawQuery != "" {
+		return fmt.Errorf("%w: %s in the settings of Codex can have a password or a key in it, which each program on this computer could see in a run", ErrLock, name)
+	}
+	return nil
+}
+
 // withoutSecrets moves the secrets of a provider into variables, because each program on the computer can see the arguments
 // of another one.
 func (c *Codex) withoutSecrets(provider map[string]any, values map[string]string) (map[string]any, error) {
+	if err := checkProvider(provider); err != nil {
+		return nil, err
+	}
 	is := maps.Clone(provider)
 	give := func(name, value string) {
 		c.variables, c.hidden = append(c.variables, name+"="+value), append(c.hidden, name)
-		c.Person.addSecret(name, value)
+		c.Person.addSure(name, value)
+	}
+	for _, name := range codexNotNeeded {
+		delete(is, name)
 	}
 	if name, _ := is["env_key"].(string); name != "" && values[name] != "" {
 		give(name, values[name])
@@ -175,13 +234,6 @@ func (c *Codex) withoutSecrets(provider map[string]any, values map[string]string
 	delete(is, "http_headers")
 	if len(headers) > 0 {
 		is["env_http_headers"] = headers
-	}
-	if parts, _ := is["query_params"].(map[string]any); parts != nil {
-		for name := range parts {
-			if isSecret.MatchString(name) && !isNoSecret.MatchString(name) {
-				return nil, fmt.Errorf("%w: the settings of Codex have a secret in query_params (%s), which each program on this computer could see", ErrLock, name)
-			}
-		}
 	}
 	return is, nil
 }
@@ -223,22 +275,27 @@ func settingsOf(all ...map[string]any) (args []string) {
 }
 
 // rules are the permissions of a run: it reads the computer but not the home folder, writes only into the copy, and has no
-// network. A rule for a place inside another one wins there.
+// network.
 func (c *Codex) rules(l *Lock, temp string) (map[string]any, error) {
 	if !isIn(l.Home, l.Run) || l.Run == l.Home {
 		return nil, fmt.Errorf("%w: %s is not in the home folder, which is closed for a run", ErrLock, l.Run)
 	}
-	shut := slices.Concat([]string{l.Home, c.Home}, l.Closed, l.temps())
-	files := map[string]any{":root": "read"}
+	shut := slices.Concat([]string{l.Home, c.Home, l.Person.Config}, l.Closed, l.temps())
 	for _, path := range shut {
-		files[path] = "deny"
+		if place, err := filepath.EvalSymlinks(path); err == nil && place != path {
+			shut = append(shut, place)
+		}
 	}
+	files := codexReads(runtime.GOOS, shut)
 	for _, path := range slices.Concat(l.open(append(l.closed(), c.Home)), c.skills(l.Home), c.parts()) {
 		files[path] = "read"
 	}
 	files[l.Run], files[temp] = "write", "write"
+	if git := filepath.Join(l.Run, ".git"); isFolder(git) { // Codex closes it for writing, and then no command could commit.
+		files[git] = "write"
+	}
 	for path := range files {
-		if path != ":root" && !canBeRule(path) { // It would be a pattern, and close another folder than it says.
+		if !strings.HasPrefix(path, ":") && !canBeRule(path) { // It would be a pattern, and close another folder than it says.
 			return nil, fmt.Errorf("%w: the rules can't have the folder %q", ErrLock, path)
 		}
 	}
@@ -255,6 +312,47 @@ func (c *Codex) rules(l *Lock, temp string) (map[string]any, error) {
 			"inherit": "all", "exclude": append(slices.Clone(c.hidden), "HTTP_PROXY", "HTTPS_PROXY", "CROSSRIG_*"),
 		},
 	}, nil
+}
+
+// codexReads are the rules for what a run reads outside of the home folder. On macOS that is all but the closed folders, and a
+// rule for a place in one of them wins there. The sandbox of Linux opens nothing in a closed folder again but what a run
+// writes, so there the rules name what is open, and the rest is not even seen.
+func codexReads(system string, shut []string) map[string]any {
+	if system != "linux" {
+		files := map[string]any{":root": "read"}
+		for _, path := range shut {
+			files[path] = "deny"
+		}
+		return files
+	}
+	files := map[string]any{":minimal": "read"} // Such as /usr and /etc, also when /bin is a link.
+	for _, path := range shut {
+		if slices.ContainsFunc([]string{"/usr", "/etc", "/nix"}, func(open string) bool { return isIn(open, path) }) && isFolder(path) {
+			files[path] = "deny"
+		}
+	}
+	var open func(folder string)
+	open = func(folder string) {
+		entries, err := os.ReadDir(folder)
+		if err != nil {
+			return
+		}
+		for _, entry := range entries {
+			path := filepath.Join(folder, entry.Name())
+			if slices.Contains([]string{"/proc", "/sys", "/dev", "/run", "/boot"}, path) || entry.Type()&os.ModeSymlink != 0 {
+				continue
+			}
+			switch {
+			case !canBeRule(path) || slices.ContainsFunc(shut, func(one string) bool { return isIn(one, path) }):
+			case slices.ContainsFunc(shut, func(one string) bool { return isIn(path, one) }):
+				open(path)
+			default:
+				files[path] = "read"
+			}
+		}
+	}
+	open("/")
+	return files
 }
 
 // skills are the folders with the skills of the person. Codex lists them, and an agent opens one by its file.
@@ -317,7 +415,9 @@ func (c *Codex) args(rules map[string]any) (args []string) {
 	for _, feature := range codexOff {
 		args = append(args, "--disable", feature)
 	}
-	return append(args, settingsOf(rules)...)
+	// Codex tells its makers how it is used, and the person can have said no to that.
+	quiet := map[string]any{"analytics.enabled": false, "feedback.enabled": false}
+	return append(args, settingsOf(quiet, rules)...)
 }
 
 // execArgs start a run that writes what it does as lines of JSON. asks says who is asked for the model.
@@ -447,7 +547,7 @@ func (j *Job) proveCodex(ctx context.Context) error {
 	p.Lock, p.Out, p.Prompt, p.Limit, p.Expect = &lock, filepath.Join(folder, "out"), "Look around.", time.Minute, Expect{With: true, Model: j.Model}
 	a, err := p.execCodex(ctx, asks, []string{key + "=" + standin.Key, "NO_PROXY=*", "no_proxy=*"})
 	if errors.Is(err, errStart) {
-		return fmt.Errorf("%w: %w: it did not start: %w", ErrNotTried, ErrNoStart, err)
+		return fmt.Errorf("%w: %w: it did not start: %s", ErrNotTried, ErrNoStart, strings.TrimPrefix(err.Error(), errStart.Error()+": "))
 	}
 	if err != nil {
 		return err
@@ -509,10 +609,11 @@ func tryCodex(ctx context.Context, j *Job, lines []string) (*Attempt, error) {
 	if err != nil {
 		return nil, err
 	}
+	variables = slices.DeleteFunc(variables, func(variable string) bool { return isProxy.MatchString(variable) })
 	limited, stop := context.WithTimeout(ctx, j.Limit)
 	defer stop()
 	a, began := &Attempt{End: EndDone, Turns: 1}, time.Now()
-	for _, line := range lines {
+	for i, line := range append([]string{"echo ready"}, lines...) { // The first one says if the sandbox works.
 		args := append([]string{"sandbox", "--permission-profile", codexRules, "--cd", j.Lock.Run}, settingsOf(map[string]any{"permissions": rules["permissions"]})...)
 		cmd := exec.CommandContext(limited, c.Program, append(args, "--", "/bin/bash", "-c", line)...) //nolint:gosec // G204: the person's own Codex, and a check of their project in its sandbox.
 		var out strings.Builder
@@ -532,6 +633,12 @@ func tryCodex(ctx context.Context, j *Job, lines []string) (*Attempt, error) {
 			return nil, fmt.Errorf("%w: %w: it did not start: %w", ErrNotTried, ErrNoStart, err)
 		}
 		code := cmd.ProcessState.ExitCode()
+		if i == 0 {
+			if code != 0 && limited.Err() == nil {
+				return nil, fmt.Errorf("%w: %w: its sandbox ran no command: %s", ErrNotTried, ErrNoStart, strings.TrimSpace(string(text)))
+			}
+			continue
+		}
 		a.Calls = append(a.Calls, &Call{Tool: "exec_command", Line: line, Output: string(text), Failed: code != 0, ExitCode: &code, isBack: true})
 		if limited.Err() != nil {
 			a.End = EndTime
@@ -647,6 +754,9 @@ func (c *Codex) askLimits(ctx context.Context, j *Job) *codexLimits {
 		}
 	}
 }
+
+// isProxy is for a variable whose value can have a password in an address.
+var isProxy = regexp.MustCompile(`^HTTPS?_PROXY=`)
 
 // codexNotNow are more words for an error that has nothing to do with the task.
 var codexNotNow = regexp.MustCompile(`(?i)unexpected status (401|402|403|404|429|5\d\d)|stream disconnected|at capacity|not supported|retry limit|quota|usage limit`)

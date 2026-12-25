@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -68,6 +69,23 @@ command = "tracker"
 	put(t, home, ".codex/config.toml", "model_provider = \"a\"\n[model_providers.a]\nbase_url = \"http://a\"\nquery_params = { api_key = \"x\" }\n")
 	_, err = ReadCodex(nil, home)
 	require.ErrorIs(t, err, ErrLock)
+	for _, setting := range []string{
+		`base_url = "https://me:pw@a"`, `base_url = "https://a?key=x"`, `auth = { command = "a", args = ["x"] }`, `gateway_oauth = {}`, `later_secret = "x"`,
+	} {
+		put(t, home, ".codex/config.toml", "model_provider = \"a\"\n[model_providers.a]\n"+setting+"\n")
+		_, err = ReadCodex(nil, home)
+		require.ErrorIs(t, err, ErrLock, setting)
+	}
+	put(t, home, ".codex/config.toml", "openai_base_url = \"https://me:pw@a\"\n")
+	_, err = ReadCodex(nil, home)
+	require.ErrorIs(t, err, ErrLock)
+	put(t, home, ".codex/config.toml", "model_provider = \"a\"\n[model_providers.a]\nusage_url = \"https://a?key=x\"\nenv_key = \"ROUTER\"\n")
+	c, err = ReadCodex([]string{"ROUTER=words-of-a-router", "CLAUDE_CONFIG_DIR=/elsewhere"}, home)
+	require.NoError(t, err)
+	assert.NotContains(t, strings.Join(c.execArgs(nil, c.asks, "m", "x"), " "), "key=x")
+	assert.Equal(t, "/elsewhere", c.Person.Config)
+	_, wasThere = c.Person.Hide([]byte("a words-of-a-router"))
+	assert.True(t, wasThere, "also when its name does not say that it is a secret")
 	put(t, home, ".codex/config.toml", "model = ")
 	_, err = ReadCodex(nil, home)
 	require.ErrorIs(t, err, ErrLock)
@@ -90,10 +108,24 @@ func TestCodex_Rules(t *testing.T) {
 	require.NoError(t, err)
 	permissions := rules["permissions"].(map[string]any)[codexRules].(map[string]any) //nolint:errcheck,forcetypeassert // A test.
 	assert.Equal(t, map[string]any{"enabled": false}, permissions["network"])
-	assert.Equal(t, map[string]any{
-		":root": "read", home: "deny", home + "/.codex": "deny", home + "/ships": "deny", "/tmp": "deny", "/private/tmp": "deny", home + "/own-temp": "deny",
+	files := permissions["filesystem"].(map[string]any) //nolint:errcheck,forcetypeassert // As above.
+	for path, rule := range map[string]string{
 		home + "/.codex/skills": "read", home + "/npm/node_modules/@openai": "read", home + "/runs/1/copy": "write", "/tmp/c-1": "write",
-	}, permissions["filesystem"])
+	} {
+		assert.Equal(t, rule, files[path], path)
+	}
+	shut := []string{home, home + "/.codex", "/tmp", "/usr/share"}
+	assert.Equal(t, map[string]any{":root": "read", home: "deny", home + "/.codex": "deny", "/tmp": "deny", "/usr/share": "deny"}, codexReads("darwin", shut))
+	open := codexReads("linux", shut)
+	if runtime.GOOS == "linux" {
+		assert.Equal(t, "deny", open["/usr/share"], "it is in a folder that is always open")
+		assert.Equal(t, "read", open["/usr/bin"])
+	}
+	for path, rule := range open {
+		for _, one := range shut {
+			assert.False(t, rule == "read" && (isIn(one, path) || isIn(path, one)), "%s opens %s", path, one)
+		}
+	}
 
 	for name, wrong := range map[string]*Lock{
 		"outside of the home folder": {Run: "/work/copy", Home: home, Person: c.Person},
@@ -150,6 +182,15 @@ func TestReadCodex_Output(t *testing.T) {
 	assert.Equal(t, 3, *a.Calls[0].ExitCode)
 	assert.True(t, a.Calls[0].Failed)
 	assert.Equal(t, "/a/b.go", a.Calls[1].File)
+	slow := `{"type":"item.started","item":{"id":"9","type":"command_execution","command":"go test ./...","status":"in_progress"}}` + "\n"
+	change := `{"type":"item.completed","item":{"id":"2","type":"file_change","changes":[{"path":"/a/b.go","kind":"add"}],"status":"completed"}}` + "\n"
+	late, err := readCodex(strings.NewReader(start+slow+change+strings.Replace(ran("go test ./...", "ok", 0, "completed"), `"id":"1"`, `"id":"9"`, 1)+end), expect)
+	require.NoError(t, err)
+	require.Len(t, late.Calls, 2)
+	assert.Equal(t, "ok", late.Calls[0].Output, "it began before the change")
+	open, err := readCodex(strings.NewReader(start+slow+change+end), expect)
+	require.NoError(t, err)
+	assert.Len(t, open.Calls, 1, "nobody knows how the other one ended")
 	assert.Equal(t, Tokens{Input: 300, CacheRead: 600, CacheWrite: 100, Output: 50}, a.Tokens)
 	assert.Positive(t, a.Dollars)
 }

@@ -249,6 +249,11 @@ func (p *Person) addSecret(name, value string) {
 	if isPlain.MatchString(value) || !hasPassword.MatchString(value) && (!isSecret.MatchString(name) || isNoSecret.MatchString(name)) {
 		return
 	}
+	p.addSure(name, value)
+}
+
+// addSure is addSecret for what is one, whatever its name says.
+func (p *Person) addSure(name, value string) {
 	if _, err := os.Stat(value); err == nil && filepath.IsAbs(value) {
 		return // The name of a file is in many texts, and says nothing.
 	}
