@@ -96,7 +96,7 @@ func TestPrepare_LeavesOut(t *testing.T) {
 	require.NoError(t, test.Close())
 	assert.Equal(t, 8, r.Runs)
 	assert.Contains(t, r.Says(), test.LeftOutText())
-	no, err := NoStart(w.Data, w.Change)
+	no, _, err := noStart(w.Data, w.Change)
 	require.NoError(t, err)
 	assert.Empty(t, no)
 }
@@ -116,13 +116,13 @@ func TestPrepare_TooFewLeft(t *testing.T) {
 	require.ErrorContains(t, err, "only 2 of 3 are left. 1 task was left out: its check does not pass")
 	require.NoError(t, test.Close())
 	assert.NoDirExists(t, test.started)
-	no, err := NoStart(w.Data, w.Change)
+	no, _, err := noStart(w.Data, w.Change)
 	require.NoError(t, err)
 	assert.Equal(t, "The last start came to no run, because only 2 of 3 tasks were left. 1 task was left out: its check does not pass in a closed copy of the project, even before a change.", no)
 
 	test = newTest(t, w, careful)
 	play(t, test) // Without the tries.
-	no, err = NoStart(w.Data, w.Change)
+	no, _, err = noStart(w.Data, w.Change)
 	require.NoError(t, err)
 	assert.Empty(t, no)
 }

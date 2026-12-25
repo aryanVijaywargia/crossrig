@@ -432,7 +432,7 @@ func (t *Test) Play(ctx context.Context) (*Report, error) {
 	if err := errors.Join(os.WriteFile(name+".half", data, 0o600), os.Rename(name+".half", name)); err != nil {
 		return nil, fmt.Errorf("write the result: %w", err)
 	}
-	if err := errors.Join(t.noteStart(false), forget(t.started), skilltest.TakeAway(t.Runs)); err != nil {
+	if err := errors.Join(t.noteStart(false, false), forget(t.started), skilltest.TakeAway(t.Runs)); err != nil {
 		t.Say(fmt.Sprintf("Copies of the project are left: %v", err))
 	}
 	return r, nil
@@ -442,6 +442,10 @@ func (t *Test) Play(ctx context.Context) (*Report, error) {
 func (t *Test) progress() func(done, of int) {
 	last := time.Time{}
 	return func(done, of int) {
+		if t.Note != nil {
+			t.Note(done, of)
+			return
+		}
 		if done < of && time.Since(last) < 30*time.Second {
 			return
 		}

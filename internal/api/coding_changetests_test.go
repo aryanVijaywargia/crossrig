@@ -3,15 +3,19 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/zalando/go-keyring"
 
 	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
@@ -140,4 +144,89 @@ func TestCodingChangeTest_Commits(t *testing.T) {
 	change("bring_back", w.Change.ID())
 	added := change("add_advice", w.Change.Subject)
 	require.True(t, added.Done, added.Problem)
+}
+
+// TestCodingChangeTest_Button starts and stops a test as the page does. The Claude Code is a script, and a run waits until
+// the test is stopped.
+func TestCodingChangeTest_Button(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no agent starts on Windows")
+	}
+	keyring.MockInit()
+	w := madeup.New(t, madeup.Home(t, "../coding/skilltest/testdata"), 4, nil)
+	w.Close(t)
+	bin, signedIn := filepath.Join(w.Home, "bin"), filepath.Join(w.Home, "signed-in")
+	require.NoError(t, os.MkdirAll(bin, 0o700))
+	program := "#!/bin/sh\nif [ \"$1\" = auth ]; then [ -f '" + signedIn + "' ] && echo '{\"loggedIn\": true, \"authMethod\": \"claude.ai\"}'; exit 0; fi\nexec sleep 60\n"
+	require.NoError(t, os.WriteFile(filepath.Join(bin, "claude"), []byte(program), 0o700)) //nolint:gosec // G306: a program.
+	for name, value := range map[string]string{
+		"HOME": w.Home, "PATH": bin + ":" + os.Getenv("PATH"), "XDG_CACHE_HOME": "", "ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "",
+		"ANTHROPIC_BASE_URL": "", "CLAUDE_CONFIG_DIR": "", "CLAUDE_CODE_OAUTH_TOKEN": "",
+	} {
+		t.Setenv(name, value)
+	}
+	server := NewServer(coding.NewService(filepath.Join(w.Data, "coding.db")))
+	server.coding.Start(t.Context())
+	server.coding.SetPlaces(&agentsetup.Places{Home: w.Home, ClaudeFolder: filepath.Join(w.Home, ".claude"), ClaudeState: filepath.Join(w.Home, ".claude.json")})
+	router := newTestRouter(server)
+	target := "/api/coding/changes/" + w.Change.ID() + "/test"
+	send := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPut, target, strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.RemoteAddr = "127.0.0.1:4711"
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		return rec
+	}
+	refused := func(rec *httptest.ResponseRecorder, status int, code string) {
+		t.Helper()
+		assert.Equal(t, status, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Body.String(), `"`+code+`"`)
+	}
+	const start = `{"action":"start","most_runs":24}`
+	refused(send(start), http.StatusConflict, "coding_no_helper") // As with CROSSRIG_AI_DISABLED.
+	server.useHelpers(filepath.Join(w.Data, "credentials.json"))
+	t.Cleanup(func() {
+		server.helpers.Close()
+		assert.NoError(t, server.coding.Close())
+	})
+	refused(codingRequestTo(router, http.MethodPut, target, start), http.StatusForbidden, "remote_change")
+	refused(send(`{"action":"start"}`), http.StatusBadRequest, "invalid_request")
+	refused(send(`{"action":"walk"}`), http.StatusBadRequest, "invalid_request")
+	refused(send(start), http.StatusConflict, "coding_no_helper")
+	require.NoError(t, server.helpers.key.Set(t.Context(), "sk-ant-12345678"))
+	server.helpers.claude.Forget()
+	refused(send(start), http.StatusConflict, "coding_no_helper") // The runs would not get this key.
+	require.NoError(t, os.WriteFile(signedIn, nil, 0o600))
+	server.helpers.claude.Forget()
+	refused(send(`{"action":"start","most_runs":8}`), http.StatusConflict, "coding_test_changed")
+	refused(send(`{"action":"go_on"}`), http.StatusConflict, "coding_test_changed")
+
+	begin := func() {
+		t.Helper()
+		rec := send(start)
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		test := decodeJSONBody[CodingChangeTest](t, rec)
+		require.NotNil(t, test.Working)
+		assert.Equal(t, Checking, test.Working.Phase)
+		assert.Nil(t, test.Command)
+		assert.Equal(t, []any{4, 8, 24, "claude-opus-5-6"}, []any{len(test.Requests), *test.UsualRuns, *test.MostRuns, *test.Model})
+		assert.True(t, *getCoding[CodingCleanUp](t, router, "/api/coding/clean-up").Done[0].TestRuns)
+		refused(send(start), http.StatusConflict, "coding_test_running")
+	}
+	isOver := func() bool { return getCoding[CodingChangeTest](t, router, target).Working == nil }
+	begin()
+	require.Equal(t, http.StatusOK, send(`{"action":"stop"}`).Code)
+	require.Eventually(t, isOver, time.Minute, 20*time.Millisecond)
+	test := getCoding[CodingChangeTest](t, router, target)
+	assert.Nil(t, test.NoResult, "the person stopped it")
+	assert.Nil(t, test.PausedRuns)
+	assert.NotNil(t, test.Command)
+
+	begin() // Taking the line back stops its test, because no page shows that any more.
+	rec := codingRequestTo(router, http.MethodPut, "/api/coding/clean-up", `{"action":"bring_back","ids":["`+w.Change.ID()+`"]}`)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	require.Eventually(t, isOver, time.Minute, 20*time.Millisecond)
+	assert.Equal(t, "You took it back.", *getCoding[CodingChangeTest](t, router, target).WhyNot)
+	refused(send(start), http.StatusConflict, "coding_test_changed")
 }

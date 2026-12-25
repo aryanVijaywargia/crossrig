@@ -993,8 +993,9 @@ paths:
       summary: Say how a line in the instructions can be tested, and what the test showed
       description: |
         A test does some earlier tasks of the same project again, with the line that Crossrig added
-        and without it. The user starts it in a terminal with `command`. This request starts nothing.
-        It looks for the tasks in the stored sessions and in the Git history of the project.
+        and without it. The user starts it with `PUT`, or in a terminal with `command`. This request
+        starts nothing. It looks for the tasks in the stored sessions and in the Git history of the
+        project.
       tags: [Coding agents]
       parameters:
         - name: id
@@ -1016,6 +1017,55 @@ paths:
           $ref: '#/components/responses/CodingNotFound'
         '409':
           $ref: '#/components/responses/CodingNoConsent'
+    put:
+      operationId: changeCodingChangeTest
+      summary: Start or stop the test of a line in the instructions
+      description: |
+        `start` does the test in the background, or goes on with one that has runs already. First it
+        tries the check of each task in a closed copy, which asks no model. Then the runs use a part of the
+        limit of the user's plan, or cost money with an API key. When the tasks that are left will
+        most likely not show the problem, and the user was not told so before, the test waits with the phase
+        `asking` for `go_on`. `stop` ends it and keeps the runs that are done. One test runs at a
+        time.
+      tags: [Coding agents]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id of a change, from `done` of `GET /api/coding/clean-up`
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodingChangeTestAction'
+      responses:
+        '200':
+          description: The test after it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodingChangeTest'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CodingRemoteChange'
+        '404':
+          $ref: '#/components/responses/CodingNotFound'
+        '409':
+          description: |
+            A test runs already (code `coding_test_running`), no agent is ready (code
+            `coding_no_helper`), the line can't be tested or the test is another one than the user
+            saw (code `coding_test_changed`), or the user has not allowed to read sessions (code
+            `coding_consent_needed`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /api/coding/findings/{id}/review:
     put:
@@ -3861,6 +3911,9 @@ components:
           description: When the user decided
         test:
           $ref: '#/components/schemas/CodingChangeTestAnswer'
+        test_runs:
+          type: boolean
+          description: True while Crossrig does a test of this `advice`
         no_test:
           type: string
           description: Why no test can try this `advice`. Absent when `GET /api/coding/changes/{id}/test` says more
@@ -3881,7 +3934,9 @@ components:
 
     CodingChangeTest:
       type: object
-      description: Has a `command` and `requests`, or else `why_not`. A `result` can be there with both.
+      description: |
+        Has a `command` and `requests`, or `working` and `requests`, or else `why_not`. A `result` can be
+        there with each.
       required: [requests, shows_problem]
       properties:
         why_not:
@@ -3890,6 +3945,14 @@ components:
         command:
           type: string
           description: Starts the test in a terminal, or goes on with it. After a `result` it starts a new one
+        model:
+          type: string
+          description: The model of the runs
+        working:
+          $ref: '#/components/schemas/CodingChangeTestWork'
+        paused_runs:
+          type: integer
+          description: How many runs of a test are done that can go on. Absent when there is none
         usual_runs:
           type: integer
           description: How often the test starts the agent, when no request has to run again
@@ -3902,10 +3965,10 @@ components:
           type: string
           description: |
             Why the runs will most likely not show the problem, and what they say instead. Only with a
-            `command`, when `shows_problem` is false
-        no_start:
+            `command` or `working`, when `shows_problem` is false
+        no_result:
           type: string
-          description: Why the last start of the test came to no run, when too few tasks have a check that passes in a closed copy
+          description: Why the last start of the test came to no result
         requests:
           type: array
           description: |
@@ -3915,6 +3978,46 @@ components:
             $ref: '#/components/schemas/CodingChangeTestRequest'
         result:
           $ref: '#/components/schemas/CodingChangeTestResult'
+
+    CodingChangeTestWork:
+      type: object
+      description: A test that Crossrig does in the background
+      required: [phase, started_at, runs_done, runs_of]
+      properties:
+        phase:
+          type: string
+          description: |
+            - `checking`: it tries the checks of the tasks, without a model
+            - `asking`: it waits for `go_on`, because the runs will most likely not show the problem
+            - `running`: the runs
+            - `stopping`: it takes its copies away
+          enum: [checking, asking, running, stopping]
+        started_at:
+          type: string
+          format: date-time
+        says:
+          type: string
+          description: The last sentence about a step
+        runs_done:
+          type: integer
+        runs_of:
+          type: integer
+          description: How many runs it takes at least. 0 before the first one
+
+    CodingChangeTestAction:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [start, go_on, stop]
+        most_runs:
+          type: integer
+          minimum: 1
+          description: The number of runs that the user agreed to. `start` needs it
+        again:
+          type: boolean
+          description: Start a new test after the one whose `result` the user saw
 
     CodingChangeTestRequest:
       type: object

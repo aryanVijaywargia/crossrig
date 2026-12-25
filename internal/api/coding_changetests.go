@@ -8,6 +8,7 @@ import (
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/changetest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
@@ -19,19 +20,27 @@ func (s *Server) GetCodingChangeTest(w http.ResponseWriter, r *http.Request, id 
 			return nil, err
 		}
 		answer := CodingChangeTest{Requests: []CodingChangeTestRequest{}}
-		last, err := changetest.Last(s.coding.Folder(), change)
+		earlier, err := changetest.EarlierOf(r.Context(), s.coding.Folder(), change)
 		if err != nil {
 			return nil, err
 		}
-		if last != nil {
-			answer.Result = codingChangeTestResult(last)
+		if earlier.Last != nil {
+			answer.Result = codingChangeTestResult(earlier.Last)
 		}
-		noStart, err := changetest.NoStart(s.coding.Folder(), change)
-		if err != nil {
-			return nil, err
+		if s.helpers != nil {
+			working, problem := s.helpers.tests.Now(id)
+			if working != nil { // The look for the tasks takes seconds, and the page asks all the time now.
+				answer.offer(working.Requests, working.Model, working.Unseen)
+				answer.Working = codingChangeTestWork(working)
+				return answer, nil
+			}
+			answer.NoResult = present(homePaths(problem))
 		}
-		answer.NoStart = present(noStart)
-		offer, err := changetest.Look(r.Context(), db, changetest.PlaceOf(s.coding.Folder()), change)
+		if answer.NoResult == nil {
+			answer.NoResult = present(homePaths(earlier.Why))
+		}
+		place := changetest.PlaceOf(s.coding.Folder())
+		offer, err := changetest.Look(r.Context(), db, place, change)
 		if errors.Is(err, changetest.ErrNoTest) {
 			answer.WhyNot = present(homePaths(changetest.WhyNot(err)))
 			return answer, nil
@@ -39,22 +48,105 @@ func (s *Server) GetCodingChangeTest(w http.ResponseWriter, r *http.Request, id 
 		if err != nil {
 			return nil, err
 		}
-		command := changetest.Command(change)
-		if last != nil {
-			command += " --again"
+		command := earlier.Command(change)
+		answer.Command = &command
+		if paused := earlier.Paused; paused != nil {
+			answer.PausedRuns = &paused.Done
+			answer.offer(paused.Requests, paused.Model, offer.Unseen)
+		} else {
+			answer.offer(offer.Requests, changetest.Open(place, change, offer).Model, offer.Unseen)
 		}
-		usual, most := verdict.ChangeRuns(len(offer.Requests))
-		answer.Command, answer.UsualRuns, answer.MostRuns, answer.ShowsProblem = &command, &usual, &most, offer.Unseen == ""
-		answer.Unseen = present(offer.Unseen)
-		answer.Requests = mapAll(offer.Requests, func(request *changetest.Request) CodingChangeTestRequest {
-			one := CodingChangeTestRequest{SessionId: present(request.Session), At: request.At}
-			if request.Change != "" {
-				one.Commit, one.Title = present(request.ID()), present(request.Title())
-			}
-			return one
-		})
 		return answer, nil
 	})
+}
+
+// offer says what the runs would be, or are.
+func (t *CodingChangeTest) offer(requests []changetest.Request, model, unseen string) {
+	usual, most := verdict.ChangeRuns(len(requests))
+	t.UsualRuns, t.MostRuns, t.Model, t.ShowsProblem, t.Unseen = &usual, &most, present(model), unseen == "", present(unseen)
+	t.Requests = mapAll(requests, func(request *changetest.Request) CodingChangeTestRequest {
+		one := CodingChangeTestRequest{SessionId: present(request.Session), At: request.At}
+		if request.Change != "" {
+			one.Commit, one.Title = present(request.ID()), present(request.Title())
+		}
+		return one
+	})
+}
+
+func codingChangeTestWork(is *changetest.Working) *CodingChangeTestWork {
+	return &CodingChangeTestWork{
+		Phase: CodingChangeTestWorkPhase(is.Phase), StartedAt: is.StartedAt, Says: present(homePaths(is.Says)), RunsDone: is.Done, RunsOf: is.Of,
+	}
+}
+
+// ChangeCodingChangeTest handles PUT /api/coding/changes/{id}/test.
+func (s *Server) ChangeCodingChangeTest(w http.ResponseWriter, r *http.Request, id string) {
+	if !s.mayUseHelpers(w, r) {
+		return
+	}
+	var body CodingChangeTestAction
+	if !decodeJSONRequest(w, r, &body) {
+		return
+	}
+	most := valueOf(body.MostRuns)
+	switch {
+	case body.Action == CodingChangeTestActionActionStart && most < 1:
+		writeError(w, http.StatusBadRequest, "invalid_request", "most_runs has the number of runs that the user agreed to.")
+		return
+	case s.helpers == nil:
+		writeChangeTestError(w, helper.ErrNotReady)
+		return
+	}
+	var err error
+	switch body.Action {
+	case CodingChangeTestActionActionStart:
+		err = s.helpers.tests.Start(r.Context(), id, most, valueOf(body.Again))
+	case CodingChangeTestActionActionGoOn:
+		err = s.helpers.tests.GoOn(id)
+	case CodingChangeTestActionActionStop:
+		s.helpers.tests.Stop(id)
+	default:
+		writeError(w, http.StatusBadRequest, "invalid_request", "action is start, go_on or stop.")
+		return
+	}
+	if err != nil {
+		writeChangeTestError(w, err)
+		return
+	}
+	s.GetCodingChangeTest(w, r, id)
+}
+
+// giveAgent lets the Claude Code of the person do the runs of a test. They run with their own sign-in: the key in
+// Crossrig is only for its repairs.
+func (h *codingHelpers) giveAgent(ctx context.Context, t *changetest.Test) error {
+	helper.UsePersonPath(ctx)
+	status, err := h.claude.Status(ctx)
+	if err != nil {
+		return err
+	}
+	if status.State != helper.Ready || status.KeySource == helper.KeyOfCrossrig {
+		return helper.ErrNotReady
+	}
+	t.UseClaude(h.claude.Program())
+	return nil
+}
+
+func writeChangeTestError(w http.ResponseWriter, err error) {
+	conflict := func(code, message string) { writeError(w, http.StatusConflict, code, message) }
+	switch {
+	case errors.Is(err, changetest.ErrOneRuns):
+		conflict("coding_test_running", "A test of a line runs already. Wait until it is done, or stop it.")
+	case errors.Is(err, changetest.ErrMoreRuns), errors.Is(err, changetest.ErrNotWaiting):
+		conflict("coding_test_changed", "The test is another one now. Load the page again and look at it.")
+	case errors.Is(err, changetest.ErrNoTest):
+		conflict("coding_test_changed", homePaths(changetest.WhyNot(err)))
+	case errors.Is(err, helper.ErrNotReady):
+		conflict("coding_no_helper", "Claude Code is not signed in on this computer. Run `claude` in a terminal and sign in. An API key that is stored in Crossrig does not work for a test.")
+	case errors.Is(err, coding.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "There is no such change.")
+	default:
+		writeCodingError(w, err)
+	}
 }
 
 func codingChangeTestResult(r *changetest.Report) *CodingChangeTestResult {
@@ -88,6 +180,12 @@ func (s *Server) codingTested(ctx context.Context, db *coding.DB, items []answer
 		}
 		if last != nil {
 			mapped[i].Test = codingChangeTestAnswer(last)
+		}
+		if s.helpers != nil {
+			if working, _ := s.helpers.tests.Now(change.ID()); working != nil {
+				mapped[i].TestRuns = present(true)
+				continue
+			}
 		}
 		if err := changetest.CanTest(ctx, db, place, change); errors.Is(err, changetest.ErrNoTest) {
 			mapped[i].NoTest = present(homePaths(changetest.WhyNot(err)))

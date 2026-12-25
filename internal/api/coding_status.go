@@ -96,6 +96,7 @@ func codingSettingsChange(w http.ResponseWriter, hideText *bool, keepTextDays *i
 // DeleteCodingData handles DELETE /api/coding/data.
 func (s *Server) DeleteCodingData(w http.ResponseWriter, r *http.Request) {
 	if s.helpers != nil {
+		s.helpers.tests.StopAll()
 		s.helpers.repairs.StopAll()
 	}
 	if err := s.coding.DeleteAll(r.Context()); err != nil {

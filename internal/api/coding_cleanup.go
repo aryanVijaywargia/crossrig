@@ -65,6 +65,13 @@ func (s *Server) ChangeCodingSetup(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, err
 		}
+		if action == answers.BringBack && s.helpers != nil {
+			for i := range results {
+				if results[i].Problem == "" { // Nobody needs the test of a line that is gone, and no page could stop it.
+					s.helpers.tests.Stop(results[i].ID)
+				}
+			}
+		}
 		mapped := mapAll(results, func(result *answers.SetupResult) CodingSetupResult {
 			return CodingSetupResult{Id: result.ID, Name: present(result.Name), Done: result.Problem == "", Problem: present(result.Problem), Change: present(result.Change), File: present(homePath(result.File))}
 		})

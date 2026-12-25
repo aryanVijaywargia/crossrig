@@ -67,6 +67,30 @@ func TestRealClaude(t *testing.T) {
 	assert.Equal(t, total, string(text), "the runs work in copies")
 }
 
+// TestRealClaude_Service does a whole test as the button on the page does.
+func TestRealClaude_Service(t *testing.T) {
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
+	if program == "" {
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
+	}
+	model := httptest.NewServer(http.HandlerFunc(answerAsModel))
+	t.Cleanup(model.Close)
+	w := newWorld(t, 3, nil)
+	for name, value := range map[string]string{
+		"ANTHROPIC_BASE_URL": model.URL, "ANTHROPIC_API_KEY": standin.Key, "ANTHROPIC_AUTH_TOKEN": "", "CLAUDE_CODE_OAUTH_TOKEN": "",
+		"HTTPS_PROXY": "", "HTTP_PROXY": "", "NO_PROXY": "*",
+	} {
+		t.Setenv(name, value)
+	}
+	s := newService(t, w, func(test *Test) { test.UseClaude(program) })
+	require.NoError(t, s.Start(t.Context(), w.Change.ID(), 18, false))
+	assert.Empty(t, ended(t, s, w.Change.ID()))
+	r, err := Last(w.Data, w.Change)
+	require.NoError(t, err)
+	require.NotNil(t, r)
+	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}}, r.Verdict)
+}
+
 // TestRealClaude_DataInProject has the data of Crossrig in the project, where a person who works on Crossrig can have it. No
 // tool of a run or a try can read it there.
 func TestRealClaude_DataInProject(t *testing.T) {

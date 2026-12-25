@@ -222,6 +222,9 @@ func addressIn(environment []string) string {
 	return parsed.Host
 }
 
+// Program is the file of Claude Code, or "".
+func (c *Claude) Program() string { return c.program() }
+
 // program finds Claude Code. A server that the system starts at the login has a short PATH, so the usual places
 // count too.
 func (c *Claude) program() string {
