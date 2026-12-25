@@ -2,9 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main, dev, coding-agents]
+    branches: [main]
   pull_request:
-    branches: [main, dev, coding-agents]
 
 permissions:
   contents: read
@@ -13,304 +12,66 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# The repository is private, so each minute counts: few jobs, and each installs only what it needs.
 jobs:
-  generate-check:
-    name: Check Generated Code
+  go:
+    name: Go
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Go
-        uses: actions/setup-go@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.25.12'
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '20'
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          version: "latest"
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Generate code
-        run: make generate SQLC_CGO=1
-
-      - name: Check for drift
-        run: ./scripts/check-clean-tree.sh "make generate"
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version: '1.25.12'
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '20'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run golangci-lint
+      - name: Lint
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.12.2
           args: --timeout=5m
-
-      - name: Lint engine module
-        uses: golangci/golangci-lint-action@v9
-        with:
-          version: v2.12.2
-          working-directory: engine
-          args: --timeout=5m
-
-      - name: Lint TypeScript
-        run: pnpm lint
-
-      - name: Type check
-        run: pnpm type-check
-
-      # shellcheck checks install.sh as POSIX sh, from its shebang. The runner has shellcheck.
-      - name: Lint the install scripts
-        run: shellcheck install.sh scripts/install-smoke.sh
-
-  test-go:
-    name: Test Go (${{ matrix.store }})
-    runs-on: ubuntu-latest
-    # The store and ingest suites run on the store that CONTINUA_TEST_STORE names. The
-    # SQLite leg has no database, so the tests that need Postgres skip there (#452).
-    strategy:
-      fail-fast: false
-      matrix:
-        store: [sqlite, postgres]
-    env:
-      CONTINUA_TEST_STORE: ${{ matrix.store }}
-    services:
-      postgres:
-        # An empty image starts no service.
-        image: ${{ matrix.store == 'postgres' && 'postgres:16-alpine' || '' }}
-        env:
-          POSTGRES_USER: continua
-          POSTGRES_PASSWORD: continua
-          POSTGRES_DB: continua_test
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version: '1.25.12'
-
-      - name: Run DB migrations
-        if: matrix.store == 'postgres'
-        run: go run ./cmd/continua migrate up
-        env:
-          DATABASE_URL: postgres://continua:continua@localhost:5432/continua_test?sslmode=disable
-
-      - name: Run engine DB migrations
-        if: matrix.store == 'postgres'
-        run: cd engine && go run ./cmd/continua-engine migrate up
-        env:
-          DATABASE_URL: postgres://continua:continua@localhost:5432/continua_test?sslmode=disable
 
       # The race detector watches all code except SQLite itself (RACE_FLAGS in the Makefile).
-      - name: Run tests
+      - name: Test
         run: >-
-          go test -v -race -gcflags=modernc.org/sqlite/lib=-race=false -gcflags=modernc.org/libc=-race=false
-          -timeout 20m -coverprofile=coverage.out ./...
-        env:
-          DATABASE_URL: ${{ matrix.store == 'postgres' && 'postgres://continua:continua@localhost:5432/continua_test?sslmode=disable' || '' }}
-          TEST_DATABASE_URL: ${{ matrix.store == 'postgres' && 'postgres://continua:continua@localhost:5432/continua_test?sslmode=disable' || '' }}
-
-      - name: Run engine tests
-        if: matrix.store == 'postgres'
-        run: cd engine && go test -v -race ./...
+          go test -race -gcflags=modernc.org/sqlite/lib=-race=false -gcflags=modernc.org/libc=-race=false
+          -timeout 20m ./...
 
       - name: Check the tests left the tree clean
         run: ./scripts/check-clean-tree.sh "go test"
 
-      - name: Upload coverage
-        uses: codecov/codecov-action@v7
-        with:
-          files: ./coverage.out
-          fail_ci_if_error: false
-
-  test-js:
-    name: Test JavaScript
+  web:
+    name: Pages, contract and build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.25.12'
+
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
-      - name: Run tests
+      - name: Check the generated code
+        run: make check-generated
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
         run: pnpm test
 
-      - name: Check the tests left the tree clean
-        run: ./scripts/check-clean-tree.sh "pnpm test"
-
-  test-web-smoke:
-    name: Test Web Smoke
-    # Playwright 1.60 cannot install Chromium's system packages on Ubuntu 26.04,
-    # the current ubuntu-latest image.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version: '1.25.12'
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '20'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Install Chromium
-        run: pnpm --filter web exec playwright install --with-deps chromium
-
-      # Builds the console, serves it with vite preview, and runs
-      # web/e2e/ui-smoke.spec.ts against mocked API routes.
-      - name: Run Playwright smoke spec
-        run: pnpm --filter web test:e2e
-
-      # Runs web/e2e-ai against the real server with a scripted model.
-      - name: Run Playwright AI specs
-        run: make test-web-ai
-
-      # Asks the questions of the AI eval (#625) with the same scripted model: a check of
-      # the harness and of the citation check, not of the answers. The report goes up with
-      # the Playwright traces when a step fails.
-      - name: Run the AI eval harness
-        run: go run ./scripts/aieval -bin bin/continua-aifake -smoke -out web/test-results/aieval
-
-      - name: Upload Playwright traces
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-test-results
-          path: web/test-results/
-          retention-days: 3
-
-  test-python-sdk:
-    name: Test Python SDK
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          version: "latest"
-
-      - name: Install dependencies
-        working-directory: sdks/python
-        run: uv sync
-
-      - name: Type check
-        working-directory: sdks/python
-        run: uv run mypy src/
-
-      - name: Run tests
-        working-directory: sdks/python
-        run: uv run pytest
-
-      - name: Build package
-        working-directory: sdks/python
-        run: uv build
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    needs: [generate-check, lint, test-go, test-js, test-web-smoke, test-python-sdk]
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version: '1.25.12'
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '20'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Build web UI and server
+      # Its first step checks the types.
+      - name: Build
         run: make build
 
       - name: Check the build left the tree clean
         run: ./scripts/check-clean-tree.sh "make build"
-
-      - name: Build engine
-        run: |
-          cd engine
-          go build -o ../bin/continua-engine ./cmd/continua-engine
-
-      - name: Upload artifacts
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: binaries
-          path: bin/
-          retention-days: 3

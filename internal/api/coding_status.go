@@ -118,7 +118,7 @@ func (s *Server) DeleteCodingSession(w http.ResponseWriter, r *http.Request, id 
 func (s *Server) GetCodingHealth(w http.ResponseWriter, r *http.Request) {
 	var progress coding.Progress
 	if s.coding != nil {
-		progress, _ = s.coding.Progress() // Not in the function below, which holds the section's lock.
+		progress, _ = s.coding.Progress() // Not in the function below, which holds the lock of the service.
 	}
 	s.readCoding(w, func(db *coding.DB) (any, error) {
 		agents, err := db.Health(r.Context())
@@ -142,7 +142,7 @@ func (s *Server) writeCodingStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, status)
 }
 
-// codingStatus says what the section has and what the reader does. It opens no history file.
+// codingStatus says what is stored and what the reader does. It opens no history file.
 func (s *Server) codingStatus(ctx context.Context) (*CodingStatus, error) {
 	status := &CodingStatus{State: CodingStatusStateConsentNeeded, Settings: codingSettings(coding.DefaultSettings)}
 	var stored *coding.Overview

@@ -46,7 +46,7 @@ func (db *DB) WriteReport(ctx context.Context, out io.Writer) error {
 
 	var text strings.Builder
 	line := func(format string, args ...any) { fmt.Fprintf(&text, format+"\n", args...) }
-	line("Report on the coding agents section. It has only counts and versions, so you can share it.")
+	line("Report of Continua. It has only counts and versions, so you can share it.")
 	line("Sessions: %d, text stored: %t, text kept for %d days", overview.Sessions, !overview.Settings.HideText, overview.Settings.KeepTextDays)
 	for i := range agents {
 		agent := &agents[i]

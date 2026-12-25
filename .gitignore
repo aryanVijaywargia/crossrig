@@ -1,124 +1,43 @@
 # Go
 *.exe
-*.exe~
-*.dll
-*.so
-*.dylib
 *.test
 *.out
+go.work
 go.work.sum
 bin/
 !scripts/codingeval/cases/**/bin/
 dist/
+/continua
 
-# Node.js
+# Pages
 node_modules/
-.claude/skills/*/node_modules/
-.agents/skills/*/node_modules/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.coverage
-htmlcov/
-*.egg-info/
-.eggs/
-.uv/
-.venv/
-venv/
-
-# Build outputs (NOT TRACKED)
-web/dist/
-web/test-results/
-web/playwright-report/
 *.tsbuildinfo
 internal/web/static/*
 !internal/web/static/.gitkeep
 
-# IDE
+# Python, in made-up projects of tests
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Editors and systems
 .idea/
 *.swp
-*.swo
 *~
 .DS_Store
 
-# Environment
+# Keys and settings of one person
 .env
 .env.local
 .env.*.local
 *.pem
-config.yaml
-
-# Testing
-coverage.out
-coverage.html
-
-# Misc
-tmp/
-.cache/
-
-# Private/local documentation kept out of the public repository
 .claude/
 .codex/
-docs/001_initial_schema.sql
-docs/CONTINUA_ARCHITECTURE_PLAN_v1.md
-docs/CONTINUA_DESIGN_DECISIONS_v1.md
-docs/CONTINUA_IMPLEMENTATION_CHECKLIST_v1.md
-docs/DEBUGGER_PLATFORM_BASELINE.md
-docs/INGESTION_FLOW.mermaid.md
-docs/PHASE5_CURRENT_STATE_REPORT.md
-docs/async_ingest_rollout.md
-docs/deployment/
-docs/diagrams/
-docs/guides/.gitkeep
-docs/guides/ingestion_codebase_guide.md
-docs/guides/ingestion_line_by_line_guide.md
-docs/guides/phase2_e2e_usability_codebase_guide.md
-docs/phase2/
-docs/phase3/
-docs/phase4/
-docs/plans/
-docs/readme-improvement-changelog.md
-docs/readme-skill-setup-notes.md
-docs/reviews/
-docs/temp.md
-docs/architecture/decisions/
 
-# Claude Code session state (per-user, not shared)
-.claude/hooks/state/
-Study/
-/continua
-
-# Historical / internal docs (kept locally, not published)
-docs/phase2/
-docs/phase3/
-docs/phase4/
-docs/reviews/
-docs/guides/
-docs/PHASE5_CURRENT_STATE_REPORT.md
-docs/CONTINUA_ARCHITECTURE_PLAN_v1.md
-docs/CONTINUA_DESIGN_DECISIONS_v1.md
-docs/CONTINUA_IMPLEMENTATION_CHECKLIST_v1.md
-
-# Internal product-development record
-openspec/
-
-# Internal engineering docs (kept locally, not published)
-docs/DEBUGGER_PLATFORM_BASELINE.md
-docs/architecture/RULES.md
-docs/README.md
-docs/INGESTION_FLOW.mermaid.md
-docs/001_initial_schema.sql
-docs/readme-improvement-changelog.md
-docs/readme-skill-setup-notes.md
-docs/temp.md
+tmp/
+.cache/
 
 # The homes of tests that were killed.
 internal/coding/skilltest/testdata/home*/

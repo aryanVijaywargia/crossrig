@@ -19,7 +19,7 @@ import (
 
 // TestNewRouter_HostOriginGuard drives the production router, so it pins the
 // guard ahead of the bearer token check: a DNS rebinding page or a cross-site
-// form gets 403 whether or not it carries a credential (#498).
+// form gets 403 whether or not it carries a credential.
 func TestNewRouter_HostOriginGuard(t *testing.T) {
 	t.Parallel()
 

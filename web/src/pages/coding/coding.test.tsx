@@ -4040,7 +4040,7 @@ describe('the other pages', () => {
   it('has the command for each agent, and says that Continua does not ask again', async () => {
     const { user } = open(PATHS.connect);
     expect(await screen.findByText(/^claude mcp add --scope user/)).toHaveTextContent(
-      /-- continua mcp serve --tools coding/
+      /-- continua mcp serve/
     );
     expect(screen.getAllByText('/mcp__continua__check_up')).not.toHaveLength(0);
     expect(await screen.findByText(/so it does not ask again/)).toBeInTheDocument();
@@ -4055,7 +4055,7 @@ describe('the other pages', () => {
   it('copies the command, and each question by itself', async () => {
     const { user } = open(PATHS.connect);
     await user.click(await screen.findByRole('button', { name: 'Copy the command' }));
-    expect(await navigator.clipboard.readText()).toMatch(/^claude mcp add .* --tools coding/);
+    expect(await navigator.clipboard.readText()).toMatch(/^claude mcp add .* mcp serve/);
     await user.click(
       screen.getByRole('button', { name: 'Copy “How did we solve this error before?”' })
     );

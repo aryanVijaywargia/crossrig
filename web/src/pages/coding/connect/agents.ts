@@ -40,5 +40,5 @@ export function commandFor(
   // An agent reads the sessions of its own computer, so another host has no address for it.
   const isHere = ['127.0.0.1', 'localhost', '[::1]'].includes(hostname);
   const console = isHere && port !== USUAL_PORT ? ` --console-url ${origin}` : '';
-  return `${AGENTS[agent].add} -- continua mcp serve --tools coding${console}`;
+  return `${AGENTS[agent].add} -- continua mcp serve${console}`;
 }

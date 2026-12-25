@@ -172,13 +172,13 @@ func TestWritersOfTwoFilesTakeTurns(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "continua.db")
-	files := []*sqlite.File{openNotes(t, path)}
+	first := openNotes(t, path)
 	link := filepath.Join(dir, "link.db")
 	if err := os.Symlink(path, link); err != nil {
 		t.Logf("no symbolic link here (%v): the second file has the same path", err)
 		link = path
 	}
-	files = append(files, openNotes(t, link))
+	files := []*sqlite.File{first, openNotes(t, link)}
 	addNote(t, files[0])
 
 	const each = 20

@@ -36,10 +36,6 @@ export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   mode: 'design',
   plugins: [react(), oneFile()],
-  resolve: {
-    // The other alphabets of the fonts would make the file four times as large.
-    alias: [{ find: /^@fontsource\/(.+)\/(\d+)\.css$/, replacement: '@fontsource/$1/latin-$2.css' }],
-  },
   css: { postcss: fileURLToPath(new URL('..', import.meta.url)) },
   build: { assetsInlineLimit: Number.MAX_SAFE_INTEGER, emptyOutDir: true, outDir: 'dist' },
 });

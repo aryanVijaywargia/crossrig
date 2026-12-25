@@ -22,7 +22,7 @@ import (
 	"github.com/continua-ai/continua/internal/coding"
 )
 
-// newCodingRouter returns a router with the section, whose file is in a new folder.
+// newCodingRouter returns a router whose file is in a new folder.
 func newCodingRouter(t *testing.T, histories ...agentlog.History) (http.Handler, *coding.Service) {
 	t.Helper()
 	server := NewServer(coding.NewService(filepath.Join(t.TempDir(), "coding.db"), histories...))

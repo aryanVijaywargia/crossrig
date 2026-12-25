@@ -1,6 +1,6 @@
 /**
  * The coding agents API on made-up data. It keeps the consent, the settings and the decisions
- * in memory, so every page of the section works by click before the server has the data.
+ * in memory, so every page works by click before the server has the data.
  */
 
 import type {

@@ -3352,7 +3352,7 @@ type CodingStatus struct {
 	// place for that agent. Absent without one.
 	Projects *[]CodingRepository `json:"projects,omitempty"`
 
-	// Revision Another text after each change of what the section stores or finds. A page that has the
+	// Revision Another text after each change of what is stored or found. A page that has the
 	// answers of a revision needs to ask for them again only when it changes. Absent before
 	// the consent.
 	Revision *string `json:"revision,omitempty"`
@@ -3367,17 +3367,17 @@ type CodingStatus struct {
 
 	// State `consent_needed`: nothing was read yet. `importing`: the first import
 	// runs, and the sessions that it has read are in the list already. `ready`: the
-	// import is done, and new activity is read as it comes. `failed`: the section's file
+	// import is done, and new activity is read as it comes. `failed`: the file
 	// cannot be opened; `message` tells why.
 	State CodingStatusState `json:"state"`
 
-	// StoredBytes The size of the section's file on disk. Absent before the consent.
+	// StoredBytes The size of the file on disk. Absent before the consent.
 	StoredBytes *int64 `json:"stored_bytes,omitempty"`
 }
 
 // CodingStatusState `consent_needed`: nothing was read yet. `importing`: the first import
 // runs, and the sessions that it has read are in the list already. `ready`: the
-// import is done, and new activity is read as it comes. `failed`: the section's file
+// import is done, and new activity is read as it comes. `failed`: the file
 // cannot be opened; `message` tells why.
 type CodingStatusState string
 
@@ -4143,7 +4143,7 @@ type ServerInterface interface {
 	// Let Continua read the session histories
 	// (POST /api/coding/consent)
 	GiveCodingConsent(w http.ResponseWriter, r *http.Request)
-	// Delete everything that the section has stored
+	// Delete everything that is stored
 	// (DELETE /api/coding/data)
 	DeleteCodingData(w http.ResponseWriter, r *http.Request)
 	// Record what the user did with some findings and claims
@@ -4224,7 +4224,7 @@ type ServerInterface interface {
 	// List the steps of a session, page by page
 	// (GET /api/coding/sessions/{id}/steps)
 	ListCodingSteps(w http.ResponseWriter, r *http.Request, id CodingSessionId, params ListCodingStepsParams)
-	// Change the privacy settings of the section
+	// Change the privacy settings
 	// (PUT /api/coding/settings)
 	UpdateCodingSettings(w http.ResponseWriter, r *http.Request)
 	// Show what the agents of a project have in common
@@ -4251,7 +4251,7 @@ type ServerInterface interface {
 	// List requests that a skill was maybe made for
 	// (GET /api/coding/skills/{name}/missed)
 	ListCodingMissedSkill(w http.ResponseWriter, r *http.Request, name string, params ListCodingMissedSkillParams)
-	// Read the state of the coding agents section
+	// Read the state of Continua
 	// (GET /api/coding/status)
 	GetCodingStatus(w http.ResponseWriter, r *http.Request)
 	// Read the stored text of one step
@@ -4320,7 +4320,7 @@ func (_ Unimplemented) GiveCodingConsent(w http.ResponseWriter, r *http.Request)
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// Delete everything that the section has stored
+// Delete everything that is stored
 // (DELETE /api/coding/data)
 func (_ Unimplemented) DeleteCodingData(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -4482,7 +4482,7 @@ func (_ Unimplemented) ListCodingSteps(w http.ResponseWriter, r *http.Request, i
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// Change the privacy settings of the section
+// Change the privacy settings
 // (PUT /api/coding/settings)
 func (_ Unimplemented) UpdateCodingSettings(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -4536,7 +4536,7 @@ func (_ Unimplemented) ListCodingMissedSkill(w http.ResponseWriter, r *http.Requ
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// Read the state of the coding agents section
+// Read the state of Continua
 // (GET /api/coding/status)
 func (_ Unimplemented) GetCodingStatus(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)

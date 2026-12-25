@@ -1,5 +1,5 @@
 /**
- * What the person looks at in the coding agents section: projects, agent, time, and whether the
+ * What the person looks at: projects, agent, time, and whether the
  * details show. It goes with them from page to page, so it is not in the links. A filter of one
  * page, such as a search, is in the URL of that page.
  */
@@ -94,11 +94,11 @@ export const useCameFrom = () => useContext(CameFromContext);
 
 export function useCodingView(): CodingView {
   const view = useContext(CodingViewContext);
-  if (!view) throw new Error('This page is outside of the coding agents section.');
+  if (!view) throw new Error('This page is outside of the frame of the pages.');
   return view;
 }
 
-/** The state behind the section, for its frame. */
+/** The state behind the pages, for their frame. */
 export function useCodingViewState(): CodingView {
   const [scope, setScope] = useState(readScope);
   const [advanced, setAdvancedState] = useState(() => read(ADVANCED_KEY) === '1');

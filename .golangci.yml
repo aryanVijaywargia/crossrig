@@ -15,51 +15,25 @@ linters:
   settings:
     depguard:
       rules:
-        # Platform code reaches the database only through the store.Store interface in
-        # internal/store, which speaks in domain types (#448, #449). Outside the engine
-        # exception below, only cmd/continua's wiring, the test helpers in
-        # internal/testutil and the two implementations, internal/store/pg and
-        # internal/store/sqlite (#451), know a database's types. Tests seed rows through
-        # internal/store/pg, sqlc and pgtype, so the rule skips them.
-        store-boundary:
+        # Tests are excepted from both.
+        tables:
           list-mode: lax
           files:
-            - "**/internal/ai/**"
-            - "**/internal/api/**"
-            - "**/internal/ingest/**"
-            - "**/internal/maintenance/**"
-            - "**/internal/mcpserver/**"
-            - "**/internal/otlp/**"
-            - "**/internal/store/*.go"
-            - "**/internal/tools/**"
+            - "!**/internal/coding/*.go"
             - "!$test"
-            # The engine module has its own internal/store, on Postgres.
-            - "!**/engine/internal/store/*.go"
-            # The engine control plane stays on the concrete Postgres store until the
-            # engine moves to its own store in Phase 3 (#475): these files run the
-            # engine's queries and their own statements in the store's transactions.
-            # internal/enginecontrol is outside the rule for the same reason.
-            - "!**/internal/api/engine_activities.go"
-            - "!**/internal/api/engine_control.go"
-            - "!**/internal/api/engine_control_helpers.go"
-            - "!**/internal/api/engine_health.go"
-            - "!**/internal/api/engine_mapper.go"
           deny:
-            - pkg: github.com/jackc/pgx
-              desc: use the store.Store interface and the domain types of internal/store
-            # A prefix: it also denies db/gen/go/platformsqlite.
-            - pkg: github.com/continua-ai/continua/db/gen/go/platform
-              desc: use the store.Store interface and the domain types of internal/store
-            - pkg: github.com/continua-ai/continua/db/gen/go/enginesqlite
-              desc: use internal/engine/journal, the only code that reads or writes the engine_* tables
             - pkg: github.com/continua-ai/continua/db/gen/go/codingsqlite
               desc: use internal/coding, the only code that reads or writes coding.db
-            - pkg: github.com/continua-ai/continua/internal/store/pg
-              desc: use the store.Store interface; only cmd/continua wires the Postgres store
+        driver:
+          list-mode: lax
+          files:
+            - "!**/internal/sqlite/*.go"
+            - "!**/internal/agentlog/whole/*.go"
+            - "!**/internal/agentlog/samplekit/*.go"
+            - "!$test"
+          deny:
             - pkg: modernc.org/sqlite
-              desc: use the store.Store interface and the domain types of internal/store
-            - pkg: github.com/continua-ai/continua/internal/store/sqlite
-              desc: use the store.Store interface; only cmd/continua wires the SQLite store (#453)
+              desc: open files with internal/sqlite, and the database of another program with internal/agentlog/whole
     gocritic:
       enabled-tags:
         - diagnostic
@@ -106,13 +80,6 @@ linters:
           - lll
           - revive
         path: db/gen/go/
-      - linters:
-          - dupl
-          - gocritic
-          - gocyclo
-          - lll
-          - revive
-        path: engine/db/gen/go/
       - linters:
           - errcheck
           - gocritic

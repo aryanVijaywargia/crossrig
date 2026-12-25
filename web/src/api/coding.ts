@@ -1,5 +1,5 @@
 /**
- * The data of the coding agents section. The pages read it through CodingApi, so the tests
+ * The data of the pages. The pages read it through CodingApi, so the tests
  * and the clickable design can show made-up data.
  */
 

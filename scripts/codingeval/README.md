@@ -1,7 +1,7 @@
 # Do agents work better with Continua?
 
 `codingeval` measures if a coding agent does better with Continua's tools about past sessions
-(`continua mcp serve --tools coding`). Everything in it is made up: the projects, their
+(`continua mcp serve`). Everything in it is made up: the projects, their
 repositories and the past sessions of Claude Code. So the right answers are known, and no
 real session is needed or read.
 

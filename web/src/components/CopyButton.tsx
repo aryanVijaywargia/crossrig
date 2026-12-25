@@ -25,7 +25,7 @@ interface CopyButtonBaseProps
 type CopyStatus = 'idle' | 'success' | 'error';
 
 const LOOK =
-  'inline-flex items-center justify-center rounded-md border border-[var(--c-border)] bg-[var(--c-surface)] px-2.5 py-1 text-xs font-medium text-[var(--c-text-secondary)] transition hover:border-[var(--c-border-strong)] hover:text-[var(--c-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--c-accent-faint)] disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center justify-center rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-1 text-xs font-medium text-[var(--fg-2)] transition hover:border-[var(--line-strong)] hover:text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-bg)] disabled:cursor-not-allowed disabled:opacity-60';
 
 export function CopyButton({
   bare = false,

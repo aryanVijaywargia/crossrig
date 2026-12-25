@@ -68,7 +68,7 @@ export const AGENT_MARKS: Record<CodingAgentId, string> = {
 /** The place of what can be switched off, on the page of the suggestions. */
 export const SWITCH_OFF = 'switch-off';
 
-/** The pages of the section. */
+/** The pages. */
 export const PATHS = {
   home: '/agents',
   sessions: '/agents/sessions',

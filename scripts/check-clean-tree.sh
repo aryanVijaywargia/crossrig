@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fail when the working tree has changed or new files that git does not ignore.
 # Usage: scripts/check-clean-tree.sh "<the step that just ran>"
-# CI runs it after make generate, the tests and make build (#435).
+# CI runs it after make generate, the tests and make build.
 set -euo pipefail
 
 step="${1:-the last step}"

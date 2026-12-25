@@ -23,7 +23,7 @@ export function LoadErrorState({
           type="button"
           disabled={retrying}
           onClick={onRetry}
-          className="ml-auto inline-flex h-7 items-center justify-center gap-1.5 rounded-md border border-[var(--c-border)] bg-[var(--c-surface)] px-2.5 font-sans text-xs font-medium text-[var(--c-text-primary)] transition hover:border-[var(--c-border-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="ml-auto inline-flex h-7 items-center justify-center gap-1.5 rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 font-sans text-xs font-medium text-[var(--fg)] transition hover:border-[var(--line-strong)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
           Retry

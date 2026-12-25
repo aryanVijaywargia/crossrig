@@ -6,10 +6,9 @@ import { CodingApiContext } from '../src/pages/coding/CodingApiContext';
 import { codingRoutes } from '../src/pages/coding/codingRoutes';
 import { createSampleApi } from '../src/pages/coding/fixture/sampleApi';
 import '../src/styles/globals.css';
-import { answerWithoutServer, keepStorageInMemory } from './browser';
+import { keepStorageInMemory } from './browser';
 import { HistoryBridge } from './HistoryBridge';
 
-answerWithoutServer();
 keepStorageInMemory();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

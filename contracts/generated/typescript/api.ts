@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read the state of the coding agents section
+         * Read the state of Continua
          * @description Tells whether the user has let Continua read the session histories of their coding
          *     agents, what is on this machine, and how far the import is.
          *
@@ -40,7 +40,7 @@ export interface paths {
         put?: never;
         /**
          * Let Continua read the session histories
-         * @description Records the consent of the user for the agents in the body, creates the section's
+         * @description Records the consent of the user for the agents in the body, creates the
          *     file, and starts the import. A second call replaces the list: Continua stops reading
          *     an agent that the new list leaves out, and keeps what it has stored of it. The same goes
          *     for the `projects` of the status.
@@ -143,7 +143,7 @@ export interface paths {
         };
         get?: never;
         /**
-         * Change the privacy settings of the section
+         * Change the privacy settings
          * @description Changes the fields that the body names; a field left out stays as it is.
          *
          *     `hide_text: true` also removes the text that is already stored, and that cannot be
@@ -170,8 +170,8 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Delete everything that the section has stored
-         * @description Stops the reader, deletes the section's file with its side files, and withdraws the
+         * Delete everything that is stored
+         * @description Stops the reader, deletes the file with its side files, and withdraws the
          *     consent. The agents' own history files stay as they are. While another program has the
          *     file open, it answers `409` with the code `coding_file_in_use`: nothing is deleted, and
          *     the consent is gone. While a test of a skill or of a change runs, it answers the same and changes nothing.
@@ -1048,7 +1048,7 @@ export interface components {
             /**
              * @description `consent_needed`: nothing was read yet. `importing`: the first import
              *     runs, and the sessions that it has read are in the list already. `ready`: the
-             *     import is done, and new activity is read as it comes. `failed`: the section's file
+             *     import is done, and new activity is read as it comes. `failed`: the file
              *     cannot be opened; `message` tells why.
              *
              * @enum {string}
@@ -1065,10 +1065,10 @@ export interface components {
             settings: components["schemas"]["CodingSettings"];
             /**
              * Format: int64
-             * @description The size of the section's file on disk. Absent before the consent.
+             * @description The size of the file on disk. Absent before the consent.
              */
             stored_bytes?: number;
-            /** @description Another text after each change of what the section stores or finds. A page that has the
+            /** @description Another text after each change of what is stored or found. A page that has the
              *     answers of a revision needs to ask for them again only when it changes. Absent before
              *     the consent.
              *      */
@@ -3425,7 +3425,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Another program has the file of the section open, or a test of a skill or of a change runs. Code: `coding_file_in_use`.
+        /** @description Another program has the file open, or a test of a skill or of a change runs. Code: `coding_file_in_use`.
          *      */
         CodingInUse: {
             headers: {
@@ -3440,19 +3440,6 @@ export interface components {
          *     and `DELETE /api/coding/data` work before that.
          *      */
         CodingNoConsent: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["Error"];
-            };
-        };
-        /** @description This server cannot answer. Code `coding_unavailable` means that it stores its data in
-         *     Postgres (`DATABASE_URL` is set), and the coding agents section needs the SQLite
-         *     store; only `GET /api/coding/status` answers there. Code `not_implemented` means
-         *     that the endpoint is in the contract and not built yet.
-         *      */
-        CodingNotImplemented: {
             headers: {
                 [name: string]: unknown;
             };
@@ -3500,7 +3487,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The state of the section */
+            /** @description The state */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3525,7 +3512,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The state of the section after the consent */
+            /** @description The state after the consent */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3629,7 +3616,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The state of the section after the change */
+            /** @description The state after the change */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3656,7 +3643,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The state of the section after the change */
+            /** @description The state after the change */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3679,7 +3666,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Nothing of the section is stored any more */
+            /** @description Nothing is stored any more */
             204: {
                 headers: {
                     [name: string]: unknown;

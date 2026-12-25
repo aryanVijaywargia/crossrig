@@ -42,8 +42,8 @@ func (s *Server) ListCodingHelpers(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// hasCoding reports whether the user allowed the section, or writes that not. The programs and the keychain that a
-// handler asks after it can be slow, and must not hold the file of the section.
+// hasCoding reports whether the user gave the consent, or writes that not. The programs and the keychain that a
+// handler asks after it can be slow, and must not hold the file.
 func (s *Server) hasCoding(w http.ResponseWriter) bool {
 	err := s.coding.View(func(*coding.DB) error { return nil })
 	if err != nil {

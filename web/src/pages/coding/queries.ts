@@ -63,7 +63,7 @@ const STEP_PAGE_SIZE = 200;
 const FINDING_CASES = 200;
 /** The most that the contract allows. */
 export const MAX_LIMIT = 200;
-/** Every query of the section starts with this key, so one call can refresh them all. */
+/** Every query starts with this key, so one call can refresh them all. */
 export const CODING_KEY = ['coding'] as const;
 
 /** `pollMs` is for a page whose numbers grow while the agents work. */

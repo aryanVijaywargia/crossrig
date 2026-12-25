@@ -21,7 +21,7 @@ func TestLoad_DefaultsHostToLoopback(t *testing.T) {
 	assert.Equal(t, "127.0.0.1", cfg.Server.Host)
 }
 
-// The server takes the next free port only when PORT is not set (#467), so Load says
+// The server takes the next free port only when PORT is not set, so Load says
 // whether the port is the default.
 func TestLoad_Port(t *testing.T) {
 	tests := []struct {
@@ -132,7 +132,7 @@ func TestLogLevel(t *testing.T) {
 }
 
 // A loopback bind is open. Any other bind must set CONTINUA_AUTH_TOKEN, and the
-// token then applies on every bind (#282). Only the server checks the bind:
+// token then applies on every bind. Only the server checks the bind:
 // Load, for commands that serve no requests, accepts every HOST.
 func TestLoadServer_AuthToken(t *testing.T) {
 	tests := []struct {

@@ -108,8 +108,7 @@ func requireRunningAt(t *testing.T, out string) (url string, port int) {
 	return match[1], port
 }
 
-// --open opens the console at the URL that the server listens on, once it listens
-// (#467).
+// --open opens the console at the URL that the server listens on, once it listens.
 func TestServeOpensTheBrowserAtTheRealURL(t *testing.T) {
 	setTestEnv(t)
 	var out bytes.Buffer
@@ -131,7 +130,7 @@ func TestServeOpensTheBrowserAtTheRealURL(t *testing.T) {
 }
 
 // With 8080 taken and PORT not set, the server takes the next free port and prints its
-// URL. With PORT set to a port that is taken, it fails (#467).
+// URL. With PORT set to a port that is taken, it fails.
 func TestServeTakesTheNextPortWhen8080IsTaken(t *testing.T) {
 	setTestEnv(t)
 	t.Setenv("PORT", "")
@@ -149,7 +148,7 @@ func TestServeTakesTheNextPortWhen8080IsTaken(t *testing.T) {
 	assert.LessOrEqual(t, port, 8080+portFallbacks)
 	assert.Regexp(t, `Port 8080 is not available \([^)]+\), so Continua listens on port `+strconv.Itoa(port)+`\.\n`, out.String())
 	// Another Continua server on this machine may answer on 8080 or a port after it: doctor
-	// lists each one, and does not claim that any uses this data folder (#665).
+	// lists each one, and does not claim that any uses this data folder.
 	doctorOut, err := runCommand(t, nil, "doctor")
 	require.NoError(t, err, doctorOut)
 	assert.Regexp(t, `Port:     127\.0\.0\.1:8080 is in use, so continua takes the next free port: `+
@@ -167,7 +166,7 @@ func TestServeTakesTheNextPortWhen8080IsTaken(t *testing.T) {
 }
 
 // Only a port that another socket holds makes the server take another port: any other
-// listen error stops the start (#467).
+// listen error stops the start.
 func TestListenFallsBackOnlyWhenThePortIsTaken(t *testing.T) {
 	// 192.0.2.1 is a documentation address, which no interface of this machine has.
 	_, err := listen(io.Discard, &config.ServerConfig{Host: "192.0.2.1", Port: "8080"})
@@ -177,7 +176,7 @@ func TestListenFallsBackOnlyWhenThePortIsTaken(t *testing.T) {
 }
 
 // An argument that names no subcommand is a usage error, and starts no server:
-// continua serve 9000 must not start on 8080 (#639).
+// continua serve 9000 must not start on 8080.
 func TestServeRefusesArguments(t *testing.T) {
 	for _, tc := range []struct {
 		args []string
@@ -206,7 +205,7 @@ func TestServeRefusesArguments(t *testing.T) {
 	}
 }
 
-// continua --version and -v print the line that continua version prints (#639).
+// continua --version and -v print the line that continua version prints.
 func TestVersionFlagPrintsTheVersionLine(t *testing.T) {
 	built := [3]string{version, commit, date}
 	version, commit, date = "1.2.3-test", "abc123", "2026-12-15"

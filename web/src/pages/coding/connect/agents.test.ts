@@ -6,7 +6,7 @@ describe('commandFor', () => {
 
   it('names no address when the console has the usual one', () => {
     expect(commandFor('codex', at('http://127.0.0.1:8080/agents/connect'))).toBe(
-      'codex mcp add continua -- continua mcp serve --tools coding'
+      'codex mcp add continua -- continua mcp serve'
     );
   });
 
@@ -18,7 +18,7 @@ describe('commandFor', () => {
 
   it('names the address when the console has another port', () => {
     expect(commandFor('claude_code', at('http://localhost:8081/agents/connect'))).toBe(
-      'claude mcp add --scope user --transport stdio continua -- continua mcp serve --tools coding --console-url http://localhost:8081'
+      'claude mcp add --scope user --transport stdio continua -- continua mcp serve --console-url http://localhost:8081'
     );
   });
 });

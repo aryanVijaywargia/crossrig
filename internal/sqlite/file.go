@@ -27,7 +27,7 @@ const (
 	// before the first of them opens. A scan fills a read
 	// connection's page cache, and modernc.org/sqlite's allocator keeps that memory
 	// when the server is idle again. A 4 KiB page takes an 8 KiB slot there, so the
-	// four caches at SQLite's default of 2 MB held about 13 MB (#737). At 500 KiB the
+	// four caches at SQLite's default of 2 MB held about 13 MB. At 500 KiB the
 	// OS file cache serves what they miss: the measured reads took as long, or 0.3 ms
 	// more.
 	readPragmas = "_pragma=busy_timeout(5000)&_pragma=query_only(1)&_pragma=cache_size(-500)"

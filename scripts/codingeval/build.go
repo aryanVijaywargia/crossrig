@@ -157,13 +157,13 @@ func (s *suite) writeArm(arm, bin string) error {
 	}
 	if arm == armContinua {
 		server := map[string]any{
-			"command": bin, "args": []string{"mcp", "serve", "--tools", "coding"},
+			"command": bin, "args": []string{"mcp", "serve"},
 			"env": map[string]string{
 				// The case says which project the agent works in, because its real folder is a new
 				// one in each run. The runner gives each run its own copy of the home folder, because a
 				// tool can store a note, and because the server must not see the real sessions here.
 				"CLAUDE_PROJECT_DIR": "${EVAL_PROJECT}", "CONTINUA_HOME": "${EVAL_HOME}", "HOME": "${EVAL_HOME}",
-				"CLAUDE_CONFIG_DIR": "${EVAL_HOME}/none", "CODEX_HOME": "${EVAL_HOME}/none", "DATABASE_URL": "",
+				"CLAUDE_CONFIG_DIR": "${EVAL_HOME}/none", "CODEX_HOME": "${EVAL_HOME}/none",
 			},
 		}
 		if err := writeJSON(filepath.Join(root, ".mcp.json"), map[string]any{"mcpServers": map[string]any{"continua": server}}); err != nil {

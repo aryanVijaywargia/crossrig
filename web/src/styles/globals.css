@@ -1,11 +1,3 @@
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/ibm-plex-sans/600.css';
-@import '@fontsource/ibm-plex-sans/700.css';
-@import '@fontsource/ibm-plex-sans-condensed/500.css';
-@import '@fontsource/ibm-plex-sans-condensed/600.css';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
 @import '@fontsource-variable/geist/wght.css';
 @import '@fontsource-variable/geist-mono/wght.css';
 
@@ -15,14 +7,14 @@
 
 @layer base {
   /*
-   * Design tokens. Values come from the redesign artboards; Tailwind exposes
-   * them as colors (see tailwind.config.js and components/ui/README.md).
+   * Design tokens for what stands outside of the pages: the ground behind them and the question
+   * for the access token. Tailwind exposes them as colors (see tailwind.config.js).
    */
   :root {
     color-scheme: light;
-    --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
-    --font-condensed: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-sans: 'Geist Variable', system-ui, sans-serif;
+    --font-condensed: var(--font-sans);
+    --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
     --ground: #f4f5f0;
     --rail: #eceee7;
@@ -53,8 +45,6 @@
     --kind-embed: #086b61;
     --kind-agent: #12161a;
     --kind-state: #8a5a00;
-
-    --continua-shadow-soft: 0 20px 48px -28px rgba(18, 22, 26, 0.2);
   }
 
   html.dark {
@@ -88,14 +78,11 @@
     --kind-embed: #4fd1c0;
     --kind-agent: #eceee8;
     --kind-state: #f0b45a;
-
-    --continua-shadow-soft: 0 20px 48px -28px rgba(0, 0, 0, 0.72);
   }
 
   /*
-   * The coding agents section has a look of its own: compact, with cards on a quiet ground, and
-   * red only for problems. It sets the same tokens, so shared components follow it. The series
-   * colors were checked for color blindness on the card, in both themes.
+   * The pages: compact, with cards on a quiet ground, and red only for problems. They set the
+   * same tokens, so shared components follow them. The series colors were checked for color blindness on the card, in both themes.
    *
    * --zoom makes everything in it bigger together: letters, rows, icons and gaps. The sizes in
    * the code are those before it. A media query sees the real width, so its number is the width
@@ -238,97 +225,6 @@
     --part-4: #e3eaff;
   }
 
-  /*
-   * Older names that existing pages still use. They resolve to the design
-   * tokens above, so they follow the theme. New code uses the tokens.
-   */
-  :root,
-  .logbook {
-    --continua-font-sans: var(--font-sans);
-    --continua-font-mono: var(--font-mono);
-    --continua-app-bg: var(--ground);
-    --continua-shell-rail: var(--rail);
-    --continua-shell-topbar: var(--ground);
-    --continua-surface: var(--panel);
-    --continua-surface-elevated: var(--panel);
-    --continua-surface-muted: var(--code);
-    --continua-border-soft: var(--line);
-    --continua-border-strong: var(--line-strong);
-    --continua-text-primary: var(--fg);
-    --continua-text-secondary: var(--fg-2);
-    --continua-text-muted: var(--fg-3);
-    --continua-accent: var(--accent);
-    --continua-accent-strong: var(--accent);
-    --continua-accent-contrast: var(--on-accent);
-    --continua-accent-faint: var(--accent-bg);
-    --continua-panel-separator: var(--line);
-    --continua-error: var(--err);
-    --continua-error-faint: var(--err-bg);
-    --continua-error-border: var(--err-line);
-    --continua-secondary: var(--warn);
-    --continua-secondary-container: var(--warn-bg);
-    --continua-tertiary: var(--ok);
-    --continua-tertiary-container: color-mix(in srgb, var(--ok) 10%, transparent);
-    --continua-waterfall-failed-bg: var(--err-bg);
-    --continua-waterfall-failed-border: var(--err-line);
-    --continua-waterfall-running-bg: var(--accent-bg);
-    --continua-waterfall-running-border: color-mix(in srgb, var(--accent) 40%, transparent);
-    --continua-waterfall-running-dot: var(--accent);
-    --continua-waterfall-success-bg: color-mix(in srgb, var(--ok) 10%, transparent);
-    --continua-waterfall-success-border: color-mix(in srgb, var(--ok) 40%, transparent);
-    --continua-waterfall-success-selected-bg: var(--sel);
-    --continua-waterfall-success-selected-border: var(--line-strong);
-    --continua-waterfall-tick-color: var(--line);
-    --c-app-bg: var(--ground);
-    --c-sidebar-bg: var(--rail);
-    --c-surface: var(--panel);
-    --c-surface-elevated: var(--panel);
-    --c-surface-muted: var(--code);
-    --c-table-head-bg: var(--ground);
-    --c-row-hover-bg: var(--hover);
-    --c-row-selected-bg: var(--sel);
-    --c-nav-active-bg: var(--sel);
-    --c-nav-hover-bg: var(--hover);
-    --c-kbd-bg: var(--hover);
-    --c-border: var(--line);
-    --c-border-subtle: var(--line);
-    --c-border-strong: var(--line-strong);
-    --c-text-primary: var(--fg);
-    --c-text-secondary: var(--fg-2);
-    --c-text-muted: var(--fg-3);
-    --c-text-inverse: var(--ground);
-    --c-accent: var(--accent);
-    --c-accent-text: var(--accent);
-    --c-accent-faint: var(--accent-bg);
-    --c-accent-border: color-mix(in srgb, var(--accent) 35%, transparent);
-    --c-focus: var(--accent);
-    --c-blue: var(--accent);
-    --c-blue-text: var(--accent);
-    --c-blue-faint: var(--accent-bg);
-    --c-blue-border: color-mix(in srgb, var(--accent) 35%, transparent);
-    --c-green: var(--ok);
-    --c-green-text: var(--ok);
-    --c-green-faint: color-mix(in srgb, var(--ok) 9%, transparent);
-    --c-green-border: color-mix(in srgb, var(--ok) 32%, transparent);
-    --c-red: var(--err);
-    --c-red-text: var(--err);
-    --c-red-faint: var(--err-bg);
-    --c-red-border: var(--err-line);
-    --c-amber: var(--warn);
-    --c-amber-text: var(--warn);
-    --c-amber-faint: var(--warn-bg);
-    --c-amber-border: var(--warn-line);
-    --c-muted: var(--fg-3);
-    --c-muted-text: var(--fg-3);
-    --c-bar-success: var(--ok);
-    --c-bar-success-bg: color-mix(in srgb, var(--ok) 14%, transparent);
-    --c-bar-running: var(--accent);
-    --c-bar-running-bg: var(--accent-bg);
-    --c-bar-failed: var(--err);
-    --c-bar-failed-bg: var(--err-bg);
-    --c-bar-tick: var(--line);
-  }
-
   html,
   body,
   #root {
@@ -354,16 +250,6 @@
   }
 }
 
-@keyframes continua-shell-enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @keyframes continua-pulse {
   0% {
     opacity: 0.6;
@@ -387,16 +273,6 @@
     opacity: 1;
   }
 }
-@keyframes continua-drawer-enter {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
 @keyframes continua-sheet-enter {
   from {
     opacity: 0;
@@ -409,100 +285,19 @@
 }
 
 @layer components {
-  .app-shell-enter {
-    animation: continua-shell-enter 240ms ease-out;
-  }
   .console-theme {
     background: var(--ground);
   }
   .app-overlay-enter {
     animation: continua-overlay-enter 180ms ease-out;
   }
-  .app-drawer-enter {
-    animation: continua-drawer-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
   .app-sheet-enter {
     animation: continua-sheet-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .app-page {
-    @apply flex min-h-0 flex-1 flex-col;
-  }
-  .app-surface {
-    background: var(--c-surface);
-    border: 1px solid var(--c-border);
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--c-text-inverse) 35%, transparent);
-    @apply rounded-lg p-6;
-  }
-  .app-surface-muted {
-    background: var(--c-surface-muted);
-    border: 1px solid var(--c-border);
-    @apply rounded-lg;
-  }
-  .app-metric-panel {
-    background: var(--c-surface);
-    border-right: 1px solid var(--c-border);
-    @apply rounded-none p-4;
-  }
-  .tight-headline {
-    letter-spacing: -0.04em;
-    line-height: 1.1;
-  }
-  .app-overline {
-    color: var(--c-accent-text);
-    @apply text-[10px] font-black uppercase tracking-widest;
-  }
-  .app-section-header {
-    @apply flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
-  }
-  .app-inline-link {
-    color: var(--continua-accent);
-    @apply text-sm font-semibold transition hover:opacity-80;
-  }
-  .app-button-primary {
-    background: var(--c-accent);
-    color: var(--continua-accent-contrast);
-    @apply inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-semibold transition hover:opacity-90 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--c-focus)];
-  }
-  .app-button-secondary {
-    background: var(--c-surface);
-    border: 1px solid var(--c-border);
-    color: var(--c-text-primary);
-    @apply inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition hover:border-[var(--c-accent-border)] hover:bg-[var(--c-accent-faint)] hover:text-[var(--c-accent-text)] focus:outline-none focus:ring-2 focus:ring-[var(--c-focus)];
-  }
-  .app-button-ghost {
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--c-text-secondary);
-    @apply inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition hover:bg-[var(--c-nav-hover-bg)] hover:text-[var(--c-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--c-focus)];
-  }
-  .app-input,
-  .app-select {
-    background: var(--c-app-bg);
-    border: 1px solid var(--c-border);
-    color: var(--c-text-primary);
-    @apply w-full rounded-md px-3 py-2 text-sm outline-none transition focus:border-[var(--c-accent)] focus:ring-2 focus:ring-[var(--c-focus)];
-  }
-  .app-list-row {
-    background: transparent;
-    border-bottom: 1px solid var(--c-border-subtle);
-    @apply flex items-start justify-between gap-3 rounded-none px-4 py-3 transition hover:bg-[var(--c-row-hover-bg)];
-  }
-  .app-empty-state {
-    background: var(--c-surface-muted);
-    border: 1px dashed var(--c-border);
-    color: var(--c-text-muted);
-    @apply m-5 rounded-md px-5 py-10 text-center text-sm;
-  }
   .app-alert-error {
-    background: var(--continua-error-faint);
-    border-color: var(--continua-error-border);
-    color: var(--continua-error);
-    @apply rounded-xl border px-4 py-3 text-sm;
-  }
-  .app-alert-warning {
-    background: var(--c-amber-faint);
-    border-color: var(--c-amber-border);
-    color: var(--c-amber-text);
+    background: var(--err-bg);
+    border-color: var(--err-line);
+    color: var(--err);
     @apply rounded-xl border px-4 py-3 text-sm;
   }
   /* A quick answer needs no sign that something loads. */
@@ -531,9 +326,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell-enter,
   .app-overlay-enter,
-  .app-drawer-enter,
   .app-sheet-enter {
     animation: none;
   }

@@ -768,7 +768,7 @@ func TestService_TheFileLivesAsLongAsTheConsent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, Settings{HideText: true, KeepTextDays: 30}, settings)
 
-	// Another program that has the file open keeps it, and the section goes on.
+	// Another program that has the file open keeps it, and Continua goes on.
 	other, err := Open(ctx, path)
 	require.NoError(t, err)
 	require.Error(t, s.DeleteAll(ctx))

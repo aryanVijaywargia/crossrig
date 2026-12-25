@@ -31,7 +31,7 @@ var (
 	ErrTooNew   = sqlite.ErrSchemaTooNew
 )
 
-// Service is the coding agents section of a running server: the file while there is one,
+// Service is what a running server has: the file while there is one,
 // and the user's decisions about it.
 type Service struct {
 	path      string
@@ -53,14 +53,14 @@ type Service struct {
 	stopImporter func()
 }
 
-// NewService returns the section that keeps its file at path and reads these histories, as
+// NewService returns the service that keeps its file at path and reads these histories, as
 // far as the user allows it. Start opens the file.
 func NewService(path string, histories ...agentlog.History) *Service {
 	return &Service{path: path, histories: histories, round: roundEvery}
 }
 
 // Open opens the file when the user gave the consent earlier, and brings it up to date, which can take
-// minutes. A file that cannot open does not stop the server: the section shows Err.
+// minutes. A file that cannot open does not stop the server: the pages show Err.
 func (s *Service) Open(ctx context.Context) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -177,7 +177,7 @@ func (s *Service) SetPlaces(places *agentsetup.Places) { s.places = *places }
 // Places returns where the agents keep the setup of the user.
 func (s *Service) Places() *agentsetup.Places { return &s.places }
 
-// Histories returns the histories that the section can read, whether or not the user allows
+// Histories returns the histories that Continua can read, whether or not the user allows
 // it.
 func (s *Service) Histories() []agentlog.History { return s.histories }
 

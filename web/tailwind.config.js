@@ -5,7 +5,6 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // From globals.css, because the coding agents section has fonts of its own.
         sans: 'var(--font-sans)',
         condensed: 'var(--font-condensed)',
         mono: 'var(--font-mono)',
@@ -26,7 +25,7 @@ export default {
         sel: 'var(--sel)',
         mark: 'var(--mark)',
         bar: 'var(--bar)',
-        // Only in the coding agents section (.logbook).
+        // Only in the pages (.logbook).
         soft: 'var(--soft)',
         raised: 'var(--raised)',
         block: 'var(--block)',

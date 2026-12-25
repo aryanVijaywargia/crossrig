@@ -1,4 +1,4 @@
-// Package coding owns the file of the coding agents section, $CONTINUA_HOME/coding.db: what
+// Package coding owns the file $CONTINUA_HOME/coding.db: what
 // Continua has read of the session histories of the user's coding agents.
 //
 // The file is apart from the platform's (internal/sqlite), so no search, assistant,
@@ -198,7 +198,7 @@ func (db *DB) inTx(ctx context.Context, fn func(*codingsqlite.Queries) error) er
 	return db.file.WithSQLTx(ctx, func(tx *sql.Tx) error { return fn(db.writeQ.WithTx(tx)) })
 }
 
-// Settings are the privacy settings of the section.
+// Settings are the privacy settings.
 type Settings struct {
 	HideText bool
 	// KeepTextDays is 0 to keep the text for ever.

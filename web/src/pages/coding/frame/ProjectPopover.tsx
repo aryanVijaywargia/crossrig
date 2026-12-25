@@ -286,7 +286,7 @@ export function ProjectPopover({
         </p>
       </section>
     </>,
-    // Not the body: the colors and the font are those of the section.
+    // Not the body: the colors and the font are those of the pages.
     anchor.closest('.logbook') ?? document.body
   );
 }

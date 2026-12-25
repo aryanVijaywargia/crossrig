@@ -1,4 +1,4 @@
-// Package coding holds the SQLite schema migrations of the coding agents section.
+// Package coding holds the SQLite schema migrations of coding.db.
 // internal/coding applies them to a file of its own, coding.db, as the component "coding" of
 // schema_versions.
 package coding
