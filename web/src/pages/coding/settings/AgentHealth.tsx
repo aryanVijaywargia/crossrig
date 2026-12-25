@@ -15,7 +15,7 @@ const UNKNOWN_LEVELS: Record<CodingAgentHealth['unknown'][number]['level'], stri
 /** More versions than this are folded: an agent with updates each day has dozens. */
 const VERSIONS_SHOWN = 4;
 
-/** How much of the logs of one agent Continua understands. Open when a number can be wrong. */
+/** How much of the logs of one agent Crossrig understands. Open when a number can be wrong. */
 export function AgentHealth({ health }: { health: CodingAgentHealth }) {
   const share = health.records === 0 ? 1 : health.known_records / health.records;
   const good = share >= GOOD_COVERAGE;
@@ -43,7 +43,7 @@ export function AgentHealth({ health }: { health: CodingAgentHealth }) {
         summary={
           <>
             <span className={good ? '' : 'font-medium text-warn'}>
-              Continua understands {percent}% of {plural(health.records, 'record')}
+              Crossrig understands {percent}% of {plural(health.records, 'record')}
             </span>
           </>
         }
@@ -100,7 +100,7 @@ export function AgentHealth({ health }: { health: CodingAgentHealth }) {
             {unchecked.length > VERSIONS_SHOWN
               ? `${unchecked.length} versions`
               : `${unchecked.length === 1 ? 'version' : 'versions'} ${LIST.format(unchecked.map(({ version }) => version))}`}{' '}
-            are marked “numbers not checked” in the list. Their numbers can be wrong until Continua
+            are marked “numbers not checked” in the list. Their numbers can be wrong until Crossrig
             knows the new format.
           </p>
         ) : null}

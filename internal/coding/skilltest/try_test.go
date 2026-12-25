@@ -18,9 +18,9 @@ import (
 // TestRealClaude_Try runs checks with the real Claude Code. The settings of the person and the project lead to another
 // server, which must hear nothing.
 func TestRealClaude_Try(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	if _, err := os.Stat("/usr/bin/python3"); err != nil {
 		t.Skip("python3 is not here")

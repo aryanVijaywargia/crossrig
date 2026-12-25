@@ -15,9 +15,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/config"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/config"
 )
 
 func skillsCmd() *cobra.Command {
@@ -27,11 +27,11 @@ func skillsCmd() *cobra.Command {
 		Long: `Test one of your skills for Claude Code: the same tasks with the skill and without it, in copies
 of your project. The answer is an advice: keep the skill, try to work without it, or not sure yet.
 
-  1. Ask your agent to run "continua skills guide" and to write a test for the skill.
-  2. continua skills check NAME   proves that the checks of the test work. It asks no model.
-  3. continua skills test NAME    does the runs and says what they show.
+  1. Ask your agent to run "crossrig skills guide" and to write a test for the skill.
+  2. crossrig skills check NAME   proves that the checks of the test work. It asks no model.
+  3. crossrig skills test NAME    does the runs and says what they show.
 
-The tests are in $CONTINUA_HOME/skill-tests, each in a folder of its own.`,
+The tests are in $CROSSRIG_HOME/skill-tests, each in a folder of its own.`,
 	}
 	cmd.AddCommand(skillsGuideCmd(), skillsCheckCmd(), skillsTestCmd())
 	return cmd
@@ -74,7 +74,7 @@ func skillsCheckCmd() *cobra.Command {
 			if others := t.OnBothSides(); others != "" {
 				fmt.Fprintln(cmd.OutOrStdout(), skillsuite.Plain(others))
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "The test takes %s. Start it in a terminal: continua skills test %s\n", t.Suite.Runs(false), args[0])
+			fmt.Fprintf(cmd.OutOrStdout(), "The test takes %s. Start it in a terminal: crossrig skills test %s\n", t.Suite.Runs(false), args[0])
 			return nil
 		},
 	}
@@ -137,7 +137,7 @@ type start struct{ yes, again, details bool }
 
 func runSkillTest(ctx context.Context, cmd *cobra.Command, t *skillsuite.Test, name string, how start) (err error) {
 	defer func() { err = errors.Join(err, t.Close()) }()
-	command := "continua skills test " + name
+	command := "crossrig skills test " + name
 	if t.Model != skillsuite.Model {
 		command += " --model " + t.Model
 	}
@@ -249,9 +249,9 @@ func describe(out io.Writer, t *skillsuite.Test, details bool) {
 			"it does not look for harm in tasks that work without the skill. The long test, with --thorough, does both.")
 	}
 	fmt.Fprintf(out, "\nEach run starts Claude Code once: %s. On a plan the runs use a part of its limit; with a\n"+
-		"paid API key they cost money. Continua can't see which one you have. It stops when Claude Code says that the limit is near,\n"+
+		"paid API key they cost money. Crossrig can't see which one you have. It stops when Claude Code says that the limit is near,\n"+
 		"and goes on later with the same command.\n", s.Runs(t.Thorough))
-	fmt.Fprintf(out, "The result will be here, and on the pages of a Continua that uses %s as its data folder.\n", t.Data)
+	fmt.Fprintf(out, "The result will be here, and on the pages of a Crossrig that uses %s as its data folder.\n", t.Data)
 	if runtime.GOOS != "darwin" {
 		fmt.Fprintln(out, "So far, only macOS was tried with a real model.")
 	}
@@ -291,7 +291,7 @@ func skillTest(cmd *cobra.Command, name, model string) (*skillsuite.Test, error)
 	}
 	t, err := skillsuite.Open(data, name)
 	if errors.Is(err, skillsuite.ErrNoTest) {
-		return nil, fmt.Errorf("%w. Your agent can write one: continua skills guide", err)
+		return nil, fmt.Errorf("%w. Your agent can write one: crossrig skills guide", err)
 	}
 	if err != nil {
 		return nil, err

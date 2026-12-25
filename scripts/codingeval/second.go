@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
 )
 
 // The projects of the second set.

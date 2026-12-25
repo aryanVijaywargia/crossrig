@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	_ "modernc.org/sqlite"
 
-	"github.com/continua-ai/continua/internal/sqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/sqlite"
 )
 
 // openFile opens the SQLite file at path with the connection pragmas of a File.
@@ -36,7 +36,7 @@ func versionOf(t *testing.T, db *sql.DB, component string) int {
 func TestMigrateAppliesTheBaselineOnce(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "continua.db")
+	path := filepath.Join(t.TempDir(), "crossrig.db")
 	db := openFile(t, path)
 
 	require.NoError(t, sqlite.Migrate(ctx, db, "notes", notes.Migrations))
@@ -61,7 +61,7 @@ func TestMigrateAppliesTheBaselineOnce(t *testing.T) {
 func TestMigrateKeepsComponentsApart(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	db := openFile(t, filepath.Join(t.TempDir(), "continua.db"))
+	db := openFile(t, filepath.Join(t.TempDir(), "crossrig.db"))
 	engine := fstest.MapFS{"0001_init.sql": {Data: []byte("CREATE TABLE engine_runs (id TEXT NOT NULL PRIMARY KEY) STRICT;")}}
 
 	require.NoError(t, sqlite.Migrate(ctx, db, "notes", notes.Migrations))
@@ -98,7 +98,7 @@ func TestMigrateFromAnEarlierVersion(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			ctx := context.Background()
-			db := openFile(t, filepath.Join(t.TempDir(), "continua.db"))
+			db := openFile(t, filepath.Join(t.TempDir(), "crossrig.db"))
 			require.NoError(t, sqlite.Migrate(ctx, db, "test", tt.installed))
 
 			err := sqlite.Migrate(ctx, db, "test", tt.migrations)
@@ -128,7 +128,7 @@ func TestMigrateFromAnEarlierVersion(t *testing.T) {
 
 func TestMigrateFromProcessesThatStartTogether(t *testing.T) {
 	t.Parallel()
-	path := filepath.Join(t.TempDir(), "continua.db")
+	path := filepath.Join(t.TempDir(), "crossrig.db")
 	// The first connection switches the new file to WAL. SQLite answers a connection
 	// that switches it at the same moment with SQLITE_BUSY, without waiting.
 	db := openFile(t, path)
@@ -155,7 +155,7 @@ func TestMigrateFromProcessesThatStartTogether(t *testing.T) {
 // transaction itself, so the ROLLBACK after its error fails.
 func TestMigrateDiscardsTheConnectionWhenRollbackFails(t *testing.T) {
 	t.Parallel()
-	db := openFile(t, filepath.Join(t.TempDir(), "continua.db"))
+	db := openFile(t, filepath.Join(t.TempDir(), "crossrig.db"))
 	ends := fstest.MapFS{"0001_ends.sql": {Data: []byte("COMMIT; SELECT * FROM missing")}}
 	err := sqlite.Migrate(context.Background(), db, "notes", ends)
 	require.ErrorContains(t, err, "no such table: missing")

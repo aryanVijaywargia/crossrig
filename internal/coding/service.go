@@ -12,19 +12,19 @@ import (
 	"sync"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/sqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/sqlite"
 )
 
-// ErrNoConsent reports that the user has not let Continua read the histories, so the file
+// ErrNoConsent reports that the user has not let Crossrig read the histories, so the file
 // does not exist.
-var ErrNoConsent = errors.New("coding: the user has not let Continua read the session histories")
+var ErrNoConsent = errors.New("coding: the user has not let Crossrig read the session histories")
 
 // ErrInUse reports that another process has the file open, so it cannot be deleted, and
-// ErrOutdated that an older Continua wrote it, and that no server of this one has opened it yet.
-// ErrTooNew reports that a newer Continua wrote it.
+// ErrOutdated that an older Crossrig wrote it, and that no server of this one has opened it yet.
+// ErrTooNew reports that a newer Crossrig wrote it.
 var (
 	ErrInUse    = sqlite.ErrInUse
 	ErrOutdated = sqlite.ErrSchemaTooOld
@@ -92,7 +92,7 @@ func (s *Service) open(ctx context.Context) {
 	}
 }
 
-// read starts the importer, which asks in each round what the user lets Continua read. It goes on
+// read starts the importer, which asks in each round what the user lets Crossrig read. It goes on
 // after the last one, or nil.
 func (s *Service) read(ctx context.Context, last *importer) {
 	if s.db == nil {
@@ -168,7 +168,7 @@ func (s *Service) adopt() {
 	s.read(ctx, nil)
 }
 
-// Folder is the folder of Continua, with the store and the skill tests.
+// Folder is the folder of Crossrig, with the store and the skill tests.
 func (s *Service) Folder() string { return filepath.Dir(s.path) }
 
 // SetPlaces says where the agents keep the setup of the user. Without it there is none.
@@ -177,7 +177,7 @@ func (s *Service) SetPlaces(places *agentsetup.Places) { s.places = *places }
 // Places returns where the agents keep the setup of the user.
 func (s *Service) Places() *agentsetup.Places { return &s.places }
 
-// Histories returns the histories that Continua can read, whether or not the user allows
+// Histories returns the histories that Crossrig can read, whether or not the user allows
 // it.
 func (s *Service) Histories() []agentlog.History { return s.histories }
 
@@ -218,7 +218,7 @@ func (s *Service) Err() error {
 	return s.openErr
 }
 
-// Consent records that the user lets Continua read the histories of these agents and of no
+// Consent records that the user lets Crossrig read the histories of these agents and of no
 // others, and creates the file. The settings change before anything is read, so a user who
 // hides the text first never has it stored.
 func (s *Service) Consent(ctx context.Context, agents []agentlog.Agent, change SettingsChange) error {
@@ -235,7 +235,7 @@ func (s *Service) Consent(ctx context.Context, agents []agentlog.Agent, change S
 	return s.db.setConsents(ctx, agents, change, time.Now().UnixMicro())
 }
 
-// AllowProject records that the user lets Continua read the sessions of all agents in a project,
+// AllowProject records that the user lets Crossrig read the sessions of all agents in a project,
 // which ProjectFolder returned, creates the file and starts to read. It takes nothing back.
 func (s *Service) AllowProject(ctx context.Context, project string) error {
 	ctx = context.WithoutCancel(ctx) // A new file without a consent must not stay.

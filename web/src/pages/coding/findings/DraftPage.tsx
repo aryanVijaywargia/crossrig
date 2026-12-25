@@ -35,7 +35,7 @@ const TITLES: Record<CodingDraftKind, string> = {
 /** One more thing to do, below a line. */
 const PART = 'mt-4 border-t border-line pt-3.5';
 
-/** A skill or an eval that Continua wrote from a finding, for the user to change and copy. */
+/** A skill or an eval that Crossrig wrote from a finding, for the user to change and copy. */
 export function DraftPage({ kind }: { kind: CodingDraftKind }) {
   const { id = '' } = useParams();
   const findingQuery = useCodingFinding(id);
@@ -50,7 +50,7 @@ export function DraftPage({ kind }: { kind: CodingDraftKind }) {
   if (gone && !(edit && findingQuery.data && draftQuery.data)) {
     return (
       <NotHere title="No draft here" linkLabel="All suggestions" linkTo={PATHS.suggestions}>
-        The sessions of this finding may have been deleted, or Continua no longer keeps their text.
+        The sessions of this finding may have been deleted, or Crossrig no longer keeps their text.
       </NotHere>
     );
   }
@@ -209,8 +209,8 @@ function DraftContent({
           </div>
           <p className="m-0 mt-3 text-xs leading-[1.5] text-fg-3">
             {kind === 'skill'
-              ? 'Continua does not change your files.'
-              : 'Continua does not change your files and does not run evals. Harbor and the tools that read its task folders can run this one.'}{' '}
+              ? 'Crossrig does not change your files.'
+              : 'Crossrig does not change your files and does not run evals. Harbor and the tools that read its task folders can run this one.'}{' '}
             Names, paths and your own words can be in the draft. Read it before you share it.
           </p>
 

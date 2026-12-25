@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/whole"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/whole"
 )
 
 // line is a line of updates.jsonl.

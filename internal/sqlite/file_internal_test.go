@@ -18,7 +18,7 @@ import (
 func TestOpenConfiguresTheConnections(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	s, err := OpenFile(ctx, filepath.Join(t.TempDir(), "continua.db"), Component{Name: "test", Migrations: fstest.MapFS{}})
+	s, err := OpenFile(ctx, filepath.Join(t.TempDir(), "crossrig.db"), Component{Name: "test", Migrations: fstest.MapFS{}})
 	require.NoError(t, err)
 
 	tests := []struct {
@@ -51,9 +51,9 @@ func TestOpenConfiguresTheConnections(t *testing.T) {
 func TestFileURI(t *testing.T) {
 	t.Parallel()
 	tests := []struct{ path, want string }{
-		{`C:\Users\me\.continua\continua.db`, `file:C:%5CUsers%5Cme%5C.continua%5Ccontinua.db`},
+		{`C:\Users\me\.crossrig\crossrig.db`, `file:C:%5CUsers%5Cme%5C.crossrig%5Ccrossrig.db`},
 		{`C:\Users\Jo Doe\a?b#c%d.db`, `file:C:%5CUsers%5CJo%20Doe%5Ca%3Fb%23c%25d.db`},
-		{"/home/me/.continua/continua.db", "file:/home/me/.continua/continua.db"},
+		{"/home/me/.crossrig/crossrig.db", "file:/home/me/.crossrig/crossrig.db"},
 	}
 	for _, tt := range tests {
 		got := fileURI(tt.path)

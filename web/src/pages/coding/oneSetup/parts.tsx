@@ -133,7 +133,7 @@ export function SaveDialog({
     >
       <h2 className={`${HERO} px-5 pt-[18px]`}>{title}</h2>
       <p className="m-0 px-5 pt-1.5 text-fg-2 [overflow-wrap:anywhere]">
-        Continua writes into this folder: <Code>{folder}</Code>
+        Crossrig writes into this folder: <Code>{folder}</Code>
       </p>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3 text-fg-2">{children}</div>
       <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3.5">

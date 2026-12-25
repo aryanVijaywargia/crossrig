@@ -16,7 +16,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // Spec names one run of a test.

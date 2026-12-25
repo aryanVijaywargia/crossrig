@@ -1,5 +1,5 @@
 // Package madeup makes a project with sessions for tests: a Git repository, histories of Claude Code about work in it, and
-// a line that Continua added to its CLAUDE.md.
+// a line that Crossrig added to its CLAUDE.md.
 package madeup
 
 import (
@@ -15,16 +15,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 // What the made-up sessions are about.
 const (
-	// Line is the one that Continua added.
+	// Line is the one that Crossrig added.
 	Line = "For tests, builds and lint: start the command with `set -o pipefail`."
 	// Piped is a check that hides its error, and Passed and Failed are what checks print.
 	Piped  = "go test ./... | tail -5"
@@ -32,9 +32,9 @@ const (
 	Failed = "--- FAIL: TestCart (0.00s)\nFAIL\tshop/cart\t0.1s\nFAIL"
 )
 
-// World is a home folder with a project, its sessions and a line that Continua added.
+// World is a home folder with a project, its sessions and a line that Crossrig added.
 type World struct {
-	// Data is the folder of Continua.
+	// Data is the folder of Crossrig.
 	Home, Project, Data string
 	// DB is open until the end of the test, or until Close.
 	DB     *coding.DB
@@ -51,11 +51,11 @@ var edit = call{tool: "Edit", output: "The file was changed."}
 func bash(line, output string) call { return call{tool: "Bash", line: line, output: output} }
 
 // New makes a project with these many sessions, one a day. In each one a check hid its error, and the work came to a good
-// end. The code of the project is another one since then. change can make the change of Continua another one. For a test
+// end. The code of the project is another one since then. change can make the change of Crossrig another one. For a test
 // that starts runs, home must be outside of the folder for temporary files, see Home.
 func New(t testing.TB, home string, sessions int, change func(*coding.SetupChange)) *World {
 	t.Helper()
-	w := &World{Home: home, Project: filepath.Join(home, "shop"), Data: filepath.Join(home, ".continua")}
+	w := &World{Home: home, Project: filepath.Join(home, "shop"), Data: filepath.Join(home, ".crossrig")}
 	require.NoError(t, os.MkdirAll(w.Data, 0o700))
 	w.git(t, 40, "init", "-q")
 	w.Write(t, "go.mod", "module shop\n\ngo 1.21\n")
@@ -106,7 +106,7 @@ func New(t testing.TB, home string, sessions int, change func(*coding.SetupChang
 	return w
 }
 
-// MoveData puts the folder of Continua somewhere into the project, and opens it there.
+// MoveData puts the folder of Crossrig somewhere into the project, and opens it there.
 func (w *World) MoveData(t testing.TB, name string) {
 	t.Helper()
 	w.Close(t)

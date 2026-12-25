@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // Runs is how few and how many runs a test can take. It stops at the first clear answer.
@@ -168,7 +168,7 @@ func (r *Report) othersText() string {
 		return ""
 	}
 	if len(r.Others) == 0 {
-		return "Continua did not see the agent open another skill in these runs."
+		return "Crossrig did not see the agent open another skill in these runs."
 	}
 	const most = 5
 	texts := []string{}

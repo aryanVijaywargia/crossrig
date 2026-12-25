@@ -157,12 +157,12 @@ function entryOfServers(claims: readonly CodingClaim[]): ToDo[] {
 export const entryOf = (entries: readonly ToDo[], area: Area, name: string) =>
   entries.find((entry) => entry.area === area && entry.names.includes(name));
 
-/** Continua can switch off only the whole plugin, which is an entry of the tools. */
+/** Crossrig can switch off only the whole plugin, which is an entry of the tools. */
 export const isOfPlugin = ({ origin }: CodingSkillAdvice) => origin?.kind === 'plugin';
 
 type Unused = ReturnType<typeof useSuggestions>['unused'];
 
-/** Everything about the skills themselves. What Continua can switch off is a list with a choice. */
+/** Everything about the skills themselves. What Crossrig can switch off is a list with a choice. */
 function entriesOfSkills(
   data: { notes: SkillNotes; skills: readonly CodingSkillAdvice[] } | undefined,
   items: readonly CodingSetupItem[],

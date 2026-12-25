@@ -3,8 +3,8 @@
 /** The theme is kept in localStorage, which can throw in a closed frame. */
 export function keepStorageInMemory() {
   try {
-    window.localStorage.setItem('continua_design', '1');
-    window.localStorage.removeItem('continua_design');
+    window.localStorage.setItem('crossrig_design', '1');
+    window.localStorage.removeItem('crossrig_design');
   } catch {
     const values = new Map<string, string>();
     const storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = {

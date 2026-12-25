@@ -1,4 +1,4 @@
-// Package whole has what the readers of the agents share whose history Continua reads whole at each
+// Package whole has what the readers of the agents share whose history Crossrig reads whole at each
 // change: the history is a database, or a later line of a file changes what an earlier one means.
 //
 // Such a reader turns the history of a session into a Session. Encode writes it as the lines of a
@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/build"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/build"
 )
 
 // Session is what the history has of one session, or of one subagent.

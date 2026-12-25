@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 // Model is the one of a test when the person does not name another.
@@ -28,7 +28,7 @@ func checkName(name string) error {
 	return nil
 }
 
-// Open reads a test in the folder of Continua, with the skill and the settings of the person as they are now. What it
+// Open reads a test in the folder of Crossrig, with the skill and the settings of the person as they are now. What it
 // returns can be checked. For the runs it needs the program of Claude Code and Do.
 func Open(data, name string) (*Test, error) {
 	if err := checkName(name); err != nil {

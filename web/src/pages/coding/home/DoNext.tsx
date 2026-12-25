@@ -82,7 +82,7 @@ export function DoNext({ newest }: { newest?: CodingActivity['new_models'][numbe
         {entries.length === 0 ? (
           <li className="px-2 py-2 text-fg-2">
             {cleanUp.data?.reading
-              ? 'Continua is still reading your sessions. What you can do shows up here after that.'
+              ? 'Crossrig is still reading your sessions. What you can do shows up here after that.'
               : 'Nothing to change right now. A suggestion shows up here when something comes back in several sessions.'}
           </li>
         ) : null}

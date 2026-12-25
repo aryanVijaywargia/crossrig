@@ -40,7 +40,7 @@ export function OneSetupPage() {
   if (!setup && isError && error instanceof ApiError && error.status === 404) {
     return (
       <NotHere title="Nothing to share here" linkLabel="Suggestions" linkTo={PATHS.suggestions}>
-        Continua compares the rules and the skills of a project when Claude Code and another agent
+        Crossrig compares the rules and the skills of a project when Claude Code and another agent
         that reads AGENTS.md, such as Codex, both had two sessions there in the last 60 days.
       </NotHere>
     );
@@ -123,7 +123,7 @@ function Setup({ setup }: { setup: CodingSharedSetup }) {
       ) : setup.saved && hasNothingToDo(setup) ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
           <span className="min-w-0 flex-[1_1_240px] text-xs leading-[1.5] text-fg-3">
-            Continua put the rules into one file in <Code>{folderOf(setup)}</Code>{' '}
+            Crossrig put the rules into one file in <Code>{folderOf(setup)}</Code>{' '}
             <DateTime relative value={setup.saved.at} />. It did not commit the change.
           </span>
           <UndoRules change={setup.saved.change} setup={setup} />
@@ -133,14 +133,14 @@ function Setup({ setup }: { setup: CodingSharedSetup }) {
         <Card label="Your decision" className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="min-w-0 flex-[1_1_280px] text-fg-2">
             {part === 'skills'
-              ? 'You wanted to leave some skills with the agents that have them, so Continua does not suggest to share them.'
-              : 'You wanted to leave the files as they are, so Continua does not suggest it any more.'}
+              ? 'You wanted to leave some skills with the agents that have them, so Crossrig does not suggest to share them.'
+              : 'You wanted to leave the files as they are, so Crossrig does not suggest it any more.'}
           </span>
           <SetupButton
             action="bring_back"
             ids={[(part === 'skills' ? skills?.kept : setup.kept) ?? '']}
             label="Suggest it again"
-            done="Continua suggests it again."
+            done="Crossrig suggests it again."
           />
         </Card>
       ) : null}
@@ -180,7 +180,7 @@ function titleOf(setup: CodingSharedSetup): string {
       : `Your agents share one file with rules in ${name}`;
   }
   if (state === 'gone') return `The shared rules of ${name} are gone`;
-  if (trouble) return `Continua can’t share the rules in ${name}`;
+  if (trouble) return `Crossrig can’t share the rules in ${name}`;
   if (state === 'only_claude') return `${others} ${isOne ? 'gets' : 'get'} no rules in ${name}`;
   if (state === 'only_shared') return `${CLAUDE} gets no rules in ${name}`;
   if (state === 'drifted') {
@@ -245,12 +245,12 @@ const TROUBLES: Record<NonNullable<CodingSharedSetup['trouble']>, ReactNode> = {
   link: (
     <>
       One of the files is a link to another place. A change here would change that place too, so
-      Continua leaves it alone.
+      Crossrig leaves it alone.
     </>
   ),
   form: (
     <>
-      One of the files has something that Continua cannot take apart safely, so it leaves both
+      One of the files has something that Crossrig cannot take apart safely, so it leaves both
       alone. It can be a block of code or a comment that never ends, a comment in the middle of a
       text over several lines, or settings between <Code>---</Code> at the start. A very long file
       is left alone too.
@@ -259,7 +259,7 @@ const TROUBLES: Record<NonNullable<CodingSharedSetup['trouble']>, ReactNode> = {
   secret: (
     <>
       A heading in <Code>CLAUDE.md</Code> has a key or a password in it. A heading goes where its
-      rules go, so Continua leaves the file alone. Take the key out of it, then come back to this
+      rules go, so Crossrig leaves the file alone. Take the key out of it, then come back to this
       page.
     </>
   ),
@@ -270,7 +270,7 @@ const AGENTSYNC = 'https://github.com/dallay/agentsync';
 const hooksPrompt = ({ nearby, repository }: CodingSharedSetup) =>
   `In ${repository.path ?? repository.name}, Claude Code has hooks that Codex does not have. They are set up in ${LIST.format(nearby?.hook_files ?? [])}. Tell me first what each hook does, and which of them make sense in Codex. Then set up the ones that I choose for Codex, in .codex/hooks.json. Do not change what Claude Code has. The input is not the same: Codex sends an edit of a file as apply_patch, with the patch in tool_input.command, so a script that reads tool_input.file_path finds no file there and lets every edit through. Test each hook with one input that it must stop and one that it must let through, in the form that Codex sends. Show me both results and the change before you save it. Never write a key or a password into these files. Then tell me to open /hooks in Codex and trust the hooks, because they do not run before that.`;
 
-/** What only one agent has, and Continua does not copy: it says why, and what a safe way is. */
+/** What only one agent has, and Crossrig does not copy: it says why, and what a safe way is. */
 function NotCopied({ setup }: { setup: CodingSharedSetup }) {
   const { claude_servers = [], codex_servers = [], hooks = 0 } = setup.nearby ?? {};
   if (hooks + claude_servers.length + codex_servers.length === 0) return null;
@@ -282,7 +282,7 @@ function NotCopied({ setup }: { setup: CodingSharedSetup }) {
       </span>
     ));
   return (
-    <LookUp title="Hooks and MCP servers" note="Continua does not copy these.">
+    <LookUp title="Hooks and MCP servers" note="Crossrig does not copy these.">
       <ul className="m-0 list-none divide-y divide-line border-t border-line p-0 px-1 leading-[1.5]">
         {hooks > 0 ? (
           <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
@@ -326,7 +326,7 @@ function NotCopied({ setup }: { setup: CodingSharedSetup }) {
   );
 }
 
-/** For a project where Continua changes nothing now. */
+/** For a project where Crossrig changes nothing now. */
 function Resting({ setup }: { setup: CodingSharedSetup }) {
   const { all, claude_file, only_claude, only_others, saved, state, tool, trouble } = setup;
   if (state === 'no_rules') {
@@ -342,9 +342,9 @@ function Resting({ setup }: { setup: CodingSharedSetup }) {
   if (state === 'tool') {
     return (
       <Card label={tool}>
-        <SectionTitle>Continua leaves these files alone</SectionTitle>
+        <SectionTitle>Crossrig leaves these files alone</SectionTitle>
         <p className="m-0 mt-1 max-w-[76ch] leading-[1.5] text-fg-2">
-          {tool} writes the instructions of your agents in this project. If Continua changed them
+          {tool} writes the instructions of your agents in this project. If Crossrig changed them
           too, the two would overwrite each other. Change them with {tool}.
         </p>
       </Card>
@@ -358,7 +358,7 @@ function Resting({ setup }: { setup: CodingSharedSetup }) {
         </SectionTitle>
         <p className="m-0 mt-1 max-w-[76ch] leading-[1.5] text-fg-2">
           {saved ? (
-            'Continua still has the files from before it shared the rules, and can put them back. Or put AGENTS.md back yourself, for example from Git.'
+            'Crossrig still has the files from before it shared the rules, and can put them back. Or put AGENTS.md back yourself, for example from Git.'
           ) : (
             <>
               Put <Code>AGENTS.md</Code> back, for example from Git, or take the line that loads it
@@ -373,7 +373,7 @@ function Resting({ setup }: { setup: CodingSharedSetup }) {
   if (trouble && state !== 'shared') {
     return (
       <Card label="Why not">
-        <SectionTitle>Why Continua leaves these files alone</SectionTitle>
+        <SectionTitle>Why Crossrig leaves these files alone</SectionTitle>
         <p className="m-0 mt-1 max-w-[76ch] leading-[1.5] text-fg-2">{TROUBLES[trouble]}</p>
         <Undo setup={setup} />
       </Card>
@@ -401,7 +401,7 @@ function Resting({ setup }: { setup: CodingSharedSetup }) {
               Suggestions.
             </Point>
             <Point>
-              Continua put the rules into one file <DateTime relative value={saved.at} />. It did
+              Crossrig put the rules into one file <DateTime relative value={saved.at} />. It did
               not commit the change.
             </Point>
           </>
@@ -502,7 +502,7 @@ function AlsoThere({ setup: { nearby } }: { setup: CodingSharedSetup }) {
   return (
     <LookUp
       title={`More rules that only ${CLAUDE} reads`}
-      note="Continua does not change these. Move what all agents need into AGENTS.md yourself."
+      note="Crossrig does not change these. Move what all agents need into AGENTS.md yourself."
     >
       <ul className="m-0 list-none divide-y divide-line border-t border-line p-0 px-1">
         {lines.map((line, index) => (

@@ -21,13 +21,13 @@ import { placeOf, type Suggestion } from './useSuggestions';
 
 const ROW = 'flex flex-wrap items-center gap-x-4 gap-y-0.5 border-t border-line py-2';
 
-/** What came back and has no change that Continua can name. The person may know one. */
+/** What came back and has no change that Crossrig can name. The person may know one. */
 export function Noted({ claims }: { claims: readonly CodingClaim[] }) {
   return claims.length > 0 ? (
     <Fold
       isPlain
       title="Also seen"
-      note={`${plural(claims.length, 'thing')} that happened often, but Continua knows no change that helps`}
+      note={`${plural(claims.length, 'thing')} that happened often, but Crossrig knows no change that helps`}
     >
       <ul className="m-0 list-none p-0">
         {claims.map((claim) => {

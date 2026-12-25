@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	codingschema "github.com/continua-ai/continua/db/schema/coding"
-	"github.com/continua-ai/continua/internal/agentlog"
+	codingschema "github.com/aryanvijaywargia/crossrig/db/schema/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // quarterRows returns a table with a row for each quarter, a line for each row.

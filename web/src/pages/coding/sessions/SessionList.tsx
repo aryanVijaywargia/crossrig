@@ -328,7 +328,7 @@ const SessionRow = memo(function SessionRow({
       </td>
       <td className={`${CELL} ${NUMBER} ${widest} ${cost === NO_COST ? 'text-fg-3' : 'text-fg-2'}`}>
         {cost === NO_COST ? (
-          <span title="Continua knows no list price for this model">no price</span>
+          <span title="Crossrig knows no list price for this model">no price</span>
         ) : (
           <Amount share={costShare}>{cost}</Amount>
         )}

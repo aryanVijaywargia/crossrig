@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 )
 
 // The numbers are those of SciPy 1.18.
@@ -570,7 +570,7 @@ func TestChanges_OtherProjects(t *testing.T) {
 	assert.Equal(t, []int{20, 10}, []int{changes[0].Before, changes[0].After})
 }
 
-// A server that failed and went with Continua is one change, and is a suggestion again when it is back.
+// A server that failed and went with Crossrig is one change, and is a suggestion again when it is back.
 func TestChanges_SwitchedOffFailing(t *testing.T) {
 	db := openTestDB(t)
 	storeAll(t, db, daily(65, 60, func(i int, h *history) {

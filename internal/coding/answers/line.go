@@ -3,9 +3,9 @@ package answers
 import (
 	"context"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // KindLine is the kind of the repair in which an agent writes the line that a claim asks for.
@@ -23,7 +23,7 @@ type LineTarget struct {
 	Cases []coding.CaseText
 }
 
-// needsLine reports whether the claim is about something that a line would help with, but Continua has none: a hook that
+// needsLine reports whether the claim is about something that a line would help with, but Crossrig has none: a hook that
 // works blocks commands, or a command is a wrong one. The same claim can be about another cause later.
 func (c *Claim) needsLine() bool {
 	if c.habit == nil || c.Where != "" || c.Change == "" {

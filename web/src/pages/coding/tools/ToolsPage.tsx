@@ -101,7 +101,7 @@ function Tools() {
     <>
       {reading ? (
         <p role="status" className="m-0 px-1 text-fg-2">
-          Continua is still reading your sessions, so it can’t say yet which ones are never used.
+          Crossrig is still reading your sessions, so it can’t say yet which ones are never used.
         </p>
       ) : null}
       {claimsQuery.isError && !claimsQuery.data ? (

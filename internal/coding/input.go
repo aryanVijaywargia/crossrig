@@ -11,8 +11,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/folder"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/folder"
 )
 
 const (

@@ -16,7 +16,7 @@ import {
 /** How many tasks show before the person asks for more. */
 const FIRST = 4;
 export const PRICE =
-  'The runs use a part of the limit of your plan, or cost money with an API key. Continua can’t see which one you have.';
+  'The runs use a part of the limit of your plan, or cost money with an API key. Crossrig can’t see which one you have.';
 
 /** All that the tests of a skill showed. The page of the skill has the answer above it. */
 export function SkillResults({

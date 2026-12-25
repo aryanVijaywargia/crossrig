@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 const noRule = "make: *** No rule to make target 'preview'.  Stop."
@@ -87,7 +87,7 @@ func TestChanges_ProblemsOfSomeWithText(t *testing.T) {
 	assert.Equal(t, TrendLower, c.Problems.Trend)
 }
 
-// That a command failed again and again is only known when Continua read its text.
+// That a command failed again and again is only known when Crossrig read its text.
 func TestChanges_ProblemsWithoutText(t *testing.T) {
 	histories := func() []*history {
 		return daily(150, 110, func(i int, h *history) {

@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // measured says by which sessions the change for a finding or a habit is judged. The cases that a page

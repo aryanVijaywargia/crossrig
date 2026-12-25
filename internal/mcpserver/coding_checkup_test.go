@@ -12,16 +12,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentlog/pi"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/mcpserver"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/pi"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/mcpserver"
 )
 
-// checkupClient is a client whose user answers the question of Continua with action. It has no
+// checkupClient is a client whose user answers the question of Crossrig with action. It has no
 // question to show when action is "".
 type checkupClient struct {
 	*codingClient

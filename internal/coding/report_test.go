@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // Nothing that a history says is in the report, wherever it says it.

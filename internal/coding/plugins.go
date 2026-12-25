@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 )
 
 // ClaudeUses returns the names of all skills, commands and MCP servers that sessions of Claude Code used,

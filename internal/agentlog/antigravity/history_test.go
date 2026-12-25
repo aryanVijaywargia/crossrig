@@ -7,9 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/readtest"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/readtest"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
 )
 
 func TestHistory(t *testing.T) {

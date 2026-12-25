@@ -15,12 +15,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/madeup"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/madeup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 const (
@@ -405,10 +405,10 @@ func TestLook_NoTest(t *testing.T) {
 		change   func(*coding.SetupChange)
 		says     string
 	}{
-		"too few requests": {2, nil, "used nothing but the project, and ended with a passed test, build or lint. Continua found only 2"},
-		"for Codex":        {3, func(c *coding.SetupChange) { c.Agent = agentlog.Codex }, "this line is for Codex, and Continua can run only Claude Code in a test so far"},
+		"too few requests": {2, nil, "used nothing but the project, and ended with a passed test, build or lint. Crossrig found only 2"},
+		"for Codex":        {3, func(c *coding.SetupChange) { c.Agent = agentlog.Codex }, "this line is for Codex, and Crossrig can run only Claude Code in a test so far"},
 		"for all projects": {3, func(c *coding.SetupChange) { c.Project = "" }, "this line is for all your projects"},
-		"not a line":       {3, func(c *coding.SetupChange) { c.Kind = "skill" }, "only a line that Continua added"},
+		"not a line":       {3, func(c *coding.SetupChange) { c.Kind = "skill" }, "only a line that Crossrig added"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

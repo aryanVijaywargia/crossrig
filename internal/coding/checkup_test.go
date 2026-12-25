@@ -15,9 +15,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
 )
 
 func TestCheckups(t *testing.T) {
@@ -170,7 +170,7 @@ func TestReadAllowed_GoesOnWithTheOthers(t *testing.T) {
 	assert.Equal(t, 2, sessionCount(t, db))
 }
 
-// What is stored gets too old also when Continua may read nothing any more.
+// What is stored gets too old also when Crossrig may read nothing any more.
 func TestImporter_ExpiresTextWithoutAPermission(t *testing.T) {
 	ctx := context.Background()
 	db, files, root := allowedShop(t, "a")

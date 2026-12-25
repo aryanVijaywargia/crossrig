@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/redact"
-	"github.com/continua-ai/continua/internal/redact/redacttest"
+	"github.com/aryanvijaywargia/crossrig/internal/redact"
+	"github.com/aryanvijaywargia/crossrig/internal/redact/redacttest"
 )
 
 // The texts that come back unchanged.

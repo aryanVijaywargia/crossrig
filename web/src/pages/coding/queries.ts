@@ -76,7 +76,7 @@ export function useCodingStatus(pollMs: number | false = false) {
   });
 }
 
-/** Whether Continua has read every session since it started, or knows that there is nothing new. */
+/** Whether Crossrig has read every session since it started, or knows that there is nothing new. */
 export const hasReadAll = (status: CodingStatus | undefined) =>
   status?.import?.finished_at !== undefined;
 
@@ -363,7 +363,7 @@ export function useCodingHealth() {
   return useQuery({
     queryKey: [...CODING_KEY, 'health'],
     queryFn: ({ signal }) => api.getHealth(signal),
-    // It says when Continua last looked, which no change of the data tells.
+    // It says when Crossrig last looked, which no change of the data tells.
     refetchInterval: CHANGE_POLL_MS,
   });
 }
@@ -582,7 +582,7 @@ export function useCodingMissed(skill: string, filter: CodingFilter) {
   });
 }
 
-/** The test of a line that Continua added. A terminal does it, so its result can come at any time. */
+/** The test of a line that Crossrig added. A terminal does it, so its result can come at any time. */
 export function useCodingChangeTest(change: string) {
   const api = useCodingApi();
   return useQuery({

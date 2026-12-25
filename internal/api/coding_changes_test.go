@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 func TestCodingEffects(t *testing.T) {
@@ -44,7 +44,7 @@ func TestCodingEffects(t *testing.T) {
 	assert.Equal(t, "shop", c.Repository.Name)
 	assert.Equal(t, CodingEffect{
 		Id: c.Id, Kind: Instructions, Scope: CodingEffectScopeProject, Agent: ClaudeCode, Repository: c.Repository, At: edited, Title: "An agent changed CLAUDE.md",
-		Verdict: CodingEffectVerdictUnknown, Says: "Nobody can say, because Continua can compare only 1 session from the time before.",
+		Verdict: CodingEffectVerdictUnknown, Says: "Nobody can say, because Crossrig can compare only 1 session from the time before.",
 		SessionsBefore: 1, Open: true, Numbers: []CodingEffectNumber{},
 	}, c)
 	assert.Empty(t, getCoding[CodingEffects](t, router, target+"?agent=codex").Changes)

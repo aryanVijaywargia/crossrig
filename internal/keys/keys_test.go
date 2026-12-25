@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/zalando/go-keyring"
 
-	"github.com/continua-ai/continua/internal/filelock"
+	"github.com/aryanvijaywargia/crossrig/internal/filelock"
 )
 
 // TestMain swaps the OS keychain for go-keyring's in-memory mock: no test reads or
@@ -28,8 +28,8 @@ func TestKeysLookInTheFileThenTheKeychain(t *testing.T) {
 	keyring.MockInit()
 	file := filepath.Join(t.TempDir(), "credentials.json")
 	require.NoError(t, os.WriteFile(file, []byte(`{"anthropic":"sk-ant-file"}`), 0o600))
-	require.NoError(t, keyring.Set("continua", "anthropic", "sk-ant-keychain-old"))
-	require.NoError(t, keyring.Set("continua", "openai", "sk-keychain"))
+	require.NoError(t, keyring.Set("crossrig", "anthropic", "sk-ant-keychain-old"))
+	require.NoError(t, keyring.Set("crossrig", "openai", "sk-keychain"))
 	keys := newKeyStore(file)
 	for entry, want := range map[string]string{"openai": "sk-keychain", "anthropic": "sk-ant-file", "mistral": ""} {
 		key, err := keys.get(entry)
@@ -45,7 +45,7 @@ func TestKeysStoreInTheKeychain(t *testing.T) {
 	keys := newKeyStore(file)
 
 	require.NoError(t, keys.set(t.Context(), "anthropic", "sk-ant-new"))
-	stored, err := keyring.Get("continua", "anthropic")
+	stored, err := keyring.Get("crossrig", "anthropic")
 	require.NoError(t, err)
 	assert.Equal(t, "sk-ant-new", stored)
 	data, err := os.ReadFile(file)
@@ -53,7 +53,7 @@ func TestKeysStoreInTheKeychain(t *testing.T) {
 	assert.JSONEq(t, `{"anthropic":""}`, string(data), "a note takes the place of the old key")
 
 	require.NoError(t, keys.delete(t.Context(), "anthropic"))
-	_, err = keyring.Get("continua", "anthropic")
+	_, err = keyring.Get("crossrig", "anthropic")
 	require.ErrorIs(t, err, keyring.ErrNotFound)
 	key, err := keys.get("anthropic")
 	require.NoError(t, err)
@@ -65,7 +65,7 @@ func TestKeysStoreInTheKeychain(t *testing.T) {
 func TestKeysFallBackToTheFileWithoutAKeychain(t *testing.T) {
 	keyring.MockInitWithError(errors.New("no secret service"))
 	t.Cleanup(keyring.MockInit)
-	file := filepath.Join(t.TempDir(), "home", ".continua", "credentials.json")
+	file := filepath.Join(t.TempDir(), "home", ".crossrig", "credentials.json")
 	keys := newKeyStore(file)
 
 	require.NoError(t, keys.set(t.Context(), "openrouter", "sk-or-v1-abc"))
@@ -98,7 +98,7 @@ func TestKeysSetChangesNothingWhenTheFileStays(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			keyring.MockInit()
 			if old != "" {
-				require.NoError(t, keyring.Set("continua", "anthropic", old))
+				require.NoError(t, keyring.Set("crossrig", "anthropic", old))
 			}
 			// The directory takes no new file, so the old key stays.
 			dir := t.TempDir()
@@ -110,7 +110,7 @@ func TestKeysSetChangesNothingWhenTheFileStays(t *testing.T) {
 
 			err := newKeyStore(file).set(t.Context(), "anthropic", "sk-ant-new")
 			require.ErrorContains(t, err, "credentials file")
-			stored, err := keyring.Get("continua", "anthropic")
+			stored, err := keyring.Get("crossrig", "anthropic")
 			if old == "" {
 				require.ErrorIs(t, err, keyring.ErrNotFound)
 			}
@@ -144,16 +144,16 @@ func TestKeysOfALockedKeychain(t *testing.T) {
 	require.ErrorIs(t, err, ErrKeychain)
 
 	keyring.MockInit()
-	require.NoError(t, keyring.Set("continua", "openai", "sk-keychain"))
+	require.NoError(t, keyring.Set("crossrig", "openai", "sk-keychain"))
 	require.NoError(t, keys.delete(t.Context(), "openai"))
-	_, err = keyring.Get("continua", "openai")
+	_, err = keyring.Get("crossrig", "openai")
 	require.ErrorIs(t, err, keyring.ErrNotFound)
 	data, err := os.ReadFile(file)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{}`, string(data))
 }
 
-// Two servers on one CONTINUA_HOME have a keyStore each.
+// Two servers on one CROSSRIG_HOME have a keyStore each.
 func TestKeysOfTwoServersKeepEachOther(t *testing.T) {
 	keyring.MockInitWithError(errors.New("no secret service"))
 	t.Cleanup(keyring.MockInit)
@@ -179,7 +179,7 @@ func TestKeysOfTwoServersKeepEachOther(t *testing.T) {
 func TestKeysReadWhileAnotherProcessChangesThem(t *testing.T) {
 	keyring.MockInit()
 	file := filepath.Join(t.TempDir(), "credentials.json")
-	require.NoError(t, keyring.Set("continua", "openai", "sk-keychain"))
+	require.NoError(t, keyring.Set("crossrig", "openai", "sk-keychain"))
 	unlock, err := filelock.TryLock(file + ".lock")
 	require.NoError(t, err)
 	keys := newKeyStore(file)
@@ -198,7 +198,7 @@ func TestKeysReadAFileThatHoldsNull(t *testing.T) {
 	keyring.MockInit()
 	file := filepath.Join(t.TempDir(), "credentials.json")
 	require.NoError(t, os.WriteFile(file, []byte("null"), 0o600))
-	require.NoError(t, keyring.Set("continua", "openai", "sk-keychain"))
+	require.NoError(t, keyring.Set("crossrig", "openai", "sk-keychain"))
 	key, err := newKeyStore(file).get("openai")
 	require.NoError(t, err)
 	assert.Equal(t, "sk-keychain", key)

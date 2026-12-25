@@ -20,7 +20,7 @@ const KEEP_CHOICES = [
 ] as const;
 type KeepDays = CodingStatus['settings']['keep_text_days'];
 
-/** How long Continua keeps private text, and the way to delete all of it. */
+/** How long Crossrig keeps private text, and the way to delete all of it. */
 export function StoredText({ status }: { status: CodingStatus }) {
   const { hide_text, keep_text_days } = status.settings;
   const update = useUpdateCodingSettings();
@@ -45,7 +45,7 @@ export function StoredText({ status }: { status: CodingStatus }) {
 
   return (
     <Group
-      title="What Continua keeps"
+      title="What Crossrig keeps"
       note={`${plural(status.import?.sessions ?? 0, 'session')}, ${formatBytes(status.stored_bytes)}, in a file of its own on this computer`}
     >
       <Row
@@ -83,7 +83,7 @@ export function StoredText({ status }: { status: CodingStatus }) {
       </Row>
       <Row
         title="Delete everything"
-        help="Continua’s copy of all sessions and findings, and the results of tests. The files of your agents stay."
+        help="Crossrig’s copy of all sessions and findings, and the results of tests. The files of your agents stay."
       >
         <button
           type="button"
@@ -103,7 +103,7 @@ export function StoredText({ status }: { status: CodingStatus }) {
           onClose={close}
           onConfirm={() => update.mutate({ hide_text: true }, { onSuccess: close })}
         >
-          Titles, prompts, commands and results go away, and Continua stores no new ones. Numbers
+          Titles, prompts, commands and results go away, and Crossrig stores no new ones. Numbers
           and times stay. This cannot be undone.
         </ConfirmDialog>
       ) : null}
@@ -122,23 +122,23 @@ export function StoredText({ status }: { status: CodingStatus }) {
       ) : null}
       {asking === 'delete' ? (
         <ConfirmDialog
-          title="Delete all sessions from Continua?"
+          title="Delete all sessions from Crossrig?"
           action="Delete all sessions"
           busy={deletion.isPending}
           error={deletion.error}
           onClose={close}
           onConfirm={() => deletion.mutate(undefined, { onSuccess: close })}
         >
-          Continua deletes its copy of {plural(status.import?.sessions ?? 0, 'session')} and stops
+          Crossrig deletes its copy of {plural(status.import?.sessions ?? 0, 'session')} and stops
           reading. The results of your tests go too. Sessions that your agents have deleted
           themselves are then gone. This cannot be undone.
           {!cleanUp.data
-            ? ' What you switched off in Suggestions stays off, and Continua cannot bring it back after this.'
+            ? ' What you switched off in Suggestions stays off, and Crossrig cannot bring it back after this.'
             : switchedOff.length > 0
-              ? ` You switched off ${plural(switchedOff.length, 'thing')} in Suggestions. They stay off, and Continua cannot bring them back after this. Bring back first what you still want.`
+              ? ` You switched off ${plural(switchedOff.length, 'thing')} in Suggestions. They stay off, and Crossrig cannot bring them back after this. Bring back first what you still want.`
               : ''}
           {written
-            ? ' What Continua repaired or added in your files stays, and Continua cannot undo it after this.'
+            ? ' What Crossrig repaired or added in your files stays, and Crossrig cannot undo it after this.'
             : ''}
         </ConfirmDialog>
       ) : null}

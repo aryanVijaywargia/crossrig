@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/build"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/build"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // shellTools are the tools that run a shell command, from the oldest versions to the newest.

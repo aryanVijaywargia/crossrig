@@ -21,9 +21,9 @@ import (
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 
-	"github.com/continua-ai/continua/internal/api"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/config"
+	"github.com/aryanvijaywargia/crossrig/internal/api"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/config"
 )
 
 var (
@@ -43,16 +43,16 @@ func newRootCmd() *cobra.Command {
 	var flags serveFlags
 	serve := serveCmd(&flags)
 	rootCmd := &cobra.Command{
-		Use:   "continua",
+		Use:   "crossrig",
 		Short: "Set up your coding agents well, and see what they do",
-		Long: "Continua reads the past sessions of your coding agents, shows what goes wrong and what\n" +
+		Long: "Crossrig reads the past sessions of your coding agents, shows what goes wrong and what\n" +
 			"it costs, and helps you to repair their setup. Everything stays on this computer.\n" +
-			"With no subcommand it starts the server, as `continua serve` does.\n\n" + storageHelp,
-		// continua with no subcommand starts the server. An argument that names no
+			"With no subcommand it starts the server, as `crossrig serve` does.\n\n" + storageHelp,
+		// crossrig with no subcommand starts the server. An argument that names no
 		// subcommand fails as an unknown command: Cobra checks that on a root command
 		// with subcommands.
 		RunE: serve.RunE,
-		// --version prints the line that continua version prints.
+		// --version prints the line that crossrig version prints.
 		Version: versionLine(),
 		// main prints the error once, and a failed start is not a usage mistake.
 		SilenceErrors: true,
@@ -72,7 +72,7 @@ func newRootCmd() *cobra.Command {
 	return rootCmd
 }
 
-// serveFlags are the flags of serve, which continua with no subcommand takes too.
+// serveFlags are the flags of serve, which crossrig with no subcommand takes too.
 type serveFlags struct {
 	open bool
 }
@@ -84,9 +84,9 @@ func (f *serveFlags) add(cmd *cobra.Command) {
 func serveCmd(flags *serveFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "serve",
-		Short: "Start the Continua server",
+		Short: "Start the Crossrig server",
 		Long:  "Start the server, with the console and its API.\n\n" + storageHelp,
-		// serve takes no argument: continua serve 9000 must not start on 8080.
+		// serve takes no argument: crossrig serve 9000 must not start on 8080.
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			serve := serveOptions{out: cmd.OutOrStdout()}
@@ -109,11 +109,11 @@ type serveOptions struct {
 }
 
 // storageHelp says where the server stores its data, and the address settings.
-const storageHelp = `Storage: SQLite at $CONTINUA_HOME/coding.db (CONTINUA_HOME defaults to ~/.continua).
+const storageHelp = `Storage: SQLite at $CROSSRIG_HOME/coding.db (CROSSRIG_HOME defaults to ~/.crossrig).
 
 Address: HOST (default 127.0.0.1) and PORT (default 8080). When PORT is not set and 8080
 is in use, the server takes the next free port and prints its URL. A HOST that is not a
-loopback address needs CONTINUA_AUTH_TOKEN.`
+loopback address needs CROSSRIG_AUTH_TOKEN.`
 
 func runServer(serve serveOptions) error {
 	if err := applyLogLevel(slog.LevelInfo); err != nil {
@@ -220,7 +220,7 @@ func startHTTPServer(lc fx.Lifecycle, cfg *config.Config, serve serveOptions, ha
 
 			addr := listener.Addr().(*net.TCPAddr)
 			url := serverURL(addr.IP.String(), strconv.Itoa(addr.Port))
-			fmt.Fprintf(serve.out, "Continua is running at %s\n", url)
+			fmt.Fprintf(serve.out, "Crossrig is running at %s\n", url)
 			fmt.Fprintln(serve.out, "Data: "+cfg.DataFile())
 			go func() {
 				if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -264,7 +264,7 @@ func listen(out io.Writer, server *config.ServerConfig) (net.Listener, error) {
 		nextPort := strconv.Itoa(next)
 		listener, nextErr := net.Listen("tcp", net.JoinHostPort(server.Host, nextPort))
 		if nextErr == nil {
-			fmt.Fprintf(out, "Port %s is not available (%v), so Continua listens on port %s.\n",
+			fmt.Fprintf(out, "Port %s is not available (%v), so Crossrig listens on port %s.\n",
 				server.Port, listenCause(err), nextPort)
 			return listener, nil
 		}
@@ -330,7 +330,7 @@ func versionCmd() *cobra.Command {
 	}
 }
 
-// versionLine is what continua version and continua --version print.
+// versionLine is what crossrig version and crossrig --version print.
 func versionLine() string {
-	return fmt.Sprintf("continua %s (commit: %s, built: %s)", version, commit, date)
+	return fmt.Sprintf("crossrig %s (commit: %s, built: %s)", version, commit, date)
 }

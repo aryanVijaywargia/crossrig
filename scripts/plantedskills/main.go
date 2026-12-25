@@ -1,6 +1,6 @@
 // Command plantedskills checks the skill test itself. It plays tests of skills whose effect is known, because they
 // were made for it: one that must help, one that must hurt, and some that must do neither. As long as one gets a
-// wrong word, Continua shows no words about the skills of a person.
+// wrong word, Crossrig shows no words about the skills of a person.
 //
 // The runs use the person's own Claude Code and a part of the limit of their plan. -stand-in uses a scripted agent
 // instead, which costs nothing and shows only that the parts fit together.
@@ -25,8 +25,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 type options struct {

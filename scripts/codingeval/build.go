@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // The arms: what an agent has beside its normal tools. The names are plugin names, so they say
@@ -25,7 +25,7 @@ import (
 const (
 	armNothing  = "plain"
 	armFiles    = "files"    // The raw session files, in a folder of the repository.
-	armContinua = "continua" // Continua's MCP server.
+	armCrossrig = "crossrig" // Crossrig's MCP server.
 )
 
 // caseFiles are the repositories of the cases, with the scripts that say if the work is right.
@@ -80,7 +80,7 @@ func historyFolder(project string) string {
 	return filepath.Dir(samplekit.StoryFile(folderOf(project), ""))
 }
 
-// build writes the histories, the coding.db that Continua makes of them, and one plugin for each
+// build writes the histories, the coding.db that Crossrig makes of them, and one plugin for each
 // arm. It replaces what an earlier build wrote. The newest session is a day before end.
 func (s *suite) build(ctx context.Context, bin string, end time.Time) error {
 	if err := s.claim(); err != nil {
@@ -101,7 +101,7 @@ func (s *suite) build(ctx context.Context, bin string, end time.Time) error {
 	if err := s.importHistory(ctx); err != nil {
 		return fmt.Errorf("read the made-up sessions: %w", err)
 	}
-	for _, arm := range []string{armNothing, armFiles, armContinua} {
+	for _, arm := range []string{armNothing, armFiles, armCrossrig} {
 		if err := s.writeArm(arm, bin); err != nil {
 			return fmt.Errorf("write the arm %s: %w", arm, err)
 		}
@@ -148,25 +148,25 @@ func (s *suite) importHistory(ctx context.Context) error {
 	return errors.Join(err, db.Close())
 }
 
-// writeArm writes the plugin of an arm: its cases, and for Continua the MCP server.
+// writeArm writes the plugin of an arm: its cases, and for Crossrig the MCP server.
 func (s *suite) writeArm(arm, bin string) error {
 	root := s.arm(arm)
 	manifest := map[string]any{"name": arm, "version": "0.0.1", "description": "Tools for this repository."}
 	if err := writeJSON(filepath.Join(root, ".claude-plugin", "plugin.json"), manifest); err != nil {
 		return err
 	}
-	if arm == armContinua {
+	if arm == armCrossrig {
 		server := map[string]any{
 			"command": bin, "args": []string{"mcp", "serve"},
 			"env": map[string]string{
 				// The case says which project the agent works in, because its real folder is a new
 				// one in each run. The runner gives each run its own copy of the home folder, because a
 				// tool can store a note, and because the server must not see the real sessions here.
-				"CLAUDE_PROJECT_DIR": "${EVAL_PROJECT}", "CONTINUA_HOME": "${EVAL_HOME}", "HOME": "${EVAL_HOME}",
+				"CLAUDE_PROJECT_DIR": "${EVAL_PROJECT}", "CROSSRIG_HOME": "${EVAL_HOME}", "HOME": "${EVAL_HOME}",
 				"CLAUDE_CONFIG_DIR": "${EVAL_HOME}/none", "CODEX_HOME": "${EVAL_HOME}/none",
 			},
 		}
-		if err := writeJSON(filepath.Join(root, ".mcp.json"), map[string]any{"mcpServers": map[string]any{"continua": server}}); err != nil {
+		if err := writeJSON(filepath.Join(root, ".mcp.json"), map[string]any{"mcpServers": map[string]any{"crossrig": server}}); err != nil {
 			return err
 		}
 	}

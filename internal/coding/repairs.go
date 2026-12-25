@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 )
 
 // RepairState is how far a repair is.
@@ -428,7 +428,7 @@ func (db *DB) StopRepair(ctx context.Context, id string) error {
 }
 
 // decideRepair goes from one state to the next. The files change in the transaction, during which no other process
-// of Continua changes one. When it ends in between, the files say what is done, and the next try goes on from there.
+// of Crossrig changes one. When it ends in between, the files say what is done, and the next try goes on from there.
 func (db *DB) decideRepair(ctx context.Context, id string, from, to RepairState, do func(*codingsqlite.Queries, *Repair) error) error {
 	ctx = context.WithoutCancel(ctx)
 	return db.inTx(ctx, func(q *codingsqlite.Queries) error {

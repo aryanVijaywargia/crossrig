@@ -224,7 +224,7 @@ const failingServer = ({ id, repository, started_at }: BuiltSession['session']):
   extension: { kind: 'mcp_server', name: 'tracker' },
   can_add: false,
   switch_off: {
-    change: `Continua switches it off in \`${repository.path}/.claude/settings.local.json\`. The server stays set up, and new sessions start without it.`,
+    change: `Crossrig switches it off in \`${repository.path}/.claude/settings.local.json\`. The server stays set up, and new sessions start without it.`,
     all_projects: false,
   },
 });

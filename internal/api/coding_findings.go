@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 const (
@@ -159,7 +159,7 @@ func codingDecision(d *coding.Decision) CodingDecision {
 	}
 }
 
-// findingIn maps a finding, and says if Continua can write its change. scope has all projects.
+// findingIn maps a finding, and says if Crossrig can write its change. scope has all projects.
 func findingIn(ctx context.Context, scope *answers.SetupScope) func(*coding.Finding) CodingFinding {
 	return func(f *coding.Finding) CodingFinding {
 		mapped := codingFinding(f)

@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // A secret can lie across every place where a long text is cut: none of its parts is stored.

@@ -15,8 +15,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 const skillText = "---\nname: release-notes\ndescription: Write release notes.\n---\nEach line of the notes starts with the word Changed and a colon.\n"
@@ -60,7 +60,7 @@ func readyIn(t *testing.T, home string, isPersonal bool, change func(*Suite)) *T
 	skill, err := s.Find(person.Config)
 	require.NoError(t, err)
 	assert.Equal(t, isPersonal, skill.IsPersonal)
-	data := filepath.Join(home, ".continua")
+	data := filepath.Join(home, ".crossrig")
 	return &Test{
 		Suite: s, Skill: skill, Model: "claude-opus-5-6", Home: home, Person: person, Data: data,
 		Folder: filepath.Join(data, FolderName, "notes"), Runs: filepath.Join(home, ".cache", "1234"), AtOnce: 3, Thorough: true, Say: func(string) {},
@@ -459,8 +459,8 @@ func TestPrepare_Refuses(t *testing.T) {
 	t.Parallel()
 	for want, change := range map[string]func(*Test){
 		"not the full name of a model": func(test *Test) { test.Model = "sonnet" },
-		"has the data folder of Continua in it": func(test *Test) {
-			test.Data = filepath.Join(test.Suite.Project, ".continua")
+		"has the data folder of Crossrig in it": func(test *Test) {
+			test.Data = filepath.Join(test.Suite.Project, ".crossrig")
 		},
 		"has your home folder in it": func(test *Test) { test.Suite.Project = test.Home },
 		"has the text of the skill too": func(test *Test) {

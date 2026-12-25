@@ -11,13 +11,13 @@ import { REPOSITORIES } from './plans';
 type Planned = Omit<CodingSetupItem, 'id'> & { id: string; claim?: string };
 
 const inUserSettings =
-  'Continua switches it off in `~/.claude/settings.json`. The files of the skill stay, and new sessions start without it.';
+  'Crossrig switches it off in `~/.claude/settings.json`. The files of the skill stay, and new sessions start without it.';
 const unusedSays = (what: string, sessions: number) =>
   `The ${what} was there in ${sessions} sessions in all your projects over 27 days, and no Claude Code session used it.`;
 const { quill, tidepool } = REPOSITORIES;
 
 const ruleOut = (path: string) =>
-  `Continua takes the rule out of \`${path}/CLAUDE.md\` and keeps it to bring it back. The file belongs to the repository, so Git shows the change.`;
+  `Crossrig takes the rule out of \`${path}/CLAUDE.md\` and keeps it to bring it back. The file belongs to the repository, so Git shows the change.`;
 
 const skill = (name: string, more: Partial<Planned> = {}): Planned => ({
   id: `setup-${name}`,
@@ -44,7 +44,7 @@ const PLANNED: readonly Planned[] = [
     name: 'whiteboard',
     says: 'The MCP server `whiteboard` cannot start: its program `~/tools/whiteboard/server` is not there any more.',
     change:
-      'Continua switches it off in `~/.claude/settings.json`. The server stays set up, and new sessions in all your projects start without it. A server with the same name in any other project is off then too.',
+      'Crossrig switches it off in `~/.claude/settings.json`. The server stays set up, and new sessions in all your projects start without it. A server with the same name in any other project is off then too.',
   },
   {
     id: 'setup-rule-tabs',
@@ -62,7 +62,7 @@ const PLANNED: readonly Planned[] = [
     kind: 'mcp_server',
     says: unusedSays('MCP server `calendar`', 31),
     change:
-      'Continua switches it off in `~/.claude/settings.json`. The server stays set up, and new sessions in all your projects start without it. A server with the same name in any other project is off then too.',
+      'Crossrig switches it off in `~/.claude/settings.json`. The server stays set up, and new sessions in all your projects start without it. A server with the same name in any other project is off then too.',
   },
   skill('pdf-forms'),
   skill('brand-colors'),
@@ -74,7 +74,7 @@ const PLANNED: readonly Planned[] = [
     name: 'design-kit',
     says: 'The plugin `design-kit` was there in 31 sessions over 27 days with 3 skills, and no session used anything of it.',
     change:
-      'Continua switches it off in `~/.claude/settings.json`. The plugin stays installed, and new sessions start without it.',
+      'Crossrig switches it off in `~/.claude/settings.json`. The plugin stays installed, and new sessions start without it.',
   },
   {
     id: 'setup-claude_ai_Whiteboard',
@@ -131,8 +131,8 @@ export class SampleSetup {
             state.state === 'kept'
               ? says
               : kind === 'rule'
-                ? `Continua took it out of \`${file}\`.`
-                : `Continua switched it off in \`${file}\`.`,
+                ? `Crossrig took it out of \`${file}\`.`
+                : `Crossrig switched it off in \`${file}\`.`,
           ...state,
         });
       }
@@ -143,7 +143,7 @@ export class SampleSetup {
         kind: claim ? 'mcp_server' : 'skill',
         agent: 'claude_code',
         name,
-        says: 'Continua switched it off in `~/.claude/settings.json`.',
+        says: 'Crossrig switched it off in `~/.claude/settings.json`.',
         state: 'off',
         at,
       };

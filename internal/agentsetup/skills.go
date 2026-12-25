@@ -12,7 +12,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // Skill is what the file of a skill says.

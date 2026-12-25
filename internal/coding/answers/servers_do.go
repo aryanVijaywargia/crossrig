@@ -5,19 +5,19 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
-// ServerOff is what Continua changes to switch a server off. It goes from one project, or from all.
+// ServerOff is what Crossrig changes to switch a server off. It goes from one project, or from all.
 type ServerOff struct {
 	Change      string
 	AllProjects bool
 }
 
-// ServersOff says what Continua changes to switch off the servers that these claims say fail often, by the ids of
-// the claims. One that Continua cannot switch off is not there. scope has all projects, and claims all claims of
+// ServersOff says what Crossrig changes to switch off the servers that these claims say fail often, by the ids of
+// the claims. One that Crossrig cannot switch off is not there. scope has all projects, and claims all claims of
 // this kind: a change for all projects answers those of each project.
 func ServersOff(ctx context.Context, db *coding.DB, scope *SetupScope, claims []Claim) (map[string]ServerOff, error) {
 	items, err := serversOff(ctx, db, scope, claims)
@@ -67,7 +67,7 @@ func serversOff(ctx context.Context, db *coding.DB, scope *SetupScope, claims []
 }
 
 // serverOf returns the server that the sessions of the claim had, or nil when that is not sure. One of the project
-// goes before one of the whole setup with the same name. That one goes only when Continua may read the sessions of
+// goes before one of the whole setup with the same name. That one goes only when Crossrig may read the sessions of
 // all projects, as in unused.
 func (c *cleaner) serverOf(claim *Claim) *agentsetup.Item {
 	if !slices.Contains(c.ids, claim.Repository.ID) || !c.may.Covers(claim.Agent, claim.Repository.ID) {
@@ -113,7 +113,7 @@ func switchOffServers(ctx context.Context, db *coding.DB, scope *SetupScope, ids
 		}
 		item := items[id]
 		if item == nil {
-			results[i].Name, results[i].Problem = claims[at].About(), "Continua can't switch it off. Look in the setup of your agent."
+			results[i].Name, results[i].Problem = claims[at].About(), "Crossrig can't switch it off. Look in the setup of your agent."
 			continue
 		}
 		result, isDone := done[item.ID]

@@ -48,11 +48,11 @@ const BAR = 'min-h-[53px] border-b border-line bg-ground';
  * read or shown before the consent.
  */
 export function CodingFrame() {
-  // Again and again, so that the pages say it when Continua stops.
+  // Again and again, so that the pages say it when Crossrig stops.
   const statusQuery = useCodingStatus(CHANGE_POLL_MS);
   const status = statusQuery.data;
   const refresh = useRefreshCoding();
-  // Not the state: just after its start Continua is ready, but has not looked for new sessions.
+  // Not the state: just after its start Crossrig is ready, but has not looked for new sessions.
   const reading = status !== undefined && !hasReadAll(status);
   const wasReading = useRef(reading);
   useEffect(() => {
@@ -85,7 +85,7 @@ export function CodingFrame() {
           <div className={ONE_CARD_PAGE}>
             {status ? (
               <Card className="!p-4 md:!p-6">
-                <PageTitle>Continua could not open its data</PageTitle>
+                <PageTitle>Crossrig could not open its data</PageTitle>
                 <p className="m-0 mt-1.5 text-fg-2 [overflow-wrap:anywhere]">{status.message}</p>
               </Card>
             ) : (
@@ -152,7 +152,7 @@ function useTopOfNewPage(isAsking: boolean) {
 }
 
 /**
- * Drops a project or an agent from the filters when Continua has no session of it any more. For a
+ * Drops a project or an agent from the filters when Crossrig has no session of it any more. For a
  * folder that was joined with a project, that project takes its place.
  */
 function useKnownScope({ agent, projects, setAgent, setProjects }: CodingView) {
@@ -238,9 +238,9 @@ function Section({ goneSince, status }: { goneSince?: Date; status: CodingStatus
                 role="alert"
                 className="m-0 border-b border-line bg-warn-bg px-3 py-2 text-xs text-fg md:px-6"
               >
-                <strong>Continua does not answer.</strong> What you see is from{' '}
+                <strong>Crossrig does not answer.</strong> What you see is from{' '}
                 {whenInSentence(goneSince.toISOString())}. If it is not running, start it with{' '}
-                <Code>continua</Code>.
+                <Code>crossrig</Code>.
               </p>
             ) : null}
             {status.state === 'importing' && status.import ? (
@@ -266,11 +266,11 @@ function Brand() {
   return (
     <Link
       to={PATHS.home}
-      aria-label="Continua, home"
+      aria-label="Crossrig, home"
       className="flex min-h-[28px] items-center gap-2 rounded-[6px] text-sm font-semibold text-fg [&_svg]:h-5 [&_svg]:w-5"
     >
       <BrandMark />
-      Continua
+      Crossrig
     </Link>
   );
 }

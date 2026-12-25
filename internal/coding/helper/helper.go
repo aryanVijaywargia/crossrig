@@ -1,5 +1,5 @@
-// Package helper lets the user's own coding agent do a piece of work that they asked for on a page of Continua. It
-// starts the program of the agent, which has the sign-in: Continua does not open the files that hold it.
+// Package helper lets the user's own coding agent do a piece of work that they asked for on a page of Crossrig. It
+// starts the program of the agent, which has the sign-in: Crossrig does not open the files that hold it.
 //
 // Only Claude Code can do it now, and not on Windows: neither its rules nor the stop of a run were tried there
 // (IsSupported). It works in one folder, can read some others, and has no shell, no network and no
@@ -21,11 +21,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 )
 
-// IsSupported says if Continua can start an agent on this system.
+// IsSupported says if Crossrig can start an agent on this system.
 const IsSupported = runtime.GOOS != "windows"
 
 // State says if an agent can work.
@@ -53,11 +53,11 @@ type KeySource string
 
 // The sources.
 const (
-	KeyOfContinua KeySource = "continua"
+	KeyOfCrossrig KeySource = "crossrig"
 	KeyOfAgent    KeySource = "agent"
 )
 
-// Status is what Continua knows of an agent before it starts it.
+// Status is what Crossrig knows of an agent before it starts it.
 type Status struct {
 	Agent agentlog.Agent
 	State State
@@ -86,7 +86,7 @@ const keepStatus = time.Minute
 // Claude is Claude Code on this machine.
 type Claude struct {
 	places *agentsetup.Places
-	// key returns the API key that the user gave to Continua, or "". The agent gets it only when it is not signed in.
+	// key returns the API key that the user gave to Crossrig, or "". The agent gets it only when it is not signed in.
 	key func(context.Context) (string, error)
 	// found is the program in a test, and else "".
 	found string
@@ -150,12 +150,12 @@ func (c *Claude) ask(ctx context.Context) (Status, error) {
 		return status, err
 	}
 	if key != "" {
-		status.State, status.Pays, status.KeySource = Ready, PaysAPIKey, KeyOfContinua
+		status.State, status.Pays, status.KeySource = Ready, PaysAPIKey, KeyOfCrossrig
 	}
 	return status, nil
 }
 
-// signIn reads what `claude auth status` says. An answer that Continua does not understand counts as signed out: the
+// signIn reads what `claude auth status` says. An answer that Crossrig does not understand counts as signed out: the
 // user can sign in then, or copy the request.
 func signIn(ctx context.Context, program string, settings *settings, environment []string) (State, Pays, KeySource) {
 	switch { // The program does not count these two as a sign-in, but it works with them.

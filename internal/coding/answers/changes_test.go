@@ -9,11 +9,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // compared has 40 sessions before the change.
@@ -49,7 +49,7 @@ func TestEffect_Verdict(t *testing.T) {
 		},
 		"nobody sees what else changed": {
 			coding.Change{Problems: unknown, Crowded: true, Unseen: true}, VerdictUnknown,
-			"Nobody can say, because the text of sessions close to it is hidden or deleted. So Continua can't see if the instructions changed too.",
+			"Nobody can say, because the text of sessions close to it is hidden or deleted. So Crossrig can't see if the instructions changed too.",
 		},
 		"few, and other changes too": {
 			coding.Change{Problems: compared(0.5, 0, 8, coding.TrendUnknown), Crowded: true}, VerdictUnknown,
@@ -98,7 +98,7 @@ func TestEffect_Verdict(t *testing.T) {
 		},
 		"with a new skill": {
 			coding.Change{Answered: []coding.Answered{{Habit: habit, Compared: compared(0.5, 0, 40, coding.TrendUnknown), Unsure: true}}}, VerdictUnknown,
-			"Nobody can say, because some of the sessions used a new skill. It can be the one that you made for this, so Continua can't tell if the problem came back.",
+			"Nobody can say, because some of the sessions used a new skill. It can be the one that you made for this, so Crossrig can't tell if the problem came back.",
 		},
 		"not clear": {coding.Change{Problems: unknown, After: 12}, VerdictUnknown, "There is no clear difference in how often something went wrong, in the 12 sessions since then. A small one takes more sessions to see."},
 		"too early": {
@@ -106,7 +106,7 @@ func TestEffect_Verdict(t *testing.T) {
 			"It is too early to say. It takes 10 sessions or more, and there were 3 since then.",
 		},
 		"too few came":   {coding.Change{After: 1}, VerdictUnknown, "Nobody can say, because only 1 session came after it in the time that counts."},
-		"nothing before": {coding.Change{Before: -40, After: 40}, VerdictUnknown, "Nobody can say, because Continua has no session from the time before."},
+		"nothing before": {coding.Change{Before: -40, After: 40}, VerdictUnknown, "Nobody can say, because Crossrig has no session from the time before."},
 	} {
 		tt.change.Before += 40
 		if tt.change.Kind == "" {

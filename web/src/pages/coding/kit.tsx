@@ -317,7 +317,7 @@ export function LoadError({
       {/* The browser gives this error when nothing answers. */}
       {error instanceof TypeError ? (
         <p className="m-0 mt-1 text-fg-2">
-          Continua does not answer. If it is not running, start it with <Code>continua</Code>.
+          Crossrig does not answer. If it is not running, start it with <Code>crossrig</Code>.
         </p>
       ) : (
         <p className="m-0 mt-1 font-mono text-xs text-fg-2">{error.message}</p>

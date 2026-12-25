@@ -82,7 +82,7 @@ describe('one setup for all agents', () => {
   });
 
   it('suggests nothing for a project that is not chosen', async () => {
-    sessionStorage.setItem('continua_coding_scope', JSON.stringify({ projects: [ferry.id] }));
+    sessionStorage.setItem('crossrig_coding_scope', JSON.stringify({ projects: [ferry.id] }));
     const api = sample();
     const list = vi.spyOn(api, 'listSharedSetups');
     open(PATHS.suggestions, api);
@@ -114,7 +114,7 @@ describe('one setup for all agents', () => {
 
     await user.click(button);
     const dialog = screen.getByRole('dialog', { name: 'Save this change in quill-parser?' });
-    expect(dialog).toHaveTextContent('Continua writes into this folder: ~/projects/quill-parser');
+    expect(dialog).toHaveTextContent('Crossrig writes into this folder: ~/projects/quill-parser');
     expect(dialog).toHaveTextContent('~/projects/quill-parser/CLAUDE.md');
     expect(dialog).toHaveTextContent('Other rules may still say the opposite');
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
@@ -364,7 +364,7 @@ describe('one setup for all agents', () => {
     const { user } = open(oneSetupPath(harbor.id), api);
     await user.click(await screen.findByRole('button', { name: 'Use one file' }));
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveTextContent('Continua only finds rules with nearly the same words.');
+    expect(dialog).toHaveTextContent('Crossrig only finds rules with nearly the same words.');
     await user.click(
       within(dialog).getByRole('button', { name: 'Let Claude Code compare them first' })
     );
@@ -471,13 +471,13 @@ describe('one setup for all agents', () => {
   it('leaves the files of another tool alone', async () => {
     open(oneSetupPath(ferry.id));
     await screen.findByRole('heading', { name: 'ferry-maps already has one setup' });
-    expect(screen.getByText('Continua leaves these files alone')).toBeInTheDocument();
+    expect(screen.getByText('Crossrig leaves these files alone')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Use one file' })).toBeNull();
   });
 
   it('says why it cannot change some files', async () => {
     open(oneSetupPath(quill.id), await withSetup({ trouble: 'override', is_open: false }));
-    await screen.findByRole('heading', { name: 'Continua can’t share the rules in quill-parser' });
+    await screen.findByRole('heading', { name: 'Crossrig can’t share the rules in quill-parser' });
     expect(screen.queryByRole('button', { name: 'Use one file' })).toBeNull();
   });
 
@@ -535,13 +535,13 @@ describe('one setup for all agents', () => {
       .spyOn(api, 'changeSetup')
       .mockImplementation(async ({ ids }) => ({ results: ids.map((id) => ({ id, done: true })) }));
     const { user } = open(oneSetupPath(quill.id), api);
-    const line = (await screen.findByText(/Continua put the rules into one file in/))
+    const line = (await screen.findByText(/Crossrig put the rules into one file in/))
       .parentElement!;
     expect(screen.getByRole('button', { name: 'Skills (4)', pressed: true })).toBeVisible();
     await user.click(within(line).getByRole('button', { name: 'Undo' }));
     expect(bring).toHaveBeenLastCalledWith({ action: 'bring_back', ids: ['rules-1'] });
     await user.click(screen.getByRole('button', { name: 'Rules' }));
-    const links = screen.getByText(/Continua put links to skills into/).parentElement!;
+    const links = screen.getByText(/Crossrig put links to skills into/).parentElement!;
     await user.click(within(links).getByRole('button', { name: 'Undo' }));
     expect(bring).toHaveBeenLastCalledWith({ action: 'bring_back', ids: ['links-1'] });
   });
@@ -567,8 +567,8 @@ describe('one setup for all agents', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Share 3 skills' }));
     const dialog = screen.getByRole('dialog', { name: 'Share 3 skills in quill-parser?' });
-    expect(dialog).toHaveTextContent('Continua keeps the files of that folder');
-    expect(dialog).toHaveTextContent('Continua writes into this folder: ~/projects/quill-parser');
+    expect(dialog).toHaveTextContent('Crossrig keeps the files of that folder');
+    expect(dialog).toHaveTextContent('Crossrig writes into this folder: ~/projects/quill-parser');
     expect(dialog).toHaveTextContent('.claude/skills/release/agents/openai.yaml is new');
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
     await screen.findByRole('heading', {

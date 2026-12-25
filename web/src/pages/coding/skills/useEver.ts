@@ -2,7 +2,7 @@ import type { CodingExtension } from '../../../api/coding';
 import { useCodingExtensions } from '../queries';
 import { useAllTime } from '../view';
 
-/** Finds the counts of a skill or a server over all the time that Continua knows. */
+/** Finds the counts of a skill or a server over all the time that Crossrig knows. */
 export function useEver() {
   const { data, isPending } = useCodingExtensions(useAllTime());
   return {

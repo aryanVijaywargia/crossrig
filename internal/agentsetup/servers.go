@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // Server is an MCP server that a setup file names, on or off.

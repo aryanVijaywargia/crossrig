@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 var aboutSpending = map[coding.HabitKind]string{

@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/continua-ai/continua/internal/filelock"
+	"github.com/aryanvijaywargia/crossrig/internal/filelock"
 )
 
 const (

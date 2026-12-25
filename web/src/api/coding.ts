@@ -4,7 +4,7 @@
  */
 
 import { fetchAPI, requestAPI } from './client';
-import type { components } from '@continua/contracts/generated/typescript/api';
+import type { components } from '@crossrig/contracts/generated/typescript/api';
 
 type Schemas = components['schemas'];
 
@@ -242,7 +242,7 @@ export interface CodingApi {
   getHealth(signal?: AbortSignal): Promise<CodingHealth>;
   /** Says for each change of the setup if it helped. */
   listEffects(query: CodingFilter, signal?: AbortSignal): Promise<CodingEffects>;
-  /** What a test of a line that Continua added would do, and what the last one showed. */
+  /** What a test of a line that Crossrig added would do, and what the last one showed. */
   getChangeTest(change: string, signal?: AbortSignal): Promise<CodingChangeTest>;
   /** Reads the setup of the agents, for some projects and agents. */
   getCleanUp(query: CodingSetupQuery, signal?: AbortSignal): Promise<CodingCleanUp>;
@@ -290,7 +290,7 @@ const remove = async (path: string) => {
 
 const id = encodeURIComponent;
 
-/** CodingApi on the Continua server. */
+/** CodingApi on the Crossrig server. */
 export const codingServerApi: CodingApi = {
   getStatus: (signal) => get('status', {}, signal),
   giveConsent: (body) => send('POST', 'consent', body),

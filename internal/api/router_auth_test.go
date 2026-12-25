@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // newTokenRouter builds the router of a server without a session, which asks for token.
@@ -26,13 +26,13 @@ func newTokenRouter(t *testing.T, token string) http.Handler {
 
 // newTestRouter builds the production router for requests from
 // httptest.NewRequest, whose Host is example.com when the target is a bare
-// path. The server answers that host, as CONTINUA_ALLOWED_HOSTS would make it.
+// path. The server answers that host, as CROSSRIG_ALLOWED_HOSTS would make it.
 func newTestRouter(server *Server) http.Handler {
 	server.allowedHosts = []string{"example.com"}
 	return NewRouter(server)
 }
 
-// With CONTINUA_AUTH_TOKEN set, the API needs the bearer token. Only the health probe and the
+// With CROSSRIG_AUTH_TOKEN set, the API needs the bearer token. Only the health probe and the
 // console's page reads stay open.
 func TestNewRouter_TokenGuardsTheAPI(t *testing.T) {
 	const token = "router-auth-token"
@@ -70,7 +70,7 @@ func TestNewRouter_TokenGuardsTheAPI(t *testing.T) {
 }
 
 // A browser cannot send a bearer token on a page load, so with
-// CONTINUA_AUTH_TOKEN set the console's pages and assets still load without
+// CROSSRIG_AUTH_TOKEN set the console's pages and assets still load without
 // it. They hold no data: the console then sends the token on every API call.
 func TestNewRouter_TokenLeavesConsolePagesOpen(t *testing.T) {
 	router := newTokenRouter(t, "router-auth-token")

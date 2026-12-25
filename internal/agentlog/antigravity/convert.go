@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/whole"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/whole"
 )
 
 // step is a line of a transcript. The thinking of the model is not in it, so it is never kept.

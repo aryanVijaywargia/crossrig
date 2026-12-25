@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	codingsqlite "github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
+	codingsqlite "github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 func TestCloseTogether(t *testing.T) {

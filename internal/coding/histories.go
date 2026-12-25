@@ -3,14 +3,14 @@ package coding
 import (
 	"log/slog"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/antigravity"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentlog/codex"
-	"github.com/continua-ai/continua/internal/agentlog/cursor"
-	"github.com/continua-ai/continua/internal/agentlog/grok"
-	"github.com/continua-ai/continua/internal/agentlog/opencode"
-	"github.com/continua-ai/continua/internal/agentlog/pi"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/antigravity"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/codex"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/cursor"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/grok"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/opencode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/pi"
 )
 
 // LocalHistories returns the histories that the agents of this user write.

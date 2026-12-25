@@ -1,6 +1,6 @@
 package whole
 
-import "github.com/continua-ai/continua/internal/agentlog"
+import "github.com/aryanvijaywargia/crossrig/internal/agentlog"
 
 // SourceOf says which session the history with this id belongs to: that of a subagent has the one that
 // started it, however deep it is. parents has the id of the parent of each subagent.

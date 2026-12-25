@@ -41,26 +41,26 @@ const DRAFT_REASONS: Record<CodingFindingKind, string> = {
 };
 
 const DRAFTS_OFF: Record<NonNullable<CodingFinding['drafts_off']>, string> = {
-  text_hidden: 'Continua keeps no text of your sessions, so it cannot write a skill or an eval.',
+  text_hidden: 'Crossrig keeps no text of your sessions, so it cannot write a skill or an eval.',
   text_deleted:
-    'The text of these sessions is deleted, so Continua cannot write a skill or an eval.',
+    'The text of these sessions is deleted, so Crossrig cannot write a skill or an eval.',
 };
 
 /** A finding that asks for nothing has no decision either. */
 const DECISIONS: Partial<Record<CodingFindingKind, { ask: string; done: string; label: string }>> =
   {
     unmarked_failures: {
-      ask: 'Say when you have made the change. Continua then compares the checks before and after.',
+      ask: 'Say when you have made the change. Crossrig then compares the checks before and after.',
       label: 'I applied this',
       done: 'You applied this',
     },
     worked_instead: {
-      ask: 'Say when you have made the change. Continua then counts the runs that come after it.',
+      ask: 'Say when you have made the change. Crossrig then counts the runs that come after it.',
       label: 'I applied this',
       done: 'You applied this',
     },
     repeated: {
-      ask: 'Say when the skill is in your repository. Continua then counts the sessions that use it.',
+      ask: 'Say when the skill is in your repository. Crossrig then counts the sessions that use it.',
       label: 'I made the skill',
       done: 'You made the skill',
     },

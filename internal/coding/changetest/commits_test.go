@@ -14,10 +14,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/madeup"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/madeup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // commits are small ones of the last days, the newest last.
@@ -41,7 +41,7 @@ func TestLook_Commits(t *testing.T) {
 	w := newWorld(t, 2, nil)
 	_, err := Look(t.Context(), w.DB, placeOf(t, w), w.Change)
 	require.ErrorIs(t, err, ErrNoTest)
-	require.ErrorContains(t, err, "Continua found only 2")
+	require.ErrorContains(t, err, "Crossrig found only 2")
 
 	commits(t, w, "Add a discount to the cart", "Round the price of the cart", "See https://example.com for the tax", "Show the tax in the cart", "Round the price of the cart")
 	w.Write(t, "more.go", "package cart\n")
@@ -276,7 +276,7 @@ func TestPlay_OtherVersion(t *testing.T) {
 	second := newTest(t, w, careful)
 	_, err = second.Prepare(t.Context(), false)
 	require.ErrorIs(t, err, skilltest.ErrOver)
-	require.ErrorContains(t, err, "another version of Continua made them")
+	require.ErrorContains(t, err, "another version of Crossrig made them")
 	require.NoError(t, second.Close())
 	third := newTest(t, w, careful)
 	_, err = third.Prepare(t.Context(), true)

@@ -1,14 +1,14 @@
-// Package coding owns the file $CONTINUA_HOME/coding.db: what
-// Continua has read of the session histories of the user's coding agents.
+// Package coding owns the file $CROSSRIG_HOME/coding.db: what
+// Crossrig has read of the session histories of the user's coding agents.
 //
 // The file is apart from the platform's (internal/sqlite), so no search, assistant,
 // MCP tool or export of the platform can reach the private text in it. It exists only while
-// the user lets Continua read the histories: Service.Consent creates it and Service.DeleteAll
+// the user lets Crossrig read the histories: Service.Consent creates it and Service.DeleteAll
 // deletes it, and the consent with it.
 //
 // Private text is masked and cut before it is stored (text.go), and is in four tables only,
 // texts, commands, command_uses (names of programs) and repositories. With the setting hide_text on, none is stored.
-// setup_changes and repair_files have text of the user's own files instead: what Continua changed in them, or offers
+// setup_changes and repair_files have text of the user's own files instead: what Crossrig changed in them, or offers
 // to change, as it was before and after, so that the user can compare and undo it. hide_text leaves these, and takes
 // the words of the agent about it (repairs.says), which are masked like other text.
 //
@@ -31,10 +31,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	codingschema "github.com/continua-ai/continua/db/schema/coding"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/sqlite"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	codingschema "github.com/aryanvijaywargia/crossrig/db/schema/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/sqlite"
 )
 
 // SchemaComponent names the tables of this package in schema_versions.
@@ -94,7 +94,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 }
 
 // OpenReadOnly opens the file for reads, also while a server has it open. It changes nothing, and
-// fails with ErrNoConsent when there is no file, or when the user lets Continua read no agent.
+// fails with ErrNoConsent when there is no file, or when the user lets Crossrig read no agent.
 // Each write on it fails. It does not have the text that is too old, and that of a session that
 // goes on in another project.
 func OpenReadOnly(ctx context.Context, path string) (*DB, error) {
@@ -148,7 +148,7 @@ func openReadOnly(ctx context.Context, path string, setup ...string) (*DB, error
 	return &DB{path: path, file: file, q: codingsqlite.New(file.ReadDB()), found: &foundCache{}, sessions: &sessionsCache{}, folders: &folders{}, background: newBackground(), toJoin: &atomic.Bool{}}, nil
 }
 
-// nameMachine gives the machine that Continua runs on the name of its host.
+// nameMachine gives the machine that Crossrig runs on the name of its host.
 func (db *DB) nameMachine(ctx context.Context) error {
 	named, err := db.q.HereHasName(ctx)
 	if err != nil {
@@ -227,7 +227,7 @@ func settingsOf(row *codingsqlite.Setting) Settings {
 	return Settings{HideText: row.HideText == 1, KeepTextDays: int(row.KeepTextDays)}
 }
 
-// Consents reads which agents the user lets Continua read.
+// Consents reads which agents the user lets Crossrig read.
 func (db *DB) Consents(ctx context.Context) ([]agentlog.Agent, error) {
 	rows, err := db.q.ListConsents(ctx)
 	if err != nil {
@@ -240,7 +240,7 @@ func (db *DB) Consents(ctx context.Context) ([]agentlog.Agent, error) {
 	return agents, nil
 }
 
-// Permission says which sessions the user lets Continua read.
+// Permission says which sessions the user lets Crossrig read.
 type Permission struct {
 	// Agents has those of which it may read every session.
 	Agents []agentlog.Agent
@@ -273,7 +273,7 @@ func (db *DB) Permission(ctx context.Context) (*Permission, error) {
 	return permission, nil
 }
 
-// MayRead reports whether the user lets Continua read the sessions of any agent in a project, which
+// MayRead reports whether the user lets Crossrig read the sessions of any agent in a project, which
 // ProjectFolder returned.
 func (db *DB) MayRead(ctx context.Context, project string) (bool, error) {
 	return db.MayTell(ctx, repositoryID(db.folders.named(project)))
@@ -290,7 +290,7 @@ func (db *DB) MayReadOf(ctx context.Context, agent agentlog.Agent, project strin
 
 // MayTell is MayRead for the id of a project. What was read stays stored after the user took the
 // permission back, but an agent gets nothing of it. Of joined projects it needs the permission for
-// each. Two copies that Continua joined itself are only one project while it is the same for both.
+// each. Two copies that Crossrig joined itself are only one project while it is the same for both.
 func (db *DB) MayTell(ctx context.Context, id string) (bool, error) {
 	permission, err := db.Permission(ctx)
 	if err != nil {
@@ -305,10 +305,10 @@ func (db *DB) MayTell(ctx context.Context, id string) (bool, error) {
 	}), nil
 }
 
-// allowProject records that the user lets Continua read the sessions of these agents in a project,
+// allowProject records that the user lets Crossrig read the sessions of these agents in a project,
 // beside what it may read already. It is the project that the user was asked about: it is not
 // looked up here, because its folder can be a part of another one by now. It counts for the folders
-// that the user joined with it, and not for a copy that Continua joined itself.
+// that the user joined with it, and not for a copy that Crossrig joined itself.
 func (db *DB) allowProject(ctx context.Context, agents []agentlog.Agent, project string, now int64) error {
 	if project == "" {
 		return ErrNoProject
@@ -371,7 +371,7 @@ func (db *DB) forbidAll(ctx context.Context) error {
 	return db.joinCopies(ctx)
 }
 
-// setConsents records that the user lets Continua read all sessions of these agents and of no
+// setConsents records that the user lets Crossrig read all sessions of these agents and of no
 // others. A permission for one project stays for the others. It
 // changes the settings in the same transaction, before anything is read.
 func (db *DB) setConsents(ctx context.Context, agents []agentlog.Agent, change SettingsChange, now int64) error {

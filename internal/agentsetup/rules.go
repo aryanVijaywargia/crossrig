@@ -20,7 +20,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // Rule is one point of a list in an instruction file that is a double, or that names something
@@ -88,7 +88,7 @@ const (
 	leastWords = 6
 	// mostLabel is how many words a point has that can be the title of those after it.
 	mostLabel = 3
-	// gitFor is how long Continua waits for the answers of Git about all projects.
+	// gitFor is how long Crossrig waits for the answers of Git about all projects.
 	gitFor = 5 * time.Second
 	// mostBuildFiles is for how many files with targets or scripts of a project it looks.
 	mostBuildFiles = 200
@@ -500,7 +500,7 @@ func (f *files) hasOutsideSkills(path string) bool {
 }
 
 // mayStart is false when the project does not have the target, the script or the file that a command
-// starts. It is true when Continua can't tell.
+// starts. It is true when Crossrig can't tell.
 func (f *files) mayStart(text string) bool {
 	if call := makeCall.FindStringSubmatch(text); call != nil {
 		targets := f.targets()

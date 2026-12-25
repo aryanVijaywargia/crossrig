@@ -7,7 +7,7 @@ go.work.sum
 bin/
 !scripts/codingeval/cases/**/bin/
 dist/
-/continua
+/crossrig
 
 # Pages
 node_modules/

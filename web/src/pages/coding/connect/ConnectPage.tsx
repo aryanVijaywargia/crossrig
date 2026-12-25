@@ -23,7 +23,7 @@ import { Purpose } from '../simple';
 import { AGENT_NAMES, LIST, PATHS } from '../words';
 import { AGENTS, commandFor, type ConnectAgent } from './agents';
 
-/** How a coding agent can ask Continua by itself. */
+/** How a coding agent can ask Crossrig by itself. */
 export function ConnectPage() {
   useDocumentTitle('Connect an agent');
   const [agent, setAgent] = useState<ConnectAgent>('claude_code');
@@ -36,7 +36,7 @@ export function ConnectPage() {
         of="connect"
         more="It then looks up by itself what went wrong before, so you need not read these pages."
       >
-        Let your agent ask Continua
+        Let your agent ask Crossrig
       </Purpose>
       <div className="grid items-start gap-3 min-[1417px]:grid-cols-2">
         <div className={STACK}>
@@ -68,15 +68,15 @@ export function ConnectPage() {
               <Fold
                 summary={
                   <span>
-                    If the terminal does not find <Code>continua</Code>, or you use your own{' '}
-                    <Code>CONTINUA_HOME</Code>
+                    If the terminal does not find <Code>crossrig</Code>, or you use your own{' '}
+                    <Code>CROSSRIG_HOME</Code>
                   </span>
                 }
               >
                 <p className="m-0 text-fg-2">
                   Write the full path of the program after <Code>--</Code> in the place of{' '}
-                  <Code>continua</Code>. If you start Continua with your own{' '}
-                  <Code>CONTINUA_HOME</Code>, add <Code>--env CONTINUA_HOME=…</Code> before{' '}
+                  <Code>crossrig</Code>. If you start Crossrig with your own{' '}
+                  <Code>CROSSRIG_HOME</Code>, add <Code>--env CROSSRIG_HOME=…</Code> before{' '}
                   <Code>--</Code>, so that both use the same data.
                 </p>
               </Fold>
@@ -100,7 +100,7 @@ export function ConnectPage() {
                 help={
                   prompts && prompt ? (
                     <>
-                      or <span className="font-mono">{`/mcp__continua__${prompt}`}</span>
+                      or <span className="font-mono">{`/mcp__crossrig__${prompt}`}</span>
                     </>
                   ) : null
                 }
@@ -115,7 +115,7 @@ export function ConnectPage() {
       <div className="grid items-start gap-3 min-[1417px]:grid-cols-2">
         <Group
           isPlain
-          title="When your agent asks Continua by itself"
+          title="When your agent asks Crossrig by itself"
           note="It decides, task by task."
         >
           <Row
@@ -139,11 +139,11 @@ export function ConnectPage() {
           />
           <Row
             title="What it looks up goes to its model"
-            help="Continua itself sends your sessions nowhere, and masks secrets that it knows."
+            help="Crossrig itself sends your sessions nowhere, and masks secrets that it knows."
           />
           <Row
             title="It suggests, and you decide"
-            help="Continua changes a file only when you switch something off in Suggestions, and can bring it back. For all else it tells your agent to wait for your yes, and the approvals of your agent stay as they are."
+            help="Crossrig changes a file only when you switch something off in Suggestions, and can bring it back. For all else it tells your agent to wait for your yes, and the approvals of your agent stay as they are."
           />
           <Row
             title="Test skills on your model, and say yes to a change here"
@@ -199,7 +199,7 @@ const QUESTIONS: ReadonlyArray<{ text: string; prompt?: string }> = [
   { text: 'How did we solve this error before?' },
 ];
 
-/** What Continua may read when the agent asks for the first time. */
+/** What Crossrig may read when the agent asks for the first time. */
 function Permission({ name }: { name: string }) {
   const { data: status } = useCodingStatus();
   const read = (status?.agents ?? [])
@@ -209,7 +209,7 @@ function Permission({ name }: { name: string }) {
     return (
       <Group title="Say yes or no">
         <Text>
-          {name} shows you a question from Continua: may it read the past sessions of this project?
+          {name} shows you a question from Crossrig: may it read the past sessions of this project?
           Without your yes it reads nothing. An agent that cannot show the question sends you to the{' '}
           <SettingsLink />, where you can also take a yes back. A project that you allowed before
           gets no question.
@@ -218,9 +218,9 @@ function Permission({ name }: { name: string }) {
     );
   }
   return (
-    <Group isPlain title="Continua looks at the project">
+    <Group isPlain title="Crossrig looks at the project">
       <Text>
-        You let Continua read the sessions of {LIST.format(read)} already, so it does not ask again.
+        You let Crossrig read the sessions of {LIST.format(read)} already, so it does not ask again.
         To end that, delete all sessions in the <SettingsLink />.
         {read.includes(name) ? null : (
           <>

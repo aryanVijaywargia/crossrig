@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // result is what the output of a call says about a shell command.

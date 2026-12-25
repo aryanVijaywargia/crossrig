@@ -12,11 +12,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/changetest"
-	"github.com/continua-ai/continua/internal/coding/madeup"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/changetest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/madeup"
 )
 
 func TestChanges(t *testing.T) {
@@ -25,7 +25,7 @@ func TestChanges(t *testing.T) {
 	}
 	home := madeup.Home(t, "../../internal/coding/skilltest/testdata")
 	for name, value := range map[string]string{
-		"HOME": home, "CONTINUA_HOME": filepath.Join(home, ".continua"), "CLAUDE_CONFIG_DIR": "", "XDG_CACHE_HOME": "",
+		"HOME": home, "CROSSRIG_HOME": filepath.Join(home, ".crossrig"), "CLAUDE_CONFIG_DIR": "", "XDG_CACHE_HOME": "",
 		"PATH": filepath.Join(home, "bin") + string(filepath.ListSeparator) + os.Getenv("PATH"),
 	} {
 		t.Setenv(name, value)
@@ -43,7 +43,7 @@ func TestChanges(t *testing.T) {
 		return out.String(), err
 	}
 	_, err := run("change_1")
-	require.ErrorContains(t, err, "Continua has no sessions of your coding agents")
+	require.ErrorContains(t, err, "Crossrig has no sessions of your coding agents")
 
 	w := madeup.New(t, home, 4, nil)
 	codex := *w.Change
@@ -87,7 +87,7 @@ func TestChanges(t *testing.T) {
 	}
 	require.NoError(t, db.Close())
 	_, err = run(w.Change.ID())
-	require.ErrorContains(t, err, "Continua found only 2")
+	require.ErrorContains(t, err, "Crossrig found only 2")
 
 	// Small commits take the place of the requests that are missing.
 	for _, message := range []string{"Add a discount to the cart", "Round the price of the cart\n\nTo two digits.", "Show the tax in the cart"} {
@@ -105,7 +105,7 @@ func TestChanges(t *testing.T) {
 	assert.NotContains(t, out, "Round the price")
 	assert.Contains(t, out, "Add a discount to the cart")
 	_, err = run(w.Change.ID(), "--skip", id[1]+",s3", "--skip", "s2")
-	require.ErrorContains(t, err, "Continua found only 2 without those that you leave out")
+	require.ErrorContains(t, err, "Crossrig found only 2 without those that you leave out")
 	_, err = run(w.Change.ID(), "--skip", "abcdef1")
 	require.ErrorContains(t, err, "--skip abcdef1: no request")
 	w.Forget(t, 3)

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/redact"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/redact"
 )
 
 const (
@@ -24,7 +24,7 @@ const (
 	forAll = "For all agents"
 	// notClaude is above the rules that Claude Code leaves out, when there are several others.
 	notClaude = "Not for Claude Code"
-	// maxInstructions is how long a file can be that Continua takes apart. Longer ones are no rules for an agent.
+	// maxInstructions is how long a file can be that Crossrig takes apart. Longer ones are no rules for an agent.
 	maxInstructions = 1 << 20
 	// codexReads is how much of all AGENTS.md files together Codex reads without another setting.
 	codexReads = 32 << 10
@@ -44,7 +44,7 @@ const (
 	SharedByTool SharedState = "tool"
 	// SharedAlready is for one text that all agents read.
 	SharedAlready SharedState = "shared"
-	// SharedOnce is for one that Continua shared, and that has new rules only for Claude Code since.
+	// SharedOnce is for one that Crossrig shared, and that has new rules only for Claude Code since.
 	SharedOnce SharedState = "drifted"
 	// OnlyClaudeFile, OnlySharedFile and TwoFiles say which files have the rules.
 	OnlyClaudeFile SharedState = "only_claude"
@@ -74,7 +74,7 @@ const (
 	BecauseImport  Because = "import"
 	BecauseClaude  Because = "names_claude"
 	BecauseOther   Because = "names_other"
-	// BecauseLearned is for what Continua added after a suggestion about the sessions of Claude Code.
+	// BecauseLearned is for what Crossrig added after a suggestion about the sessions of Claude Code.
 	BecauseLearned Because = "learned"
 )
 
@@ -85,11 +85,11 @@ type SharedRule struct {
 	Section, Text string
 	// InClaude and InShared say which files have it.
 	InClaude, InShared bool
-	// Place is what Continua suggests, and Because why.
+	// Place is what Crossrig suggests, and Because why.
 	Place   Place
 	Because Because
 	IsFixed bool
-	// InDoubt is true when Continua can't tell who the rule is for, so the user has to choose its place.
+	// InDoubt is true when Crossrig can't tell who the rule is for, so the user has to choose its place.
 	InDoubt bool
 	// HasSecret is true for one with a key or a password in it, or a part of one.
 	HasSecret bool
@@ -128,7 +128,7 @@ const (
 // ID is what a choice knows it by. With another rule on a side, it is another one.
 func (s *RuleSides) ID() string { return strings.Join(slices.Concat(s.Claude, s.Shared), "-") }
 
-// Trouble is why Continua does not change the files.
+// Trouble is why Crossrig does not change the files.
 type Trouble string
 
 // The troubles.
@@ -177,9 +177,9 @@ type ShareWith struct {
 	Agents []agentlog.Agent
 	// ClaudeReadsShared is true when the version of Claude Code reads an AGENTS.md without a CLAUDE.md.
 	ClaudeReadsShared bool
-	// Last is the CLAUDE.md that Continua wrote, or nil. A rule that came later may be meant for all.
+	// Last is the CLAUDE.md that Crossrig wrote, or nil. A rule that came later may be meant for all.
 	Last *string
-	// Advice are the lines that Continua added to CLAUDE.md after a suggestion.
+	// Advice are the lines that Crossrig added to CLAUDE.md after a suggestion.
 	Advice []string
 	// Found are the pairs that the user's agent found. Those with a rule that is another one now do not count.
 	Found []RulePair
@@ -256,7 +256,7 @@ func claudeFileOf(project string) string {
 	return file
 }
 
-// read returns the text of an instruction file, or nil without one. A file that Continua can't change is a Trouble.
+// read returns the text of an instruction file, or nil without one. A file that Crossrig can't change is a Trouble.
 func (in *Instructions) read(file string) *string {
 	info, err := os.Lstat(file)
 	if err != nil {
@@ -975,7 +975,7 @@ func hasClaudeFileNear(project string) bool {
 	}
 }
 
-// IsOpen reports whether a rule does not reach all agents that it is for, and Continua can change that.
+// IsOpen reports whether a rule does not reach all agents that it is for, and Crossrig can change that.
 func (in *Instructions) IsOpen() bool {
 	switch in.State {
 	case SharedGone:

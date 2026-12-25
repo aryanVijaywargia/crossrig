@@ -194,7 +194,7 @@ function ToDoList({ setup, toDo }: { setup: SetupChange; toDo: ReturnType<typeof
         <Answer
           more={
             isReading
-              ? 'Continua is still reading your sessions. What no session used shows up here after that.'
+              ? 'Crossrig is still reading your sessions. What no session used shows up here after that.'
               : 'A suggestion shows up here when a problem happens in several sessions, or when something in your setup is broken or never used.'
           }
         >
@@ -216,7 +216,7 @@ function ToDoList({ setup, toDo }: { setup: SetupChange; toDo: ReturnType<typeof
         </Linked>
       ) : isReading && entries.length > 0 ? (
         <p role="status" className="m-0 px-1 text-fg-2">
-          Continua is still reading your sessions, so this list can grow.
+          Crossrig is still reading your sessions, so this list can grow.
         </p>
       ) : null}
       <Noted claims={area ? noted.filter(({ kind }) => KINDS[kind].area === area) : noted} />

@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // history builds the batch of one file step by step.
@@ -298,7 +298,7 @@ func TestSessions_Cost(t *testing.T) {
 	}
 	check()
 
-	// The costs and the totals of another version, as after an update of Continua.
+	// The costs and the totals of another version, as after an update of Crossrig.
 	before, err := db.Sessions(ctx, &SessionQuery{Limit: 1})
 	require.NoError(t, err)
 	for _, change := range []string{"price_version = 0", "totals_version = 1"} {
@@ -678,7 +678,7 @@ func TestSteps_StillRunning(t *testing.T) {
 	}
 }
 
-// A session is live while the agent adds records to it, whenever Continua read the file.
+// A session is live while the agent adds records to it, whenever Crossrig read the file.
 func TestSessions_Live(t *testing.T) {
 	db := openTestDB(t)
 	store(t, db, mainFile("now"), &newHistory("/home/dev/shop", time.Now()).prompt("a").answer(1).Batch)

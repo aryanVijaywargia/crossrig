@@ -391,7 +391,7 @@ type History interface {
 	// error says what else could not be read.
 	Files(all bool) ([]File, error)
 	// Count returns how many files Files would list, and their size. It opens none of them, so
-	// it can be called before the user lets Continua read them.
+	// it can be called before the user lets Crossrig read them.
 	Count() (files int, bytes int64)
 	// Where returns the folder in which the session of a file started, or "" when the file does not
 	// say it yet, also when it has only a copy of another session so far. It reads only the start of

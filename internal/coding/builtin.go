@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // builtInSkills came with the agent, so the user added none of them. The histories do not say
@@ -23,7 +23,7 @@ var builtInSkills = map[agentlog.Agent][]string{
 }
 
 // ofTheApp starts the names of the skills that the Claude app gives to Claude Code. They come from the app or from the
-// account of the user, and have no file that Continua could read or change.
+// account of the user, and have no file that Crossrig could read or change.
 var ofTheApp = []string{"anthropic-skills:", "visualize:"}
 
 func (e *extensionOf) isBuiltIn() bool {

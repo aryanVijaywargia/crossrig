@@ -1,4 +1,4 @@
-// Package changetest tests a line that Continua added to the instructions of an agent, with earlier tasks of the same
+// Package changetest tests a line that Crossrig added to the instructions of an agent, with earlier tasks of the same
 // project: requests of the person that can run again, and else small commits, whose text is the request then. Each one runs
 // with the line and without it, in a locked copy of the project as it was before the task. It asks two things: did the
 // problem that the line is for get smaller, and do the tasks still work? The rule is verdict.Change, and one run is that of
@@ -22,15 +22,15 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
-// FolderName is the folder of these tests in that of Continua. It has a folder for each change.
+// FolderName is the folder of these tests in that of Crossrig. It has a folder for each change.
 const FolderName = skillsuite.ChangesFolder
 
 // ErrNoTest is for a change that can't be tested. The text after it says why, for the person.
@@ -184,7 +184,7 @@ func Look(ctx context.Context, db *coding.DB, place *Place, change *coding.Setup
 		}
 	}
 	if n := len(offer.Requests); n < verdict.FewestRequests {
-		return nil, fmt.Errorf("%w: a test needs %d earlier tasks of this project: small commits that changed code, or requests that changed files, used nothing but the project, and ended with a passed test, build or lint. Continua found %s", ErrNoTest, verdict.FewestRequests, offer.count())
+		return nil, fmt.Errorf("%w: a test needs %d earlier tasks of this project: small commits that changed code, or requests that changed files, used nothing but the project, and ended with a passed test, build or lint. Crossrig found %s", ErrNoTest, verdict.FewestRequests, offer.count())
 	}
 	offer.Faults = slices.DeleteFunc(slices.Clone(past.Faults), func(f coding.Fault) bool { return !f.CanCount(change.Project) })
 	offer.Unseen = offer.unseen(past)
@@ -297,11 +297,11 @@ func (o *Offer) count() string {
 func CanTest(ctx context.Context, db *coding.DB, place *Place, change *coding.SetupChange) error {
 	switch {
 	case change.Kind != answers.KindAdvice:
-		return fmt.Errorf("%w: only a line that Continua added to CLAUDE.md can be tested so far", ErrNoTest)
-	case change.State != coding.SetupOff || change.Edit == nil: // SetupOff is for each change that Continua made and did not undo.
+		return fmt.Errorf("%w: only a line that Crossrig added to CLAUDE.md can be tested so far", ErrNoTest)
+	case change.State != coding.SetupOff || change.Edit == nil: // SetupOff is for each change that Crossrig made and did not undo.
 		return fmt.Errorf("%w: you took it back", ErrNoTest)
 	case change.Agent != agentlog.ClaudeCode:
-		return fmt.Errorf("%w: this line is for %s, and Continua can run only Claude Code in a test so far", ErrNoTest, change.Agent.Name())
+		return fmt.Errorf("%w: this line is for %s, and Crossrig can run only Claude Code in a test so far", ErrNoTest, change.Agent.Name())
 	case change.Project == "":
 		return fmt.Errorf("%w: this line is for all your projects, and a test can only leave out a line of one project", ErrNoTest)
 	case change.Edit.IsUndone(): // Somebody took it out in the file, or wrote it anew.
@@ -317,7 +317,7 @@ func CanTest(ctx context.Context, db *coding.DB, place *Place, change *coding.Se
 	}
 	hasCheck, err := db.HasPassedCheck(ctx, change)
 	if err == nil && !hasCheck {
-		err = fmt.Errorf("%w: a run is right when a test, build or lint passed, and Continua can't see one that passed in the earlier sessions of this project", ErrNoTest)
+		err = fmt.Errorf("%w: a run is right when a test, build or lint passed, and Crossrig can't see one that passed in the earlier sessions of this project", ErrNoTest)
 	}
 	return err
 }
@@ -335,7 +335,7 @@ type Test struct {
 	Works func(ctx context.Context, job *skilltest.Job) error
 	// Claude is the program of Claude Code.
 	Claude string
-	// Folder is that of this test in the data of Continua.
+	// Folder is that of this test in the data of Crossrig.
 	Folder string
 	// Runs is the folder of the copies, in the home folder.
 	Runs   string
@@ -375,4 +375,4 @@ func (t *Test) line() string { return lineOf(t.Change) }
 func lineOf(change *coding.SetupChange) string { return strings.Join(strings.Fields(change.Name), " ") }
 
 // Command does the test of a change, or shows what it came to.
-func Command(change *coding.SetupChange) string { return "continua changes test " + change.ID() }
+func Command(change *coding.SetupChange) string { return "crossrig changes test " + change.ID() }

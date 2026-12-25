@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 const maxCodingSetupIDs = 1000

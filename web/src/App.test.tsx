@@ -80,7 +80,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The server did not accept that token.');
-    expect(window.sessionStorage.getItem('continua_access_token')).toBeNull();
+    expect(window.sessionStorage.getItem('crossrig_access_token')).toBeNull();
 
     const before = requests.length;
     await user.type(screen.getByLabelText('Access token'), SERVER_TOKEN);

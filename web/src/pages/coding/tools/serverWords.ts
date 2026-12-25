@@ -18,7 +18,7 @@ export interface Server {
   claims: readonly CodingClaim[];
   /** The agents that load it and never used it. The person can switch it off for them. */
   idleFor: readonly CodingAgentId[];
-  /** What switches it off, when Continua can do that: the request, and what it changes in which file. */
+  /** What switches it off, when Crossrig can do that: the request, and what it changes in which file. */
   off?: { change: string; request: CodingSetupRequest };
 }
 

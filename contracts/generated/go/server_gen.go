@@ -233,7 +233,7 @@ const (
 // Defines values for CodingHelperKeySource.
 const (
 	CodingHelperKeySourceAgent    CodingHelperKeySource = "agent"
-	CodingHelperKeySourceContinua CodingHelperKeySource = "continua"
+	CodingHelperKeySourceCrossrig CodingHelperKeySource = "crossrig"
 )
 
 // Defines values for CodingHelperPays.
@@ -598,7 +598,7 @@ type CodingActivity struct {
 
 	// NewModels The models that answered for the first time in these slots, in the projects and with the
 	// agents and machines of the filters. When the slots begin with the first session that
-	// Continua knows, that is every model.
+	// Crossrig knows, that is every model.
 	NewModels []CodingModelUse `json:"new_models"`
 
 	// Series One for each value of `split`, the one with the most sessions first
@@ -623,7 +623,7 @@ type CodingActivity struct {
 // a model, the tokens and the cost are those of its own answers. For a kind of problem they are
 // those of the whole sessions that have it, and sessions without a problem are in no series.
 type CodingActivitySeries struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent *CodingAgentId `json:"agent,omitempty"`
 	Model *string        `json:"model,omitempty"`
 
@@ -683,7 +683,7 @@ type CodingActivityValues struct {
 
 // CodingAgentHealth defines model for CodingAgentHealth.
 type CodingAgentHealth struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
 	// FilesFailed Files that could not be opened or read to the end
@@ -700,12 +700,12 @@ type CodingAgentHealth struct {
 	Versions []CodingAgentVersion `json:"versions"`
 }
 
-// CodingAgentId A coding agent whose session histories Continua can read
+// CodingAgentId A coding agent whose session histories Crossrig can read
 type CodingAgentId string
 
 // CodingAgentPart defines model for CodingAgentPart.
 type CodingAgentPart struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
 	// Totals What some sessions add up to in the period
@@ -714,13 +714,13 @@ type CodingAgentPart struct {
 
 // CodingAgentSource defines model for CodingAgentSource.
 type CodingAgentSource struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
 	// Bytes The size of these files together
 	Bytes int64 `json:"bytes"`
 
-	// Consented Whether the user lets Continua read this agent
+	// Consented Whether the user lets Crossrig read this agent
 	Consented bool `json:"consented"`
 
 	// DeletesAfterDays After how many days the agent deletes its own history by default. Absent when it
@@ -893,10 +893,10 @@ type CodingCheckout struct {
 
 // CodingClaim defines model for CodingClaim.
 type CodingClaim struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
-	// CanAdd Whether `add_advice` can write `change` into that file. It can't when Continua does not
+	// CanAdd Whether `add_advice` can write `change` into that file. It can't when Crossrig does not
 	// know the folder of the project or may not read it, for chats without a project, when
 	// `change` is a task and no line, so that `where` is absent, when the file is a link to
 	// another place, and when it has the line already.
@@ -984,7 +984,7 @@ type CodingClaim struct {
 	StillTrue CodingClaimStillTrue `json:"still_true"`
 
 	// SwitchOff How `switch_off_servers` switches off the MCP server that a claim is about. Only in the list
-	// of claims, and absent when Continua can't do it, such as for a server of a plugin or of a
+	// of claims, and absent when Crossrig can't do it, such as for a server of a plugin or of a
 	// claude.ai account, or when it is not sure which server it was.
 	SwitchOff *CodingServerOff `json:"switch_off,omitempty"`
 
@@ -1062,7 +1062,7 @@ type CodingClaimKind string
 type CodingClaimList struct {
 	Claims []CodingClaim `json:"claims"`
 
-	// Outdated True when the agents did something since Continua last searched all sessions. The list is
+	// Outdated True when the agents did something since Crossrig last searched all sessions. The list is
 	// from before that, and the server searches again on its own, so ask again after some seconds.
 	Outdated bool `json:"outdated"`
 
@@ -1072,14 +1072,14 @@ type CodingClaimList struct {
 
 // CodingCleanUp defines model for CodingCleanUp.
 type CodingCleanUp struct {
-	// Done What the user switched off with Continua or keeps, the last first. It also has what they
-	// switched off in a project that Continua may not read any more.
+	// Done What the user switched off with Crossrig or keeps, the last first. It also has what they
+	// switched off in a project that Crossrig may not read any more.
 	Done []CodingSetupItem `json:"done"`
 
 	// Items What can go
 	Items []CodingSetupItem `json:"items"`
 
-	// Reading True while Continua has not read all sessions. It does not say what is unused then.
+	// Reading True while Crossrig has not read all sessions. It does not say what is unused then.
 	Reading bool `json:"reading"`
 }
 
@@ -1242,7 +1242,7 @@ type CodingDraftKind string
 
 // CodingEffect defines model for CodingEffect.
 type CodingEffect struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 	At    time.Time     `json:"at"`
 
@@ -1334,7 +1334,7 @@ type CodingEffects struct {
 	Advice  *string        `json:"advice,omitempty"`
 	Changes []CodingEffect `json:"changes"`
 
-	// Outdated True when the agents did something since Continua last searched all sessions. The numbers of
+	// Outdated True when the agents did something since Crossrig last searched all sessions. The numbers of
 	// the suggestions are from before that, and the server searches again on its own, so ask again
 	// after some seconds.
 	Outdated bool `json:"outdated"`
@@ -1402,7 +1402,7 @@ type CodingExtensionList struct {
 
 // CodingExtensionUse defines model for CodingExtensionUse.
 type CodingExtensionUse struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 	Model *string       `json:"model,omitempty"`
 	Uses  int           `json:"uses"`
@@ -1500,7 +1500,7 @@ type CodingFailingCommand struct {
 // All kinds but `unmarked_failures` are made of commands or requests, so they are missing
 // while that text is hidden or after it is deleted.
 type CodingFinding struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent  CodingAgentId `json:"agent"`
 	Change *CodingChange `json:"change,omitempty"`
 
@@ -1599,7 +1599,7 @@ type CodingFindingKind string
 type CodingFindingList struct {
 	Findings []CodingFinding `json:"findings"`
 
-	// Outdated True when the agents did something since Continua last searched all sessions. The list is
+	// Outdated True when the agents did something since Crossrig last searched all sessions. The list is
 	// from before that, and the server searches again on its own, so ask again after some seconds.
 	Outdated bool `json:"outdated"`
 }
@@ -1626,10 +1626,10 @@ type CodingHelper struct {
 	// decides what a run costs. Absent when the agent talks to its provider.
 	Address *string `json:"address,omitempty"`
 
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
-	// KeyLast4 The end of the key that Continua has stored, also when the agent does not use it
+	// KeyLast4 The end of the key that Crossrig has stored, also when the agent does not use it
 	KeyLast4 *string `json:"key_last4,omitempty"`
 
 	// KeySource Who has the API key. Only with `api_key`.
@@ -1648,7 +1648,7 @@ type CodingHelper struct {
 
 	// State - `ready`: it is signed in, or has an API key
 	// - `signed_out`: it is installed and has neither
-	// - `missing`: Continua does not find its program
+	// - `missing`: Crossrig does not find its program
 	State CodingHelperState `json:"state"`
 }
 
@@ -1661,7 +1661,7 @@ type CodingHelperPays string
 
 // CodingHelperState - `ready`: it is signed in, or has an API key
 // - `signed_out`: it is installed and has neither
-// - `missing`: Continua does not find its program
+// - `missing`: Crossrig does not find its program
 type CodingHelperState string
 
 // CodingHelperKey defines model for CodingHelperKey.
@@ -1757,7 +1757,7 @@ type CodingMatchList struct {
 
 // CodingMissedList defines model for CodingMissedList.
 type CodingMissedList struct {
-	// Looked How many requests Continua compared with the skill
+	// Looked How many requests Crossrig compared with the skill
 	Looked   int                   `json:"looked"`
 	Requests []CodingMissedRequest `json:"requests"`
 }
@@ -1826,7 +1826,7 @@ type CodingOverview struct {
 	// old.
 	Previous *CodingPreviousTotals `json:"previous,omitempty"`
 
-	// ReadUpTo The time of the newest step that Continua has read. Absent without one.
+	// ReadUpTo The time of the newest step that Crossrig has read. Absent without one.
 	ReadUpTo *time.Time `json:"read_up_to,omitempty"`
 	Spent    struct {
 		// ByPurpose What the tokens were for, always with all purposes. They add up to `tokens`, and
@@ -2000,7 +2000,7 @@ type CodingPurposePartPurpose string
 
 // CodingRepair defines model for CodingRepair.
 type CodingRepair struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
 	// Claim The id of the claim that asks for a line or a new skill
@@ -2237,7 +2237,7 @@ type CodingRulePair struct {
 	Claude []string `json:"claude"`
 
 	// Found What an agent says about them: nobody can follow both (`against`), or one is enough (`same`). Absent when
-	// Continua found them, because they have nearly the same words.
+	// Crossrig found them, because they have nearly the same words.
 	Found *CodingRulePairFound `json:"found,omitempty"`
 	Id    string               `json:"id"`
 
@@ -2253,7 +2253,7 @@ type CodingRulePair struct {
 }
 
 // CodingRulePairFound What an agent says about them: nobody can follow both (`against`), or one is enough (`same`). Absent when
-// Continua found them, because they have nearly the same words.
+// Crossrig found them, because they have nearly the same words.
 type CodingRulePairFound string
 
 // CodingRulePairMore The side that also asks for something that the other one leaves out, when the agent says so. With `both`, each
@@ -2303,13 +2303,13 @@ type CodingSameProject struct {
 }
 
 // CodingServerOff How `switch_off_servers` switches off the MCP server that a claim is about. Only in the list
-// of claims, and absent when Continua can't do it, such as for a server of a plugin or of a
+// of claims, and absent when Crossrig can't do it, such as for a server of a plugin or of a
 // claude.ai account, or when it is not sure which server it was.
 type CodingServerOff struct {
 	// AllProjects True when the server goes from all projects, and false when only from that of the claim
 	AllProjects bool `json:"all_projects"`
 
-	// Change What Continua changes, in one or two sentences
+	// Change What Crossrig changes, in one or two sentences
 	Change string `json:"change"`
 }
 
@@ -2317,7 +2317,7 @@ type CodingServerOff struct {
 // field says otherwise, and leave out what the session inherited: the copies at its start
 // count in the session that owns them. So the sum over all sessions counts nothing twice.
 type CodingSession struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
 	// AgentVersion The newest agent version in the session
@@ -2373,7 +2373,7 @@ type CodingSession struct {
 	// RequestCount The prompts of the user
 	RequestCount int `json:"request_count"`
 
-	// SourceMissing True when the agent's own main history file is gone. What Continua has read of it
+	// SourceMissing True when the agent's own main history file is gone. What Crossrig has read of it
 	// stays.
 	SourceMissing *bool `json:"source_missing,omitempty"`
 
@@ -2457,7 +2457,7 @@ type CodingSessionUse struct {
 // tools, models, skills, servers and subagent types are no private text; they stay until
 // the session is deleted.
 type CodingSettings struct {
-	// HideText True when Continua stores no private text. False by default, because the data never
+	// HideText True when Crossrig stores no private text. False by default, because the data never
 	// leaves this machine.
 	HideText bool `json:"hide_text"`
 
@@ -2480,25 +2480,25 @@ type CodingSettingsUpdate struct {
 type CodingSettingsUpdateKeepTextDays int
 
 // CodingSetupItem A skill, an MCP server, a plugin with all that it has, or a rule of an instruction file. An item of `items` has a `change`
-// when Continua can switch it off, or else `by_hand`. One of `done` has a `state`. An
-// `advice` is a sentence that Continua wrote into an instruction file, and `shared_rules` and
+// when Crossrig can switch it off, or else `by_hand`. One of `done` has a `state`. An
+// `advice` is a sentence that Crossrig wrote into an instruction file, and `shared_rules` and
 // `shared_skills` are the rules and the skills of a project that it shared between the agents. These are only in
 // `done`.
 type CodingSetupItem struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
-	// Answers The ids of the suggestions that this change of Continua answered, without `claim_` in front. With an undo of the
+	// Answers The ids of the suggestions that this change of Crossrig answered, without `claim_` in front. With an undo of the
 	// change they are open again
 	Answers *[]string `json:"answers,omitempty"`
 
 	// At When the user decided
 	At *time.Time `json:"at,omitempty"`
 
-	// ByHand What the user can do when Continua does not change it
+	// ByHand What the user can do when Crossrig does not change it
 	ByHand *string `json:"by_hand,omitempty"`
 
-	// Change What Continua changes after a yes
+	// Change What Crossrig changes after a yes
 	Change *string `json:"change,omitempty"`
 
 	// File The path of the file that `change` is about, with `~` for the home folder
@@ -2553,7 +2553,7 @@ type CodingSetupRequest struct {
 	// `switch_off_servers`, and the ids of claims or findings for `add_advice`.
 	Ids []string `json:"ids"`
 
-	// Shown For `add_advice`, the `change` that the person saw. Continua adds nothing when the text
+	// Shown For `add_advice`, the `change` that the person saw. Crossrig adds nothing when the text
 	// is another one since.
 	Shown *string `json:"shown,omitempty"`
 }
@@ -2583,7 +2583,7 @@ type CodingSetupResults struct {
 
 // CodingSharedAgent defines model for CodingSharedAgent.
 type CodingSharedAgent struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent      CodingAgentId `json:"agent"`
 	LastUsedAt time.Time     `json:"last_used_at"`
 	Sessions   int           `json:"sessions"`
@@ -2593,7 +2593,7 @@ type CodingSharedAgent struct {
 type CodingSharedChange struct {
 	Action CodingSharedChangeAction `json:"action"`
 
-	// Choices What the user chose. The rest stays as Continua suggests.
+	// Choices What the user chose. The rest stays as Crossrig suggests.
 	Choices *CodingSharedChoices `json:"choices,omitempty"`
 
 	// SkillPicks Which one stays of a skill that `differs`, by its name
@@ -2612,7 +2612,7 @@ type CodingSharedChangeAction string
 // CodingSharedChangeSkillPicks defines model for CodingSharedChange.SkillPicks.
 type CodingSharedChangeSkillPicks string
 
-// CodingSharedChoices What the user chose. The rest stays as Continua suggests.
+// CodingSharedChoices What the user chose. The rest stays as Crossrig suggests.
 type CodingSharedChoices struct {
 	// Picks By the id of a pair
 	Picks *map[string]CodingRulePick `json:"picks,omitempty"`
@@ -2635,7 +2635,7 @@ type CodingSharedFile struct {
 	Path string `json:"path"`
 }
 
-// CodingSharedNearby More rules that Continua does not share, and what to know before
+// CodingSharedNearby More rules that Crossrig does not share, and what to know before
 type CodingSharedNearby struct {
 	// ClaudeServers The names of the MCP servers of the project that Codex does not have, when it works there
 	ClaudeServers []string `json:"claude_servers"`
@@ -2655,7 +2655,7 @@ type CodingSharedNearby struct {
 	// HookFiles The settings with these hooks, from the folder of the project
 	HookFiles []string `json:"hook_files"`
 
-	// Hooks How many hooks Claude Code has in the project when Codex works there too and has none. Continua does not copy a hook.
+	// Hooks How many hooks Claude Code has in the project when Codex works there too and has none. Crossrig does not copy a hook.
 	Hooks int `json:"hooks"`
 
 	// OnlyHere True when Git ignores CLAUDE.md and not AGENTS.md, so that others would see what moves
@@ -2701,14 +2701,14 @@ type CodingSharedPlan struct {
 type CodingSharedRule struct {
 	// Because Why it has its place: it has a key in it (`secret`), a program keeps it up to date (`managed`), it loads another
 	// file (`import`), it names something of Claude Code (`names_claude`) or of another agent (`names_other`), or
-	// Continua added it after a suggestion about Claude Code (`learned`)
+	// Crossrig added it after a suggestion about Claude Code (`learned`)
 	Because *CodingSharedRuleBecause `json:"because,omitempty"`
 	Id      string                   `json:"id"`
 
 	// InClaude True when Claude Code gets it
 	InClaude bool `json:"in_claude"`
 
-	// InDoubt True when Continua can't tell who the rule is for, for example because only a part of a list names an agent. The
+	// InDoubt True when Crossrig can't tell who the rule is for, for example because only a part of a list names an agent. The
 	// user has to choose its place before the files are saved.
 	InDoubt bool `json:"in_doubt"`
 
@@ -2730,10 +2730,10 @@ type CodingSharedRule struct {
 
 // CodingSharedRuleBecause Why it has its place: it has a key in it (`secret`), a program keeps it up to date (`managed`), it loads another
 // file (`import`), it names something of Claude Code (`names_claude`) or of another agent (`names_other`), or
-// Continua added it after a suggestion about Claude Code (`learned`)
+// Crossrig added it after a suggestion about Claude Code (`learned`)
 type CodingSharedRuleBecause string
 
-// CodingSharedSaved The last time that Continua shared the rules
+// CodingSharedSaved The last time that Crossrig shared the rules
 type CodingSharedSaved struct {
 	At time.Time `json:"at"`
 
@@ -2755,21 +2755,21 @@ type CodingSharedSetup struct {
 	// Compared Whether an agent looked for rules that do not fit together
 	Compared *CodingComparedRules `json:"compared,omitempty"`
 
-	// HasOpenRules True when Continua suggests to share the rules
+	// HasOpenRules True when Crossrig suggests to share the rules
 	HasOpenRules bool `json:"has_open_rules"`
 
-	// IsOpen True when Continua suggests to share something here
+	// IsOpen True when Crossrig suggests to share something here
 	IsOpen bool `json:"is_open"`
 
 	// Kept The id of the change with which the user left the files as they are
 	Kept *string `json:"kept,omitempty"`
 
-	// Nearby More rules that Continua does not share, and what to know before
+	// Nearby More rules that Crossrig does not share, and what to know before
 	Nearby     *CodingSharedNearby `json:"nearby,omitempty"`
 	OnlyClaude int                 `json:"only_claude"`
 	OnlyOthers int                 `json:"only_others"`
 
-	// OpenSkills How many skills Continua suggests to share
+	// OpenSkills How many skills Crossrig suggests to share
 	OpenSkills int `json:"open_skills"`
 
 	// OthersName The heading for rules that are not for Claude Code
@@ -2784,18 +2784,18 @@ type CodingSharedSetup struct {
 	Repository CodingRepository    `json:"repository"`
 	Rules      *[]CodingSharedRule `json:"rules,omitempty"`
 
-	// Saved The last time that Continua shared the rules
+	// Saved The last time that Crossrig shared the rules
 	Saved *CodingSharedSaved `json:"saved,omitempty"`
 
 	// Skills The skills of the project. Claude Code reads `.claude/skills`, and the other agents read `.agents/skills`. Codex
-	// reads `.codex/skills` too, and shows two skills with one name. Continua
+	// reads `.codex/skills` too, and shows two skills with one name. Crossrig
 	// gives a skill to all of them with a link from one folder to the other, so its files stay where they are.
 	Skills *CodingSharedSkills `json:"skills,omitempty"`
 
 	// State - `no_rules`: the project has no file with rules, but skills
-	// - `tool`: another tool, `tool`, writes the files for all agents, so Continua leaves them alone
+	// - `tool`: another tool, `tool`, writes the files for all agents, so Crossrig leaves them alone
 	// - `shared`: all agents read the same rules, except for those that are only for Claude Code
-	// - `drifted`: Continua shared the rules, and new ones reach only Claude Code since
+	// - `drifted`: Crossrig shared the rules, and new ones reach only Claude Code since
 	// - `only_claude`: the rules are in CLAUDE.md, which other agents do not read
 	// - `only_shared`: they are in AGENTS.md, which this Claude Code does not read
 	// - `two_files`: both files are there, and nothing connects them
@@ -2803,24 +2803,24 @@ type CodingSharedSetup struct {
 	State CodingSharedSetupState `json:"state"`
 	Tool  *string                `json:"tool,omitempty"`
 
-	// Trouble Why Continua does not change the files: Codex reads an AGENTS.override.md in the place of AGENTS.md
-	// (`override`), a file is a link (`link`), has a form that Continua cannot take apart safely (`form`), or has a key
+	// Trouble Why Crossrig does not change the files: Codex reads an AGENTS.override.md in the place of AGENTS.md
+	// (`override`), a file is a link (`link`), has a form that Crossrig cannot take apart safely (`form`), or has a key
 	// or a password in a heading (`secret`)
 	Trouble *CodingSharedSetupTrouble `json:"trouble,omitempty"`
 }
 
 // CodingSharedSetupState - `no_rules`: the project has no file with rules, but skills
-// - `tool`: another tool, `tool`, writes the files for all agents, so Continua leaves them alone
+// - `tool`: another tool, `tool`, writes the files for all agents, so Crossrig leaves them alone
 // - `shared`: all agents read the same rules, except for those that are only for Claude Code
-// - `drifted`: Continua shared the rules, and new ones reach only Claude Code since
+// - `drifted`: Crossrig shared the rules, and new ones reach only Claude Code since
 // - `only_claude`: the rules are in CLAUDE.md, which other agents do not read
 // - `only_shared`: they are in AGENTS.md, which this Claude Code does not read
 // - `two_files`: both files are there, and nothing connects them
 // - `gone`: CLAUDE.md loads an AGENTS.md that is not there
 type CodingSharedSetupState string
 
-// CodingSharedSetupTrouble Why Continua does not change the files: Codex reads an AGENTS.override.md in the place of AGENTS.md
-// (`override`), a file is a link (`link`), has a form that Continua cannot take apart safely (`form`), or has a key
+// CodingSharedSetupTrouble Why Crossrig does not change the files: Codex reads an AGENTS.override.md in the place of AGENTS.md
+// (`override`), a file is a link (`link`), has a form that Crossrig cannot take apart safely (`form`), or has a key
 // or a password in a heading (`secret`)
 type CodingSharedSetupTrouble string
 
@@ -2838,7 +2838,7 @@ type CodingSharedSkill struct {
 	// subagent (`subagent`), Claude Code fills in a part of its text (`arguments`), it has no name or no description
 	// (`head`), only the user may start it, and the agents would not agree about that (`only_user`), its place in the
 	// other folder is taken (`taken`), another skill has its name (`same_name`), a link leads out of the project
-	// (`link`), Continua could not bring back either of two folders (`by_hand`), the settings of an agent switch it
+	// (`link`), Crossrig could not bring back either of two folders (`by_hand`), the settings of an agent switch it
 	// off, forbid it or ask before it starts (`off`), or Codex has one with this name already, in `.codex/skills`
 	// (`in_codex`) or for all projects (`in_home`), or it is only in `.codex/skills`, which Antigravity does not
 	// read, and that agent works here too (`codex_folder`)
@@ -2861,7 +2861,7 @@ type CodingSharedSkill struct {
 	// - `alone`: only one side has it
 	// - `copied`: both sides have the same files, two times
 	// - `differs`: both sides have it, with other files. The user picks one.
-	// - `stays`: Continua does not share it, see `because`
+	// - `stays`: Crossrig does not share it, see `because`
 	State CodingSharedSkillState `json:"state"`
 
 	// Texts The two SKILL.md of a skill that `differs`. Keys and passwords are masked.
@@ -2872,7 +2872,7 @@ type CodingSharedSkill struct {
 // subagent (`subagent`), Claude Code fills in a part of its text (`arguments`), it has no name or no description
 // (`head`), only the user may start it, and the agents would not agree about that (`only_user`), its place in the
 // other folder is taken (`taken`), another skill has its name (`same_name`), a link leads out of the project
-// (`link`), Continua could not bring back either of two folders (`by_hand`), the settings of an agent switch it
+// (`link`), Crossrig could not bring back either of two folders (`by_hand`), the settings of an agent switch it
 // off, forbid it or ask before it starts (`off`), or Codex has one with this name already, in `.codex/skills`
 // (`in_codex`) or for all projects (`in_home`), or it is only in `.codex/skills`, which Antigravity does not
 // read, and that agent works here too (`codex_folder`)
@@ -2882,12 +2882,12 @@ type CodingSharedSkillBecause string
 // - `alone`: only one side has it
 // - `copied`: both sides have the same files, two times
 // - `differs`: both sides have it, with other files. The user picks one.
-// - `stays`: Continua does not share it, see `because`
+// - `stays`: Crossrig does not share it, see `because`
 type CodingSharedSkillState string
 
 // CodingSharedSkillTexts The two SKILL.md of a skill that `differs`. Keys and passwords are masked.
 type CodingSharedSkillTexts struct {
-	// CanTakeClaude False when Continua could not bring the other one back, for example because it has a picture in it
+	// CanTakeClaude False when Crossrig could not bring the other one back, for example because it has a picture in it
 	CanTakeClaude bool   `json:"can_take_claude"`
 	CanTakeShared bool   `json:"can_take_shared"`
 	Claude        string `json:"claude"`
@@ -2895,7 +2895,7 @@ type CodingSharedSkillTexts struct {
 }
 
 // CodingSharedSkills The skills of the project. Claude Code reads `.claude/skills`, and the other agents read `.agents/skills`. Codex
-// reads `.codex/skills` too, and shows two skills with one name. Continua
+// reads `.codex/skills` too, and shows two skills with one name. Crossrig
 // gives a skill to all of them with a link from one folder to the other, so its files stay where they are.
 type CodingSharedSkills struct {
 	// IgnoredByGit Those of the folders with skills that Git ignores, such as `.claude/skills`. A link to one of them from another
@@ -2906,7 +2906,7 @@ type CodingSharedSkills struct {
 	// Kept The id of the change with which the user left some skills with their agents
 	Kept *string `json:"kept,omitempty"`
 
-	// Saved The last time that Continua shared the rules
+	// Saved The last time that Crossrig shared the rules
 	Saved *CodingSharedSaved `json:"saved,omitempty"`
 
 	// Token Stands for the skills as they are now. `share_skills` needs it.
@@ -2929,13 +2929,13 @@ type CodingSinceChange struct {
 
 // CodingSkillAdvice A skill. The same name in several agents is one.
 type CodingSkillAdvice struct {
-	// CanTest False when Continua can't test it yet, such as a skill of a plugin or of Codex
+	// CanTest False when Crossrig can't test it yet, such as a skill of a plugin or of Codex
 	CanTest bool `json:"can_test"`
 
 	// CleanUp True when `PUT /api/coding/clean-up` can switch it off
 	CleanUp bool `json:"clean_up"`
 
-	// Facts What Continua knows about it. The first one is the reason for the group.
+	// Facts What Crossrig knows about it. The first one is the reason for the group.
 	Facts []CodingSkillFact `json:"facts"`
 
 	// Files Where it is. A skill of a plugin has none.
@@ -2953,7 +2953,7 @@ type CodingSkillAdvice struct {
 	Name      string `json:"name"`
 
 	// OffFiles The paths of the files that `switch_off_skills` changes for it, with `~` for the home folder. Absent when
-	// Continua can't switch it off.
+	// Crossrig can't switch it off.
 	OffFiles *[]string `json:"off_files,omitempty"`
 
 	// Origin Where a skill comes from. The same name in several places is one skill: the user's own skills go
@@ -2964,7 +2964,7 @@ type CodingSkillAdvice struct {
 	Seen []CodingSkillSeen `json:"seen"`
 
 	// StartTokens About how many tokens its name and description take at the start of each session that has it.
-	// Continua counts them in the file, with 4 bytes for a token, and counts only the name when the last
+	// Crossrig counts them in the file, with 4 bytes for a token, and counts only the name when the last
 	// sessions showed the agent no more. Absent for a skill of a plugin, and for one that only the user can
 	// start.
 	StartTokens *int `json:"start_tokens,omitempty"`
@@ -2981,7 +2981,7 @@ type CodingSkillAdviceGroup string
 
 // CodingSkillFact defines model for CodingSkillFact.
 type CodingSkillFact struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
 	// Do What the user can do. Absent when there is nothing to do.
@@ -3042,7 +3042,7 @@ type CodingSkillList struct {
 	// switched off
 	OtherTests []string `json:"other_tests"`
 
-	// Reading True while Continua has not read all sessions. It does not say what is unused then.
+	// Reading True while Crossrig has not read all sessions. It does not say what is unused then.
 	Reading bool                `json:"reading"`
 	Skills  []CodingSkillAdvice `json:"skills"`
 }
@@ -3091,7 +3091,7 @@ type CodingSkillRequestCount struct {
 
 // CodingSkillSeen defines model for CodingSkillSeen.
 type CodingSkillSeen struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
 	// ByAgent In how many sessions the agent opened it itself
@@ -3252,7 +3252,7 @@ type CodingSkillTestResult struct {
 
 // CodingSkillUse defines model for CodingSkillUse.
 type CodingSkillUse struct {
-	// Agent A coding agent whose session histories Continua can read
+	// Agent A coding agent whose session histories Crossrig can read
 	Agent CodingAgentId `json:"agent"`
 
 	// ByAgent In how many sessions the agent opened it itself
@@ -3347,7 +3347,7 @@ type CodingStatus struct {
 	Import  *CodingImport       `json:"import,omitempty"`
 	Message *string             `json:"message,omitempty"`
 
-	// Projects The projects whose sessions the user let Continua read in a check-up, when it may not
+	// Projects The projects whose sessions the user let Crossrig read in a check-up, when it may not
 	// read all sessions of an agent. A consent for all sessions of an agent takes their
 	// place for that agent. Absent without one.
 	Projects *[]CodingRepository `json:"projects,omitempty"`
@@ -3505,7 +3505,7 @@ type CodingText struct {
 	// Masked How many secrets were replaced before the text was stored
 	Masked *int `json:"masked,omitempty"`
 
-	// OriginalBytes The size before Continua cut it
+	// OriginalBytes The size before Crossrig cut it
 	OriginalBytes *int64 `json:"original_bytes,omitempty"`
 
 	// State `none`: the history has no text here. `hidden`: the setting `hide_text` was on when
@@ -3632,7 +3632,7 @@ type CodingWeek struct {
 	From time.Time `json:"from"`
 
 	// NewModels The models that answered for the first time in this week, in the projects and with the
-	// agents of the filters. In the first week that Continua knows, that is every model.
+	// agents of the filters. In the first week that Crossrig knows, that is every model.
 	NewModels    []CodingModelUse `json:"new_models"`
 	Sessions     int              `json:"sessions"`
 	To           time.Time        `json:"to"`
@@ -4140,7 +4140,7 @@ type ServerInterface interface {
 	// Switch off, keep or bring back something in the setup
 	// (PUT /api/coding/clean-up)
 	ChangeCodingSetup(w http.ResponseWriter, r *http.Request)
-	// Let Continua read the session histories
+	// Let Crossrig read the session histories
 	// (POST /api/coding/consent)
 	GiveCodingConsent(w http.ResponseWriter, r *http.Request)
 	// Delete everything that is stored
@@ -4212,7 +4212,7 @@ type ServerInterface interface {
 	// List every project with its last sessions
 	// (GET /api/coding/sessions/latest)
 	ListLatestCodingSessions(w http.ResponseWriter, r *http.Request, params ListLatestCodingSessionsParams)
-	// Delete one session from Continua
+	// Delete one session from Crossrig
 	// (DELETE /api/coding/sessions/{id})
 	DeleteCodingSession(w http.ResponseWriter, r *http.Request, id CodingSessionId)
 	// Read one session with its requests and subagents
@@ -4251,7 +4251,7 @@ type ServerInterface interface {
 	// List requests that a skill was maybe made for
 	// (GET /api/coding/skills/{name}/missed)
 	ListCodingMissedSkill(w http.ResponseWriter, r *http.Request, name string, params ListCodingMissedSkillParams)
-	// Read the state of Continua
+	// Read the state of Crossrig
 	// (GET /api/coding/status)
 	GetCodingStatus(w http.ResponseWriter, r *http.Request)
 	// Read the stored text of one step
@@ -4314,7 +4314,7 @@ func (_ Unimplemented) ChangeCodingSetup(w http.ResponseWriter, r *http.Request)
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// Let Continua read the session histories
+// Let Crossrig read the session histories
 // (POST /api/coding/consent)
 func (_ Unimplemented) GiveCodingConsent(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -4458,7 +4458,7 @@ func (_ Unimplemented) ListLatestCodingSessions(w http.ResponseWriter, r *http.R
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// Delete one session from Continua
+// Delete one session from Crossrig
 // (DELETE /api/coding/sessions/{id})
 func (_ Unimplemented) DeleteCodingSession(w http.ResponseWriter, r *http.Request, id CodingSessionId) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -4536,7 +4536,7 @@ func (_ Unimplemented) ListCodingMissedSkill(w http.ResponseWriter, r *http.Requ
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// Read the state of Continua
+// Read the state of Crossrig
 // (GET /api/coding/status)
 func (_ Unimplemented) GetCodingStatus(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)

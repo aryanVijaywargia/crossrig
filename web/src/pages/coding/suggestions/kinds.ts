@@ -38,7 +38,7 @@ export const KINDS: Record<ClaimKind, Words> = {
     area: 'instructions',
     mark: 'repair',
     title: 'A command fails again and again',
-    why: 'Continua saw no other command that works.',
+    why: 'Crossrig saw no other command that works.',
   },
   failing_extension: {
     area: 'tools',

@@ -29,7 +29,7 @@ export interface Happening {
 }
 
 /**
- * The first uses of a model, the last one at the end. In the first week that Continua knows, every
+ * The first uses of a model, the last one at the end. In the first week that Crossrig knows, every
  * model would be a new one.
  */
 export function newModels(activity: CodingActivity | undefined): CodingActivity['new_models'] {

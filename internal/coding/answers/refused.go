@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // errorOfHook finds the message of a shell or an interpreter that could not run the hook. Several of them end with

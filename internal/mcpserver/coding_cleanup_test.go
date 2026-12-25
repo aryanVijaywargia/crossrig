@@ -11,11 +11,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 func (c *checkupClient) writeSetup(t *testing.T, servers string) (settings string) {
@@ -36,7 +36,7 @@ func text(t *testing.T, path string) string {
 	return string(data)
 }
 
-// readsAll lets Continua read the sessions of all projects.
+// readsAll lets Crossrig read the sessions of all projects.
 func (c *checkupClient) readsAll(t *testing.T) {
 	t.Helper()
 	service := coding.NewService(c.path)

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 // maxMissed is how many requests an answer about one skill has.

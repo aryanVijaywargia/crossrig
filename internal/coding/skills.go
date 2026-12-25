@@ -12,14 +12,14 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 const (
 	// onlyNameSessions is in how many sessions in a row an agent saw only the name of a skill until
-	// Continua says so. One session with a small model can have less room for the list.
+	// Crossrig says so. One session with a small model can have less room for the list.
 	onlyNameSessions = 5
 	// skillFailures is in how many sessions a command of a skill has to fail.
 	skillFailures = 2

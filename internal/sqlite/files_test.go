@@ -12,11 +12,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/sqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/sqlite"
 )
 
 // holdOpenEnv names the file that TestHelperHoldsTheFileOpen keeps open.
-const holdOpenEnv = "CONTINUA_TEST_HOLD_OPEN"
+const holdOpenEnv = "CROSSRIG_TEST_HOLD_OPEN"
 
 // TestHelperHoldsTheFileOpen is the other process of TestInUse: it opens the
 // file that holdOpenEnv names, prints "open", and closes it when its stdin closes.
@@ -39,7 +39,7 @@ func TestHelperHoldsTheFileOpen(t *testing.T) {
 func TestInUse(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "continua.db")
+	path := filepath.Join(t.TempDir(), "crossrig.db")
 	requireInUse := func(want bool, msg string) {
 		t.Helper()
 		inUse, err := sqlite.InUse(ctx, path)
@@ -89,8 +89,8 @@ func TestDelete(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	dir := t.TempDir()
-	path := filepath.Join(dir, "continua.db")
-	others := []string{"continua.db.bak", "continua.db-old", "other.db", "notes.txt"}
+	path := filepath.Join(dir, "crossrig.db")
+	others := []string{"crossrig.db.bak", "crossrig.db-old", "other.db", "notes.txt"}
 	for _, name := range others {
 		require.NoError(t, os.WriteFile(filepath.Join(dir, name), []byte("keep"), 0o600))
 	}
@@ -98,14 +98,14 @@ func TestDelete(t *testing.T) {
 	s := openNotes(t, path)
 	addNote(t, s)
 	before := dirNames(t, dir)
-	require.Contains(t, before, "continua.db-wal")
-	require.Contains(t, before, "continua.db-shm")
+	require.Contains(t, before, "crossrig.db-wal")
+	require.Contains(t, before, "crossrig.db-shm")
 	require.ErrorIs(t, sqlite.Delete(ctx, path), sqlite.ErrInUse)
 	assert.Equal(t, before, dirNames(t, dir), "a refused delete deletes nothing")
 
 	require.NoError(t, s.Close())
 	require.NoError(t, sqlite.Delete(ctx, path))
-	remain := append([]string{"continua.db.write.lock"}, others...)
+	remain := append([]string{"crossrig.db.write.lock"}, others...)
 	assert.ElementsMatch(t, remain, dirNames(t, dir))
 
 	require.NoError(t, sqlite.Delete(ctx, path), "a file that does not exist")
@@ -119,7 +119,7 @@ func TestDelete(t *testing.T) {
 // Sizes counts the file and its WAL, and 0 for a file that does not exist.
 func TestSizes(t *testing.T) {
 	t.Parallel()
-	path := filepath.Join(t.TempDir(), "continua.db")
+	path := filepath.Join(t.TempDir(), "crossrig.db")
 	file, wal, err := sqlite.Sizes(path)
 	require.NoError(t, err)
 	assert.Zero(t, file)
@@ -138,7 +138,7 @@ func TestSizes(t *testing.T) {
 func TestSchemaVersions(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "continua.db")
+	path := filepath.Join(t.TempDir(), "crossrig.db")
 	_, err := sqlite.SchemaVersions(ctx, path)
 	require.Error(t, err)
 	require.NoFileExists(t, path)
@@ -155,6 +155,6 @@ func TestSchemaVersions(t *testing.T) {
 	versions, err = sqlite.SchemaVersions(ctx, path)
 	require.NoError(t, err)
 	assert.Equal(t, map[string]int{"notes": 2}, versions)
-	assert.ElementsMatch(t, []string{"continua.db", "continua.db.write.lock"}, dirNames(t, filepath.Dir(path)),
+	assert.ElementsMatch(t, []string{"crossrig.db", "crossrig.db.write.lock"}, dirNames(t, filepath.Dir(path)),
 		"SchemaVersions leaves no WAL or shared-memory file")
 }

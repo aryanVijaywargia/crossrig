@@ -22,7 +22,7 @@ import (
 	"golang.org/x/sync/errgroup"
 	"gopkg.in/yaml.v3"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // Places is where the agents keep the setup of the user. An agent without a folder has none.
@@ -68,7 +68,7 @@ func DefaultPlaces() (Places, error) {
 	return places, nil
 }
 
-// ByHand is why Continua does not switch something off itself, and what the user can do instead.
+// ByHand is why Crossrig does not switch something off itself, and what the user can do instead.
 type ByHand string
 
 // The reasons.
@@ -77,7 +77,7 @@ const (
 	InMCPMenu ByHand = "mcp_menu"
 	// InSkillsMenu is for a skill whose folder has another name than the skill.
 	InSkillsMenu ByHand = "skills_menu"
-	// InTheFile is for a form of the file that Continua does not change, or a change that would
+	// InTheFile is for a form of the file that Crossrig does not change, or a change that would
 	// switch off something else too.
 	InTheFile ByHand = "file"
 )
@@ -239,7 +239,7 @@ func textAt(path string) []byte {
 	return data
 }
 
-// claudeSettings is what Continua reads of a settings.json.
+// claudeSettings is what Crossrig reads of a settings.json.
 type claudeSettings struct {
 	SkillOverrides         map[string]string
 	DisabledMcpjsonServers []string

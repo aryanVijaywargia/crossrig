@@ -204,7 +204,7 @@ export function writeOverview({
     }),
     not_covered: [
       'Sessions in the cloud and on other computers.',
-      'Sessions that the agents deleted before Continua read them.',
+      'Sessions that the agents deleted before Crossrig read them.',
     ],
     read_up_to: new Date(now).toISOString(),
   };

@@ -14,11 +14,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/shell"
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 const (
@@ -61,7 +61,7 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 		if err := t.works(ctx); err != nil {
 			return err
 		}
-		t.Say("Continua tries the check of each task in a closed copy, before anything is changed. This asks no model, and can take some minutes.")
+		t.Say("Crossrig tries the check of each task in a closed copy, before anything is changed. This asks no model, and can take some minutes.")
 	}
 	lacking := 0
 	for tried := 0; len(t.Requests) < verdict.MostRequests && tried < mostTried; {
@@ -190,7 +190,7 @@ func (t *Test) mustWork(ctx context.Context, some []Request, whys []*failure, kn
 		if last, isKnown := known.of(one); !isKnown || last.Why != "" {
 			continue
 		}
-		t.Say("Claude Code did not work there. Continua tries it once more with a task whose check passed at the last start.")
+		t.Say("Claude Code did not work there. Crossrig tries it once more with a task whose check passed at the last start.")
 		if err := t.copyAll(ctx, all[i:i+1]); err != nil {
 			return err
 		}
@@ -221,7 +221,7 @@ func (t *Test) works(ctx context.Context) error {
 	if t.Works == nil {
 		return nil
 	}
-	t.Say("Continua starts Claude Code once behind the lock of the runs, to see if it works. This asks no model.")
+	t.Say("Crossrig starts Claude Code once behind the lock of the runs, to see if it works. This asks no model.")
 	folder := filepath.Join(t.Runs, hash(t.started, rand.Text()))
 	run := filepath.Join(folder, "copy")
 	if err := os.MkdirAll(run, 0o700); err != nil {
@@ -296,7 +296,7 @@ func (t *Test) try(ctx context.Context, request *Request) (*failure, error) {
 		lines = []string{line}
 	}
 	if len(lines) == 0 {
-		return nil, fmt.Errorf("%w: Continua does not know how to check these files", skilltest.ErrNotTried)
+		return nil, fmt.Errorf("%w: Crossrig does not know how to check these files", skilltest.ErrNotTried)
 	}
 	short := func(text string) string {
 		return skillsuite.Plain(strings.ReplaceAll(strings.ReplaceAll(text, job.Lock.Run, "."), "\t", " "))

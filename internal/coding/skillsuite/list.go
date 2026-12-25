@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // State says how far a test is.
@@ -36,7 +36,7 @@ const (
 	Changed State = "changed"
 )
 
-// Known is a test in the folder of Continua.
+// Known is a test in the folder of Crossrig.
 type Known struct {
 	Name string
 	// SkillName and Project are what its file says, or its last result when nobody can read the file.
@@ -73,9 +73,9 @@ func (r *Report) IsSmall() bool { return r.Verdict != nil && r.Verdict.Small != 
 // Command starts the test, goes on with the runs that State is about, or checks a test that can't start.
 func (k *Known) Command() string {
 	if k.State == Invalid { // It says what is wrong now, and starts no run.
-		return "continua skills check " + k.Name
+		return "crossrig skills check " + k.Name
 	}
-	command := "continua skills test " + k.Name
+	command := "crossrig skills test " + k.Name
 	if k.Model != "" && k.Model != Model {
 		command += " --model " + k.Model
 	}
@@ -93,7 +93,7 @@ func (k *Known) Again(r *Result) string {
 	if r.Verdict != nil && !r.IsSmall() {
 		return k.long(&r.Report) + " --again"
 	}
-	return fmt.Sprintf("continua skills test %s --model %s --again", k.Name, r.Model)
+	return fmt.Sprintf("crossrig skills test %s --model %s --again", k.Name, r.Model)
 }
 
 // LongTest starts the thorough test after a small one, or goes on with it. It is "" when the long one would not say more, or
@@ -111,13 +111,13 @@ func (k *Known) LongTest(r *Report) string {
 }
 
 func (k *Known) long(r *Report) string {
-	return fmt.Sprintf("continua skills test %s --model %s --thorough", k.Name, r.Model)
+	return fmt.Sprintf("crossrig skills test %s --model %s --thorough", k.Name, r.Model)
 }
 
 // Runs are those that Command takes.
 func (k *Known) Runs() Runs { return k.Suite.Runs(k.Thorough) }
 
-// List reads all tests in the folder of Continua. config is the folder of Claude Code with the skills of the person.
+// List reads all tests in the folder of Crossrig. config is the folder of Claude Code with the skills of the person.
 func List(data, config string) ([]Known, error) {
 	files, err := globIn(filepath.Join(data, FolderName), "*/"+FileName)
 	if err != nil {
@@ -257,7 +257,7 @@ func reportsIn(folder string) (reports []Report, models []string, err error) {
 		return nil, nil, err
 	}
 	for _, mark := range marks {
-		model, err := os.ReadFile(mark) //nolint:gosec // G304: in the folder of Continua.
+		model, err := os.ReadFile(mark) //nolint:gosec // G304: in the folder of Crossrig.
 		if err != nil {
 			return reports, nil, fmt.Errorf("read the results: %w", err)
 		}
@@ -277,7 +277,7 @@ func reportsIn(folder string) (reports []Report, models []string, err error) {
 
 // aboutOf is the skill and the project in a file that has a fault, as far as anybody can read it.
 func aboutOf(folder string) (skill, project string) {
-	file, err := os.Open(filepath.Join(folder, FileName)) //nolint:gosec // G304: in the folder of Continua.
+	file, err := os.Open(filepath.Join(folder, FileName)) //nolint:gosec // G304: in the folder of Crossrig.
 	if err != nil {
 		return "", ""
 	}
@@ -327,7 +327,7 @@ func noteCheck(ctx context.Context, folder string, s *Suite, skill *Skill, fault
 // the project can be another one since then.
 func lastCheck(folder string, s *Suite, skill *Skill) error {
 	name := filepath.Join(folder, checkedName)
-	text, err := os.ReadFile(name) //nolint:gosec // G304: in the folder of Continua.
+	text, err := os.ReadFile(name) //nolint:gosec // G304: in the folder of Crossrig.
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
@@ -353,7 +353,7 @@ func readSuite(folder string) (*Suite, error) {
 	if info.Size() > mostSuite {
 		return nil, fmt.Errorf("%w: the file is too large", ErrSuite)
 	}
-	text, err := os.ReadFile(filepath.Join(folder, FileName)) //nolint:gosec // G304: in the folder of Continua.
+	text, err := os.ReadFile(filepath.Join(folder, FileName)) //nolint:gosec // G304: in the folder of Crossrig.
 	if err != nil {
 		return nil, err
 	}

@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/continua-ai/continua/internal/filelock"
+	"github.com/aryanvijaywargia/crossrig/internal/filelock"
 )
 
 // ErrInUse reports that a connection, in this process or another, has the SQLite file
@@ -50,7 +50,7 @@ func fileSize(path string) (int64, error) {
 }
 
 // InUse reports whether a connection, in this process or another, has the SQLite file at
-// path open: a server, a command such as continua demo, or a sqlite3 shell. A store opens
+// path open: a server, a command such as crossrig demo, or a sqlite3 shell. A store opens
 // the file in WAL mode, and a connection in WAL mode holds a shared lock on the file for
 // as long as it is open, idle or not; InUse asks for an exclusive lock without waiting.
 // A connection that opens the file while InUse holds that lock, for a moment, waits for

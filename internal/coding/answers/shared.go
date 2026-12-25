@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 const (
@@ -38,13 +38,13 @@ type SharedSetup struct {
 	compared *ComparedRules
 }
 
-// IsOpen reports whether Continua suggests to share something.
+// IsOpen reports whether Crossrig suggests to share something.
 func (s *SharedSetup) IsOpen() bool { return s.HasOpenRules() || s.OpenSkills() > 0 }
 
-// HasOpenRules reports whether Continua suggests to share the rules.
+// HasOpenRules reports whether Crossrig suggests to share the rules.
 func (s *SharedSetup) HasOpenRules() bool { return s.Kept == nil && s.Rules.IsOpen() }
 
-// OpenSkills is how many skills Continua suggests to share.
+// OpenSkills is how many skills Crossrig suggests to share.
 func (s *SharedSetup) OpenSkills() (open int) {
 	for i := range s.Skills.Skills {
 		if skill := &s.Skills.Skills[i]; skill.CanShare() && !s.IsLeft(skill.Name) {
@@ -180,7 +180,7 @@ func (s *SharedSetup) findChanges(changes []coding.SetupChange) {
 	}
 }
 
-// lastClaude is the CLAUDE.md that Continua wrote, or nil when it did not change that one.
+// lastClaude is the CLAUDE.md that Crossrig wrote, or nil when it did not change that one.
 func lastClaude(edit *agentsetup.Edit) *string {
 	for i := range edit.Files {
 		if filepath.Base(edit.Files[i].File) == InstructionFile(agentlog.ClaudeCode) {
@@ -190,7 +190,7 @@ func lastClaude(edit *agentsetup.Edit) *string {
 	return nil
 }
 
-// adviceIn returns the lines that Continua added to the CLAUDE.md of a project.
+// adviceIn returns the lines that Crossrig added to the CLAUDE.md of a project.
 func adviceIn(changes []coding.SetupChange, project string) (lines []string) {
 	for i := range changes {
 		if c := &changes[i]; c.Kind == KindAdvice && c.Agent == agentlog.ClaudeCode && c.Project == project {
@@ -228,13 +228,13 @@ func (s *SharedSetup) Save(ctx context.Context, db *coding.DB, choices *agentset
 	plan, err := s.Plan(choices)
 	switch {
 	case errors.Is(err, agentsetup.ErrCantShare):
-		result.Problem = "Continua does not change the files of this project."
+		result.Problem = "Crossrig does not change the files of this project."
 		return result
 	case err != nil:
 		result.Problem = whyNot(err)
 		return result
 	case plan.Token != token:
-		result.Problem = "The files are not as you saw them any more, so Continua changed nothing. Look at them again."
+		result.Problem = "The files are not as you saw them any more, so Crossrig changed nothing. Look at them again."
 		return result
 	case len(plan.Open) > 0:
 		result.Problem = "First choose who follows each rule that has no choice yet."
@@ -270,12 +270,12 @@ func (s *SharedSetup) Keep(ctx context.Context, db *coding.DB) SetupResult {
 func (s *SharedSetup) SaveSkills(ctx context.Context, db *coding.DB, names []string, picks map[string]agentsetup.Pick, token string) SetupResult {
 	result := SetupResult{ID: s.Project.ID, Name: s.Project.Name}
 	if s.Skills.Token != token {
-		result.Problem = "The skills are not as you saw them any more, so Continua changed nothing. Look at them again."
+		result.Problem = "The skills are not as you saw them any more, so Crossrig changed nothing. Look at them again."
 		return result
 	}
 	edit, err := s.Skills.Share(names, picks)
 	if errors.Is(err, agentsetup.ErrCantShare) {
-		result.Problem = "Continua can't share one of these skills."
+		result.Problem = "Crossrig can't share one of these skills."
 		return result
 	}
 	if err == nil {

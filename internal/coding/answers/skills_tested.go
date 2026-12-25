@@ -7,11 +7,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // testWords has the kind of the fact for each answer of a test, and what to do about it. The sentence itself is the

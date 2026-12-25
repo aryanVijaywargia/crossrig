@@ -69,7 +69,7 @@ func ReadPerson(environment []string, home string) (*Person, error) {
 	}
 	for _, name := range managedProfile {
 		if _, err := os.Stat(name); err == nil {
-			return nil, fmt.Errorf("%w: %s has settings that Continua can't read", ErrLock, name)
+			return nil, fmt.Errorf("%w: %s has settings that Crossrig can't read", ErrLock, name)
 		}
 	}
 	files := []struct {

@@ -17,8 +17,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/madeup"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/madeup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 // checks answers in place of the lock: what a folder of the project has in the file check.txt.
@@ -193,7 +193,7 @@ func TestPrepare_Remembers(t *testing.T) {
 	assert.Equal(t, 5, tried, "--again")
 
 	for what, change := range map[string]func(*tries){
-		"another Continua": func(known *tries) { known.Program = "another" },
+		"another Crossrig": func(known *tries) { known.Program = "another" },
 		"too old": func(known *tries) {
 			for key, one := range known.Tried {
 				one.At = one.At.Add(-asBefore)

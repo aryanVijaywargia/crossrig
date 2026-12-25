@@ -4,7 +4,7 @@ import { keep } from '../view';
 /** A state that the browser keeps. */
 export function useKept<T>(
   key: string,
-  /** Another version of Continua can have written it. */
+  /** Another version of Crossrig can have written it. */
   isValid: (value: unknown) => value is T,
   start: T
 ): [T, (next: T) => void] {

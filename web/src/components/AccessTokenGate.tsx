@@ -60,12 +60,12 @@ function AccessTokenScreen({
       >
         <div className="flex items-center gap-2">
           <BrandMark />
-          <span className="font-condensed text-lg font-semibold tracking-[-0.01em]">Continua</span>
+          <span className="font-condensed text-lg font-semibold tracking-[-0.01em]">Crossrig</span>
         </div>
         <div className="flex flex-col gap-1.5">
           <h1 className="m-0 font-condensed text-[22px] font-semibold">Enter access token</h1>
           <p className="m-0 text-[13px] text-fg-2">
-            This server needs the value of <code className="font-mono">CONTINUA_AUTH_TOKEN</code>.
+            This server needs the value of <code className="font-mono">CROSSRIG_AUTH_TOKEN</code>.
             The console keeps it in this browser tab until you close the tab.
           </p>
         </div>

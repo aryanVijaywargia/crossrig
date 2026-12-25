@@ -21,7 +21,7 @@ export function Decide({
   canApply?: boolean;
   /** The text to copy, for a change that is one. */
   change?: string;
-  /** The file that the change belongs in, when Continua can write it there. */
+  /** The file that the change belongs in, when Crossrig can write it there. */
   file?: string;
   /** Where that file is, for the notice with the way back. */
   path?: string;

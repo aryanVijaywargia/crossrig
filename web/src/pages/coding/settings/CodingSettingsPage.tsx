@@ -23,7 +23,7 @@ import { HelperRow } from './HelperRow';
 import { Projects } from './Projects';
 import { StoredText } from './StoredText';
 
-/** The view, what Continua reads and understands, and what it keeps. */
+/** The view, what Crossrig reads and understands, and what it keeps. */
 export function CodingSettingsPage() {
   useDocumentTitle('Settings of coding agents');
   const status = useOutletContext<CodingStatus>();
@@ -37,7 +37,7 @@ export function CodingSettingsPage() {
         of="settings"
         more="The agents it reads, what it may change on this computer, and how long it keeps text."
       >
-        What may Continua read, keep and change?
+        What may Crossrig read, keep and change?
       </Purpose>
       <Agents status={status} />
       <div className={COLUMNS}>
@@ -50,11 +50,11 @@ export function CodingSettingsPage() {
           </Row>
         </Group>
         <StoredText status={status} />
-        <Group title="Changes that Continua may make">
+        <Group title="Changes that Crossrig may make">
           <HelperRow />
           <Row
             title="Ask me first"
-            help="Continua changes a file only when you press a button for it. You can undo each change."
+            help="Crossrig changes a file only when you press a button for it. You can undo each change."
           >
             <State>In use</State>
           </Row>
@@ -171,7 +171,7 @@ function Agents({ status }: { status: CodingStatus }) {
                 help={
                   <>
                     You allowed this in a check-up. When you take it back, your agents get no
-                    answers about this project. What Continua has read stays until you delete it.
+                    answers about this project. What Crossrig has read stays until you delete it.
                     {path ? <span className="block break-all font-mono">{path}</span> : null}
                   </>
                 }
@@ -192,7 +192,7 @@ function Agents({ status }: { status: CodingStatus }) {
         </Group>
       ) : null}
       {healthQuery.isError && !healthQuery.data ? (
-        <Problem>Could not load how much Continua understands: {healthQuery.error.message}</Problem>
+        <Problem>Could not load how much Crossrig understands: {healthQuery.error.message}</Problem>
       ) : null}
       {error ? <Problem>{error.message}</Problem> : null}
     </section>

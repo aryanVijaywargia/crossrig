@@ -1,4 +1,4 @@
-/** Says what Continua changed and offers to undo it, after the place of the button is gone. */
+/** Says what Crossrig changed and offers to undo it, after the place of the button is gone. */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';

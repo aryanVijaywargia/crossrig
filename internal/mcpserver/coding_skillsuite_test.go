@@ -14,11 +14,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/verdict"
-	"github.com/continua-ai/continua/internal/mcpserver"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/mcpserver"
 )
 
 func putFile(t *testing.T, folder, name, text string) {
@@ -61,7 +61,7 @@ func TestCodingSkillTest(t *testing.T) {
 
 	putFile(t, home, ".claude/skills/style/SKILL.md", "---\nname: style\ndescription: Write short sentences\n---\nWrite short sentences.\n")
 
-	data := filepath.Join(home, ".continua")
+	data := filepath.Join(home, ".crossrig")
 	facts, err := samplekit.WriteFacts(data, samplekit.Options{End: time.Now()})
 	require.NoError(t, err)
 	require.NoError(t, filepath.WalkDir(filepath.Join(data, "claude"), func(name string, entry fs.DirEntry, err error) error {
@@ -92,7 +92,7 @@ func TestCodingSkillTest(t *testing.T) {
 	test := aSkillTest()
 	saved := c.ask(t, tool, map[string]any{"name": "notes", "test": test})
 	assert.Equal(t, true, saved["works"], saved["problem"])
-	assert.Equal(t, "continua skills test notes", saved["command"])
+	assert.Equal(t, "crossrig skills test notes", saved["command"])
 	assert.Contains(t, saved["next"], "Never start it yourself")
 	assert.Contains(t, saved["on_both_sides"], "the skill style")
 	folder := filepath.Join(data, skillsuite.FolderName, "notes")
@@ -124,7 +124,7 @@ func TestCodingSkillTest(t *testing.T) {
 		Verdict: &skillsuite.Verdict{Word: verdict.CantTell, First: verdict.CantTell, PassedWith: 0.6, PassedWithout: 0.5, Low: -0.2, High: 0.4},
 	})
 	require.NoError(t, err)
-	putFile(t, folder, "0123abcd/made-by-continua", "")
+	putFile(t, folder, "0123abcd/made-by-crossrig", "")
 	putFile(t, folder, "0123abcd/result.json", string(report))
 	// A test of another project is no business of this agent.
 	elsewhere, err := json.Marshal(changedTest(test, "project", home))

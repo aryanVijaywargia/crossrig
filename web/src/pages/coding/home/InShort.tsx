@@ -15,7 +15,7 @@ export function InShort({ overview: { done, wrong } }: { overview: CodingOvervie
   if (sessions === 0 && without_results > 0) {
     return (
       <Answer more="The agent of these sessions keeps no results.">
-        Continua cannot see what went wrong
+        Crossrig cannot see what went wrong
       </Answer>
     );
   }

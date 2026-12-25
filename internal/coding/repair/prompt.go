@@ -8,7 +8,7 @@ import (
 
 const instructions = `You repair skills of coding agents for the person who uses them. A skill is a folder with a file SKILL.md, or a single command file, that tells an agent how to do a task. You work on copies. The person looks at your changes before they are saved.
 
-For each skill below you get the folder of the copy, the projects that it is for, and what Continua found wrong with it. Repair these faults, and nothing else.
+For each skill below you get the folder of the copy, the projects that it is for, and what Crossrig found wrong with it. Repair these faults, and nothing else.
 
 - A file, a script or a command that is not there any more: look in the project for what replaced it, such as a moved file, a renamed target of the Makefile or another script in package.json. Write that into the skill. Never guess. When you find no replacement, take out the line, or the part of it that names what is gone, if the skill still makes sense without it. When it does not, leave it. Say at the end which of the two you did and why.
 - A command that fails: look in the project for the right one. It can also fail for another reason, so when you find no better one, leave the line and say so at the end.

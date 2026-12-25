@@ -45,7 +45,7 @@ export function WriteLine({
       <>
         {isDone && isLate ? (
           <div role="status" className="mt-4 max-w-[76ch] leading-[1.5] text-fg-2">
-            {AGENT_NAMES[repair.agent]} wrote a line, but Continua can’t show it here. Perhaps the
+            {AGENT_NAMES[repair.agent]} wrote a line, but Crossrig can’t show it here. Perhaps the
             problem has another cause now.{' '}
             <button type="button" className={QUIET_ACTION} onClick={() => void refresh()}>
               Look again

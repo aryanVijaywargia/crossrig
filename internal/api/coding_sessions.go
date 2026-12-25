@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 const (
@@ -52,17 +52,17 @@ func writeCodingError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, coding.ErrNoConsent):
 		writeError(w, http.StatusConflict, "coding_consent_needed",
-			"Continua may not read the session histories of your coding agents yet.")
+			"Crossrig may not read the session histories of your coding agents yet.")
 	case errors.Is(err, coding.ErrNotFound):
-		writeError(w, http.StatusNotFound, "not_found", "Continua has no such session, step, request, finding or claim.")
+		writeError(w, http.StatusNotFound, "not_found", "Crossrig has no such session, step, request, finding or claim.")
 	case errors.Is(err, coding.ErrTextMissing):
-		writeError(w, http.StatusConflict, "coding_text_missing", "Continua has no text of these sessions any more.")
+		writeError(w, http.StatusConflict, "coding_text_missing", "Crossrig has no text of these sessions any more.")
 	case errors.Is(err, coding.ErrInUse):
 		writeError(w, http.StatusConflict, "coding_file_in_use", "Another program has the sessions open, such as the check-up of a coding agent. Try again in a minute.")
 	case errors.Is(err, skilltest.ErrBusy):
 		writeError(w, http.StatusConflict, "coding_file_in_use", "A test is running. Stop it, or wait until it is done.")
 	case errors.Is(err, agentsetup.ErrCantShare):
-		writeError(w, http.StatusConflict, "coding_cant_share", "Continua does not change the files of this project.")
+		writeError(w, http.StatusConflict, "coding_cant_share", "Crossrig does not change the files of this project.")
 	case errors.Is(err, answers.ErrTooManySlots):
 		writeError(w, http.StatusBadRequest, "invalid_request", "The period is too long for this step. Take a longer step or a later from.")
 	default:

@@ -77,7 +77,7 @@ func (e *Edit) takeLines(text string, later []*Edit) string {
 		}
 		next += from
 		if end := next + len(lines); (next == 0 || text[next-1] == '\n') && (end == len(text) || text[end] == '\n' || text[end] == '\r') {
-			at = next // The last one: Continua writes at the end.
+			at = next // The last one: Crossrig writes at the end.
 		}
 		from = next + 1
 	}

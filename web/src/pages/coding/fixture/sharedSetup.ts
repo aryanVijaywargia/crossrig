@@ -23,7 +23,7 @@ interface Planned {
   gets: Gets;
   /** Why only one agent follows it. */
   because?: CodingSharedRule['because'];
-  /** Continua can't tell whether that is right. */
+  /** Crossrig can't tell whether that is right. */
   inDoubt?: true;
 }
 
@@ -490,7 +490,7 @@ export class SampleSharedSetups {
         repository: { id, name, path },
         says: kept
           ? 'Not all agents of this project have these skills, as you wanted.'
-          : `Continua gave them to all agents of the project in \`${path}\` with links.`,
+          : `Crossrig gave them to all agents of the project in \`${path}\` with links.`,
         state: kept ? 'kept' : 'off',
         at,
       };
@@ -505,7 +505,7 @@ export class SampleSharedSetups {
         repository: { id, name, path },
         says: kept
           ? 'Each agent keeps its own rules in this project, as you wanted.'
-          : `Continua wrote the rules for all agents of the project into \`${path}/AGENTS.md\`.`,
+          : `Crossrig wrote the rules for all agents of the project into \`${path}/AGENTS.md\`.`,
         state: kept ? 'kept' : 'off',
         at,
       };

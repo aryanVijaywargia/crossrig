@@ -34,8 +34,8 @@ export interface CodingView extends Scope {
   setAdvanced: (on: boolean) => void;
 }
 
-const SCOPE_KEY = 'continua_coding_scope';
-const ADVANCED_KEY = 'continua_coding_advanced';
+const SCOPE_KEY = 'crossrig_coding_scope';
+const ADVANCED_KEY = 'crossrig_coding_advanced';
 const ALL: Scope = { projects: [], period: '7d' };
 
 const isPeriod = (value: unknown): value is Period => PERIODS.some(({ id }) => id === value);
@@ -44,7 +44,7 @@ const isAgent = (value: unknown): value is CodingAgentId =>
 
 /**
  * The scope lasts as long as the browser tab, so no filter surprises the next day. Another
- * version of Continua can have written it, so each part is checked.
+ * version of Crossrig can have written it, so each part is checked.
  */
 function readScope(): Scope {
   try {

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
 )
 
 // ErrTextHidden reports that the user does not want text to be stored.

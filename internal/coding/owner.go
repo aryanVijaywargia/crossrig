@@ -5,7 +5,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
 )
 
 // finish gives each message that several files have one owner, and computes the totals of

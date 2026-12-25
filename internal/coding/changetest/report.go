@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // Report is what a test came to. It is a file, with the ids of the sessions and commits and none of their text.
@@ -165,7 +165,7 @@ func (r *Report) Says() []string {
 	v, n := r.Verdict, len(r.Requests)
 	says := []string{}
 	if v.Problem == verdict.NotAsked {
-		says = append(says, "These runs can't show the problem itself, because it needs something that a copy of your project does not have, or no rule of Continua sees it.")
+		says = append(says, "These runs can't show the problem itself, because it needs something that a copy of your project does not have, or no rule of Crossrig sees it.")
 	} else {
 		name := "The problem came up"
 		if len(r.Kinds) == 1 && problemNames[r.Kinds[0]] != "" {

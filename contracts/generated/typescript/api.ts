@@ -12,8 +12,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read the state of Continua
-         * @description Tells whether the user has let Continua read the session histories of their coding
+         * Read the state of Crossrig
+         * @description Tells whether the user has let Crossrig read the session histories of their coding
          *     agents, what is on this machine, and how far the import is.
          *
          *     Before the consent, the server only counts the history files and their size. It
@@ -39,9 +39,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Let Continua read the session histories
+         * Let Crossrig read the session histories
          * @description Records the consent of the user for the agents in the body, creates the
-         *     file, and starts the import. A second call replaces the list: Continua stops reading
+         *     file, and starts the import. A second call replaces the list: Crossrig stops reading
          *     an agent that the new list leaves out, and keeps what it has stored of it. The same goes
          *     for the `projects` of the status.
          *
@@ -124,8 +124,8 @@ export interface paths {
         /**
          * Stop reading one project
          * @description Takes back what the user allowed for one of the `projects` of the status, for all agents.
-         *     Continua stops reading it at once, also in a check-up that runs, and keeps what it has
-         *     stored. An agent whose sessions Continua may all read stays allowed.
+         *     Crossrig stops reading it at once, also in a check-up that runs, and keeps what it has
+         *     stored. An agent whose sessions Crossrig may all read stays allowed.
          *
          */
         delete: operations["takeBackCodingPermission"];
@@ -239,7 +239,7 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Delete one session from Continua
+         * Delete one session from Crossrig
          * @description Deletes the session with its subagents, and remembers its id, so a later scan does
          *     not bring it back. The agent's own history file stays as it is.
          *
@@ -426,7 +426,7 @@ export interface paths {
          *     useful first: what is over comes last. The numbers of a claim are those of all its
          *     cases, also of the ones outside the period.
          *
-         *     Continua computes the claims at each request, with fixed sentences and without a model.
+         *     Crossrig computes the claims at each request, with fixed sentences and without a model.
          *     What the user rejected is no claim. To draft a skill from a claim, use the finding of its
          *     `finding_id`.
          *
@@ -510,7 +510,7 @@ export interface paths {
          * @description Stores one decision for all of them or for none. `applied` says that the user made the
          *     change; `comparison` or `since_change` of a finding counts from this time on, and a claim
          *     without a finding comes back when it was seen again. `rejected` hides them from the front
-         *     page and needs a `reason`. `open` takes the last decision back. Continua changes no file
+         *     page and needs a `reason`. `open` takes the last decision back. Crossrig changes no file
          *     of the user.
          *
          */
@@ -534,7 +534,7 @@ export interface paths {
          * @description Reads the skills, the MCP servers and the instruction files of the user and of their
          *     projects, and compares them with the stored sessions: what no session uses, what is there
          *     two times, and what does not work any more. The files are read at each request and are not
-         *     stored. Only projects that the user lets Continua read are in the answer.
+         *     stored. Only projects that the user lets Crossrig read are in the answer.
          *
          */
         get: operations["getCodingCleanUp"];
@@ -609,7 +609,7 @@ export interface paths {
         };
         /**
          * Say how a line in the instructions can be tested, and what the test showed
-         * @description A test does some earlier tasks of the same project again, with the line that Continua added
+         * @description A test does some earlier tasks of the same project again, with the line that Crossrig added
          *     and without it. The user starts it in a terminal with `command`. This request starts nothing.
          *     It looks for the tasks in the stored sessions and in the Git history of the project.
          *
@@ -656,7 +656,7 @@ export interface paths {
          * Write a skill or an eval from a finding
          * @description Fills a fixed template from the finding, with the masked text. The user can change it and
          *     copy it. `CodingFinding.drafts` has the kinds that a finding can give. No model writes a
-         *     draft, and Continua writes no file and runs no eval.
+         *     draft, and Crossrig writes no file and runs no eval.
          *
          */
         get: operations["getCodingDraft"];
@@ -748,7 +748,7 @@ export interface paths {
         /**
          * List the coding agents that can do work for the user
          * @description Asks each supported agent on this machine if it is signed in, with a command of its own.
-         *     Continua does not open the files that hold a sign-in. The answer is kept for a minute.
+         *     Crossrig does not open the files that hold a sign-in. The answer is kept for a minute.
          *
          */
         get: operations["listCodingHelpers"];
@@ -772,7 +772,7 @@ export interface paths {
          * Store or delete the API key for an agent
          * @description The key goes to the OS keychain, or to a file that only the user can read where there is no
          *     keychain. An agent gets it only when it is not signed in itself. Without
-         *     `CONTINUA_AUTH_TOKEN`, only this machine can change it.
+         *     `CROSSRIG_AUTH_TOKEN`, only this machine can change it.
          *
          */
         put: operations["setCodingHelperKey"];
@@ -949,8 +949,8 @@ export interface paths {
         /**
          * List the tests of skills and what they showed
          * @description A test does the same tasks with a skill and without it, in copies of a project. An agent
-         *     writes it, and the user starts it in a terminal with `continua skills test`. The tests and
-         *     their results are files in the folder of Continua, read at each request.
+         *     writes it, and the user starts it in a terminal with `crossrig skills test`. The tests and
+         *     their results are files in the folder of Crossrig, read at each request.
          *
          */
         get: operations["listCodingSkillTests"];
@@ -972,7 +972,7 @@ export interface paths {
         /**
          * List the skills and MCP servers that the sessions listed or used
          * @description Counts what the session histories show, so a skill or a server that no session listed is
-         *     not here. Only for `origin` does Continua look into the setup of the agents. It takes the
+         *     not here. Only for `origin` does Crossrig look into the setup of the agents. It takes the
          *     names and the programs of servers from there, and never a key. In a period, only the uses in
          *     it count. Of a skill that a history only says to be in use, the last time is known.
          *
@@ -1040,7 +1040,7 @@ export interface components {
             message: string;
         };
         /**
-         * @description A coding agent whose session histories Continua can read
+         * @description A coding agent whose session histories Crossrig can read
          * @enum {string}
          */
         CodingAgentId: "claude_code" | "codex" | "gemini_cli" | "opencode" | "antigravity" | "pi" | "grok" | "cursor";
@@ -1056,7 +1056,7 @@ export interface components {
             state: "consent_needed" | "importing" | "ready" | "failed";
             message?: string;
             agents: components["schemas"]["CodingAgentSource"][];
-            /** @description The projects whose sessions the user let Continua read in a check-up, when it may not
+            /** @description The projects whose sessions the user let Crossrig read in a check-up, when it may not
              *     read all sessions of an agent. A consent for all sessions of an agent takes their
              *     place for that agent. Absent without one.
              *      */
@@ -1078,7 +1078,7 @@ export interface components {
             agent: components["schemas"]["CodingAgentId"];
             /** @description Whether this machine has a history folder of the agent */
             found: boolean;
-            /** @description Whether the user lets Continua read this agent */
+            /** @description Whether the user lets Crossrig read this agent */
             consented: boolean;
             /** @description The history folder, with `~` for the home folder */
             folder?: string;
@@ -1115,7 +1115,7 @@ export interface components {
          *     the session is deleted.
          *      */
         CodingSettings: {
-            /** @description True when Continua stores no private text. False by default, because the data never
+            /** @description True when Crossrig stores no private text. False by default, because the data never
              *     leaves this machine.
              *      */
             hide_text: boolean;
@@ -1352,7 +1352,7 @@ export interface components {
              *     its numbers can be wrong
              *      */
             numbers_checked: boolean;
-            /** @description True when the agent's own main history file is gone. What Continua has read of it
+            /** @description True when the agent's own main history file is gone. What Crossrig has read of it
              *     stays.
              *      */
             source_missing?: boolean;
@@ -1614,7 +1614,7 @@ export interface components {
             text?: string;
             /**
              * Format: int64
-             * @description The size before Continua cut it
+             * @description The size before Crossrig cut it
              */
             original_bytes?: number;
             /** @description True when the middle or the end was cut. A long result keeps its start and its end,
@@ -1839,7 +1839,7 @@ export interface components {
             unknown: number;
         };
         CodingFindingList: {
-            /** @description True when the agents did something since Continua last searched all sessions. The list is
+            /** @description True when the agents did something since Crossrig last searched all sessions. The list is
              *     from before that, and the server searches again on its own, so ask again after some seconds.
              *      */
             outdated: boolean;
@@ -1927,7 +1927,7 @@ export interface components {
             not_covered: string[];
             /**
              * Format: date-time
-             * @description The time of the newest step that Continua has read. Absent without one.
+             * @description The time of the newest step that Crossrig has read. Absent without one.
              */
             read_up_to?: string;
         };
@@ -1936,7 +1936,7 @@ export interface components {
              *     verdicts are `unknown`.
              *      */
             advice?: string;
-            /** @description True when the agents did something since Continua last searched all sessions. The numbers of
+            /** @description True when the agents did something since Crossrig last searched all sessions. The numbers of
              *     the suggestions are from before that, and the server searches again on its own, so ask again
              *     after some seconds.
              *      */
@@ -2014,7 +2014,7 @@ export interface components {
              *     switched off
              *      */
             other_tests: string[];
-            /** @description True while Continua has not read all sessions. It does not say what is unused then.
+            /** @description True while Crossrig has not read all sessions. It does not say what is unused then.
              *      */
             reading: boolean;
             /** @description What is so for the whole list of an agent */
@@ -2035,7 +2035,7 @@ export interface components {
              * @enum {string}
              */
             group: "fix" | "try_without" | "worth_a_test" | "fine";
-            /** @description What Continua knows about it. The first one is the reason for the group. */
+            /** @description What Crossrig knows about it. The first one is the reason for the group. */
             facts: components["schemas"]["CodingSkillFact"][];
             /** @description Where it is. A skill of a plugin has none. */
             files: string[];
@@ -2044,16 +2044,16 @@ export interface components {
             /** @description True when `PUT /api/coding/clean-up` can switch it off */
             clean_up: boolean;
             /** @description The paths of the files that `switch_off_skills` changes for it, with `~` for the home folder. Absent when
-             *     Continua can't switch it off.
+             *     Crossrig can't switch it off.
              *      */
             off_files?: string[];
             /** @description The names of its tests in `GET /api/coding/skill-tests` */
             tests: string[];
-            /** @description False when Continua can't test it yet, such as a skill of a plugin or of Codex */
+            /** @description False when Crossrig can't test it yet, such as a skill of a plugin or of Codex */
             can_test: boolean;
             origin?: components["schemas"]["CodingSkillOrigin"];
             /** @description About how many tokens its name and description take at the start of each session that has it.
-             *     Continua counts them in the file, with 4 bytes for a token, and counts only the name when the last
+             *     Crossrig counts them in the file, with 4 bytes for a token, and counts only the name when the last
              *     sessions showed the agent no more. Absent for a skill of a plugin, and for one that only the user can
              *     start.
              *      */
@@ -2310,7 +2310,7 @@ export interface components {
             opened: number;
         };
         CodingMissedList: {
-            /** @description How many requests Continua compared with the skill */
+            /** @description How many requests Crossrig compared with the skill */
             looked: number;
             requests: components["schemas"]["CodingMissedRequest"][];
         };
@@ -2324,19 +2324,19 @@ export interface components {
             words: string[];
         };
         CodingCleanUp: {
-            /** @description True while Continua has not read all sessions. It does not say what is unused then.
+            /** @description True while Crossrig has not read all sessions. It does not say what is unused then.
              *      */
             reading: boolean;
             /** @description What can go */
             items: components["schemas"]["CodingSetupItem"][];
-            /** @description What the user switched off with Continua or keeps, the last first. It also has what they
-             *     switched off in a project that Continua may not read any more.
+            /** @description What the user switched off with Crossrig or keeps, the last first. It also has what they
+             *     switched off in a project that Crossrig may not read any more.
              *      */
             done: components["schemas"]["CodingSetupItem"][];
         };
         /** @description A skill, an MCP server, a plugin with all that it has, or a rule of an instruction file. An item of `items` has a `change`
-         *     when Continua can switch it off, or else `by_hand`. One of `done` has a `state`. An
-         *     `advice` is a sentence that Continua wrote into an instruction file, and `shared_rules` and
+         *     when Crossrig can switch it off, or else `by_hand`. One of `done` has a `state`. An
+         *     `advice` is a sentence that Crossrig wrote into an instruction file, and `shared_rules` and
          *     `shared_skills` are the rules and the skills of a project that it shared between the agents. These are only in
          *     `done`.
          *      */
@@ -2360,15 +2360,15 @@ export interface components {
             repository?: components["schemas"]["CodingRepository"];
             /** @description Why it can go, or what was done, in plain sentences */
             says: string;
-            /** @description What Continua changes after a yes */
+            /** @description What Crossrig changes after a yes */
             change?: string;
             /** @description The path of the file that `change` is about, with `~` for the home folder */
             file?: string;
-            /** @description What the user can do when Continua does not change it */
+            /** @description What the user can do when Crossrig does not change it */
             by_hand?: string;
             /** @enum {string} */
             state?: "off" | "kept";
-            /** @description The ids of the suggestions that this change of Continua answered, without `claim_` in front. With an undo of the
+            /** @description The ids of the suggestions that this change of Crossrig answered, without `claim_` in front. With an undo of the
              *     change they are open again
              *      */
             answers?: string[];
@@ -2452,7 +2452,7 @@ export interface components {
             /**
              * @description - `ready`: it is signed in, or has an API key
              *     - `signed_out`: it is installed and has neither
-             *     - `missing`: Continua does not find its program
+             *     - `missing`: Crossrig does not find its program
              *
              * @enum {string}
              */
@@ -2468,8 +2468,8 @@ export interface components {
              * @description Who has the API key. Only with `api_key`.
              * @enum {string}
              */
-            key_source?: "continua" | "agent";
-            /** @description The end of the key that Continua has stored, also when the agent does not use it */
+            key_source?: "crossrig" | "agent";
+            /** @description The end of the key that Crossrig has stored, also when the agent does not use it */
             key_last4?: string;
             /** @description The model that a run asks for, such as `Sonnet`. Only for a `ready` one. */
             model?: string;
@@ -2581,9 +2581,9 @@ export interface components {
             agents: components["schemas"]["CodingSharedAgent"][];
             /**
              * @description - `no_rules`: the project has no file with rules, but skills
-             *     - `tool`: another tool, `tool`, writes the files for all agents, so Continua leaves them alone
+             *     - `tool`: another tool, `tool`, writes the files for all agents, so Crossrig leaves them alone
              *     - `shared`: all agents read the same rules, except for those that are only for Claude Code
-             *     - `drifted`: Continua shared the rules, and new ones reach only Claude Code since
+             *     - `drifted`: Crossrig shared the rules, and new ones reach only Claude Code since
              *     - `only_claude`: the rules are in CLAUDE.md, which other agents do not read
              *     - `only_shared`: they are in AGENTS.md, which this Claude Code does not read
              *     - `two_files`: both files are there, and nothing connects them
@@ -2594,18 +2594,18 @@ export interface components {
             state: "no_rules" | "tool" | "shared" | "drifted" | "only_claude" | "only_shared" | "two_files" | "gone";
             tool?: string;
             /**
-             * @description Why Continua does not change the files: Codex reads an AGENTS.override.md in the place of AGENTS.md
-             *     (`override`), a file is a link (`link`), has a form that Continua cannot take apart safely (`form`), or has a key
+             * @description Why Crossrig does not change the files: Codex reads an AGENTS.override.md in the place of AGENTS.md
+             *     (`override`), a file is a link (`link`), has a form that Crossrig cannot take apart safely (`form`), or has a key
              *     or a password in a heading (`secret`)
              *
              * @enum {string}
              */
             trouble?: "override" | "link" | "form" | "secret";
-            /** @description True when Continua suggests to share something here */
+            /** @description True when Crossrig suggests to share something here */
             is_open: boolean;
-            /** @description True when Continua suggests to share the rules */
+            /** @description True when Crossrig suggests to share the rules */
             has_open_rules: boolean;
-            /** @description How many skills Continua suggests to share */
+            /** @description How many skills Crossrig suggests to share */
             open_skills: number;
             /** @description The file of Claude Code, from the folder of the project */
             claude_file: string;
@@ -2628,7 +2628,7 @@ export interface components {
             skills?: components["schemas"]["CodingSharedSkills"];
         };
         /** @description The skills of the project. Claude Code reads `.claude/skills`, and the other agents read `.agents/skills`. Codex
-         *     reads `.codex/skills` too, and shows two skills with one name. Continua
+         *     reads `.codex/skills` too, and shows two skills with one name. Crossrig
          *     gives a skill to all of them with a link from one folder to the other, so its files stay where they are.
          *      */
         CodingSharedSkills: {
@@ -2652,7 +2652,7 @@ export interface components {
              *     - `alone`: only one side has it
              *     - `copied`: both sides have the same files, two times
              *     - `differs`: both sides have it, with other files. The user picks one.
-             *     - `stays`: Continua does not share it, see `because`
+             *     - `stays`: Crossrig does not share it, see `because`
              *
              * @enum {string}
              */
@@ -2662,7 +2662,7 @@ export interface components {
              *     subagent (`subagent`), Claude Code fills in a part of its text (`arguments`), it has no name or no description
              *     (`head`), only the user may start it, and the agents would not agree about that (`only_user`), its place in the
              *     other folder is taken (`taken`), another skill has its name (`same_name`), a link leads out of the project
-             *     (`link`), Continua could not bring back either of two folders (`by_hand`), the settings of an agent switch it
+             *     (`link`), Crossrig could not bring back either of two folders (`by_hand`), the settings of an agent switch it
              *     off, forbid it or ask before it starts (`off`), or Codex has one with this name already, in `.codex/skills`
              *     (`in_codex`) or for all projects (`in_home`), or it is only in `.codex/skills`, which Antigravity does not
              *     read, and that agent works here too (`codex_folder`)
@@ -2687,7 +2687,7 @@ export interface components {
         CodingSharedSkillTexts: {
             claude: string;
             shared: string;
-            /** @description False when Continua could not bring the other one back, for example because it has a picture in it */
+            /** @description False when Crossrig could not bring the other one back, for example because it has a picture in it */
             can_take_claude: boolean;
             can_take_shared: boolean;
         };
@@ -2697,7 +2697,7 @@ export interface components {
             /** Format: date-time */
             last_used_at: string;
         };
-        /** @description The last time that Continua shared the rules */
+        /** @description The last time that Crossrig shared the rules */
         CodingSharedSaved: {
             /** @description The id for `bring_back` */
             change: string;
@@ -2718,14 +2718,14 @@ export interface components {
             /**
              * @description Why it has its place: it has a key in it (`secret`), a program keeps it up to date (`managed`), it loads another
              *     file (`import`), it names something of Claude Code (`names_claude`) or of another agent (`names_other`), or
-             *     Continua added it after a suggestion about Claude Code (`learned`)
+             *     Crossrig added it after a suggestion about Claude Code (`learned`)
              *
              * @enum {string}
              */
             because?: "secret" | "managed" | "import" | "names_claude" | "names_other" | "learned";
             /** @description True when it can't have another place */
             is_fixed: boolean;
-            /** @description True when Continua can't tell who the rule is for, for example because only a part of a list names an agent. The
+            /** @description True when Crossrig can't tell who the rule is for, for example because only a part of a list names an agent. The
              *     user has to choose its place before the files are saved.
              *      */
             in_doubt: boolean;
@@ -2766,7 +2766,7 @@ export interface components {
             shared: string[];
             /**
              * @description What an agent says about them: nobody can follow both (`against`), or one is enough (`same`). Absent when
-             *     Continua found them, because they have nearly the same words.
+             *     Crossrig found them, because they have nearly the same words.
              *
              * @enum {string}
              */
@@ -2781,7 +2781,7 @@ export interface components {
             /** @description The words of the agent about it */
             why?: string;
         };
-        /** @description More rules that Continua does not share, and what to know before */
+        /** @description More rules that Crossrig does not share, and what to know before */
         CodingSharedNearby: {
             /** @description True with a CLAUDE.local.md, which is only for one person */
             has_local: boolean;
@@ -2793,7 +2793,7 @@ export interface components {
             folders: string[];
             /** @description True when Git ignores CLAUDE.md and not AGENTS.md, so that others would see what moves */
             only_here: boolean;
-            /** @description How many hooks Claude Code has in the project when Codex works there too and has none. Continua does not copy a hook.
+            /** @description How many hooks Claude Code has in the project when Codex works there too and has none. Crossrig does not copy a hook.
              *      */
             hooks: number;
             /** @description The settings with these hooks, from the folder of the project */
@@ -2803,7 +2803,7 @@ export interface components {
             /** @description Those that Claude Code does not have */
             codex_servers: string[];
         };
-        /** @description What the user chose. The rest stays as Continua suggests. */
+        /** @description What the user chose. The rest stays as Crossrig suggests. */
         CodingSharedChoices: {
             /** @description By the id of a rule */
             places?: {
@@ -2897,7 +2897,7 @@ export interface components {
              *     `switch_off_servers`, and the ids of claims or findings for `add_advice`.
              *      */
             ids: string[];
-            /** @description For `add_advice`, the `change` that the person saw. Continua adds nothing when the text
+            /** @description For `add_advice`, the `change` that the person saw. Crossrig adds nothing when the text
              *     is another one since.
              *      */
             shown?: string;
@@ -2995,7 +2995,7 @@ export interface components {
             series: components["schemas"]["CodingActivitySeries"][];
             /** @description The models that answered for the first time in these slots, in the projects and with the
              *     agents and machines of the filters. When the slots begin with the first session that
-             *     Continua knows, that is every model.
+             *     Crossrig knows, that is every model.
              *      */
             new_models: components["schemas"]["CodingModelUse"][];
         };
@@ -3055,7 +3055,7 @@ export interface components {
             sessions: number;
             with_problems: number;
             /** @description The models that answered for the first time in this week, in the projects and with the
-             *     agents of the filters. In the first week that Continua knows, that is every model.
+             *     agents of the filters. In the first week that Crossrig knows, that is every model.
              *      */
             new_models: components["schemas"]["CodingModelUse"][];
         };
@@ -3109,11 +3109,11 @@ export interface components {
          */
         CodingClaimKind: "worked_instead" | "unmarked_failures" | "repeated" | "not_seen_again" | "failing_command" | "said_passed" | "refused_command" | "large_output" | "repeated_compactions" | "long_sessions" | "lost_cache" | "large_setup" | "unused_extension" | "failing_extension";
         /** @description How `switch_off_servers` switches off the MCP server that a claim is about. Only in the list
-         *     of claims, and absent when Continua can't do it, such as for a server of a plugin or of a
+         *     of claims, and absent when Crossrig can't do it, such as for a server of a plugin or of a
          *     claude.ai account, or when it is not sure which server it was.
          *      */
         CodingServerOff: {
-            /** @description What Continua changes, in one or two sentences */
+            /** @description What Crossrig changes, in one or two sentences */
             change: string;
             /** @description True when the server goes from all projects, and false when only from that of the claim */
             all_projects: boolean;
@@ -3164,7 +3164,7 @@ export interface components {
              *     when `change` is a task for somebody.
              *      */
             where?: string;
-            /** @description Whether `add_advice` can write `change` into that file. It can't when Continua does not
+            /** @description Whether `add_advice` can write `change` into that file. It can't when Crossrig does not
              *     know the folder of the project or may not read it, for chats without a project, when
              *     `change` is a task and no line, so that `where` is absent, when the file is a link to
              *     another place, and when it has the line already.
@@ -3217,7 +3217,7 @@ export interface components {
             at: string;
         };
         CodingClaimList: {
-            /** @description True when the agents did something since Continua last searched all sessions. The list is
+            /** @description True when the agents did something since Crossrig last searched all sessions. The list is
              *     from before that, and the server searches again on its own, so ask again after some seconds.
              *      */
             outdated: boolean;
@@ -3406,7 +3406,7 @@ export interface components {
             };
         };
         /** @description Only this machine can start an agent or change its files, or a client with
-         *     `CONTINUA_AUTH_TOKEN`. Code `remote_change`.
+         *     `CROSSRIG_AUTH_TOKEN`. Code `remote_change`.
          *      */
         CodingRemoteChange: {
             headers: {
@@ -3416,7 +3416,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Continua has no such session, step, request or finding */
+        /** @description Crossrig has no such session, step, request or finding */
         CodingNotFound: {
             headers: {
                 [name: string]: unknown;
@@ -3435,7 +3435,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description The user has not let Continua read the session histories, with code
+        /** @description The user has not let Crossrig read the session histories, with code
          *     `coding_consent_needed`. Only `GET /api/coding/status`, `POST /api/coding/consent`
          *     and `DELETE /api/coding/data` work before that.
          *      */
@@ -4876,7 +4876,7 @@ export interface operations {
             400: components["responses"]["InvalidRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["CodingNotFound"];
-            /** @description Continua does not change these files (code `coding_cant_share`), or the user has not allowed to read sessions
+            /** @description Crossrig does not change these files (code `coding_cant_share`), or the user has not allowed to read sessions
              *     (code `coding_consent_needed`)
              *      */
             409: {

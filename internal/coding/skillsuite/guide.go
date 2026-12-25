@@ -10,22 +10,22 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 //go:embed guide.md
 var guide string
 
-// FolderName is the folder of all tests in the one of Continua.
+// FolderName is the folder of all tests in the one of Crossrig.
 const FolderName = "skill-tests"
 
-// ChangesFolder is the folder of the tests of changes, see internal/coding/changetest. All of it is of Continua.
+// ChangesFolder is the folder of the tests of changes, see internal/coding/changetest. All of it is of Crossrig.
 const ChangesFolder = "change-tests"
 
-// Guide says how to write a test. It is for the person's agent. data is the folder of Continua.
+// Guide says how to write a test. It is for the person's agent. data is the folder of Crossrig.
 func Guide(data string) string {
 	return strings.Replace(guide, "%s", fmt.Sprintf(`Write it to `+"`%s/<name>/test.json`"+`. The folder is outside of the project on purpose, so that no run finds the
-answers. Choose a short name of small letters, digits and dashes. Then run `+"`continua skills check <name>`"+`, which costs
+answers. Choose a short name of small letters, digits and dashes. Then run `+"`crossrig skills check <name>`"+`, which costs
 nothing, and repair what it says.
 `, filepath.Join(data, FolderName)), 1)
 }
@@ -38,7 +38,7 @@ again with the same name.
 `, tool), 1)
 }
 
-// Results are the folders with what all tests came to. data is the folder of Continua.
+// Results are the folders with what all tests came to. data is the folder of Crossrig.
 func Results(data string) (folders []string, err error) {
 	marks, err := globIn(filepath.Join(data, FolderName), "*/*/"+markName)
 	for _, mark := range marks {

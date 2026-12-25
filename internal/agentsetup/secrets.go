@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/continua-ai/continua/internal/redact"
+	"github.com/aryanvijaywargia/crossrig/internal/redact"
 )
 
 // SecretText stands in the place of a key or a password that only its place gives away.

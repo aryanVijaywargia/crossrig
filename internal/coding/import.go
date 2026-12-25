@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/price"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/price"
 )
 
 // ErrMoved reports that another process has read the history file further meanwhile.

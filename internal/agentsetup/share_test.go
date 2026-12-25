@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 var twoAgents = []agentlog.Agent{agentlog.ClaudeCode, agentlog.Codex}
@@ -153,7 +153,7 @@ func TestShare_States(t *testing.T) {
 		"an import in .claude":                   {files: map[string]string{"AGENTS.md": rule, ".claude/CLAUDE.md": "@../AGENTS.md\n"}, want: SharedAlready},
 		"a new rule since":                       {files: map[string]string{"AGENTS.md": rule, "CLAUDE.md": "- Never push.\n\n" + imported}, with: ShareWith{Last: &imported}, want: SharedOnce, isOpen: true},
 		"a new rule only for Claude Code":        {files: map[string]string{"AGENTS.md": rule, "CLAUDE.md": imported + "- New.\n"}, with: ShareWith{Last: &imported}, want: SharedAlready},
-		"an advice of Continua":                  {files: map[string]string{"AGENTS.md": rule, "CLAUDE.md": imported + "\n" + AdviceHeading + "\n\n- New.\n"}, with: ShareWith{Last: &imported, Advice: []string{"- New."}}, want: SharedAlready},
+		"an advice of Crossrig":                  {files: map[string]string{"AGENTS.md": rule, "CLAUDE.md": imported + "\n" + AdviceHeading + "\n\n- New.\n"}, with: ShareWith{Last: &imported, Advice: []string{"- New."}}, want: SharedAlready},
 		"agentsync":                              {files: map[string]string{"AGENTS.md": rule, "CLAUDE.md": rule, ".agents/agentsync.toml": ""}, want: SharedByTool},
 		"a file in the place of AGENTS.md":       {files: map[string]string{"AGENTS.md": rule, "CLAUDE.md": rule, "AGENTS.override.md": "x"}, want: TwoFiles, trouble: TroubleOverride},
 		"code that does not end":                 {files: map[string]string{"CLAUDE.md": "- a\n\n```sh\nmake\n"}, want: OnlyClaudeFile, trouble: TroubleForm},
@@ -300,7 +300,7 @@ func TestShare_LosesNothingOfOurs(t *testing.T) {
 	}
 }
 
-// check returns false for files that Continua does not change.
+// check returns false for files that Crossrig does not change.
 func check(t *testing.T, random *rand.Rand, claude, shared string, n int) bool {
 	t.Helper()
 	in := &Instructions{project: "/p", SharedFile: "/p/AGENTS.md", ClaudeFile: "/p/CLAUDE.md", others: "Only for Codex", claude: &claude, shared: &shared}
@@ -509,9 +509,9 @@ func TestShare_AfterImport(t *testing.T) {
 
 func TestShare_Learned(t *testing.T) {
 	last := "@AGENTS.md\n"
-	in, _ := shareIn(t, map[string]string{"AGENTS.md": "- a\n", "CLAUDE.md": last + "\n" + AdviceHeading + "\n\n- Added by Continua.\n- Added by the user.\n"},
-		&ShareWith{Last: &last, Advice: []string{"- Added by Continua."}})
-	assert.Equal(t, BecauseLearned, ruleWith(t, in, "by Continua").Because)
+	in, _ := shareIn(t, map[string]string{"AGENTS.md": "- a\n", "CLAUDE.md": last + "\n" + AdviceHeading + "\n\n- Added by Crossrig.\n- Added by the user.\n"},
+		&ShareWith{Last: &last, Advice: []string{"- Added by Crossrig."}})
+	assert.Equal(t, BecauseLearned, ruleWith(t, in, "by Crossrig").Because)
 	assert.Equal(t, PlaceAll, ruleWith(t, in, "by the user").Place)
 	files, _ := after(t, in, nil)
 	assert.Equal(t, "- a\n- Added by the user.\n", files["AGENTS.md"], "not below a heading that says something else")
@@ -666,7 +666,7 @@ func TestWithoutSecrets(t *testing.T) {
 	}
 }
 
-// When Continua can't tell who a rule is for, the user chooses its place.
+// When Crossrig can't tell who a rule is for, the user chooses its place.
 func TestShare_InDoubt(t *testing.T) {
 	const reading = "- Start here:\n  - `README.md`\n  - `docs/plan.md`\n  - `.claude/skills/`\n"
 	const files3 = "- The agents are in `.codex/agents/subagents.md`, `.codex/agents/review.md` and `.codex/config.toml`."

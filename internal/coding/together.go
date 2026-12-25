@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // StandsAlone reports whether enough sessions show the change without any other one. A suggestion is judged by

@@ -13,11 +13,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/helper"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
 )
 
 // agentFunc works in the place of an agent.
@@ -54,7 +54,7 @@ func read(t *testing.T, path string) string {
 // newPlace has a skill of a project with two files, one of the user, and a command.
 func newPlace(t *testing.T, agent agentFunc) *place {
 	t.Helper()
-	return newPlaceIn(t, ".continua", agent)
+	return newPlaceIn(t, ".crossrig", agent)
 }
 
 func newPlaceIn(t *testing.T, data string, agent agentFunc) *place {
@@ -141,7 +141,7 @@ func TestRepair(t *testing.T) {
 	assert.Equal(t, "Run `docs/old.sh`.\n", *files[tides].Before)
 	assert.Nil(t, files[more].Before)
 	assert.Equal(t, "Run `docs/old.sh`.\n", read(t, tides), "nothing is changed before the user saves it")
-	assert.NoDirExists(t, filepath.Join(p.home, ".continua", "repairs"))
+	assert.NoDirExists(t, filepath.Join(p.home, ".crossrig", "repairs"))
 
 	_, err := p.Start(t.Context(), "gone", p.targets[1:2])
 	require.ErrorIs(t, err, ErrRunning, "the other one waits for the user")
@@ -276,7 +276,7 @@ func TestRepair_Fails(t *testing.T) {
 	}{
 		"no change":     {func(context.Context, *helper.Task) (string, error) { return "I found no replacement.", nil }, ""},
 		"a problem":     {func(context.Context, *helper.Task) (string, error) { return "", helper.Problem("At a limit.") }, "At a limit."},
-		"another error": {func(context.Context, *helper.Task) (string, error) { return "", errors.New("secret detail") }, "Continua had an error"},
+		"another error": {func(context.Context, *helper.Task) (string, error) { return "", errors.New("secret detail") }, "Crossrig had an error"},
 		"with its words": {func(context.Context, *helper.Task) (string, error) {
 			return "", &helper.Quoted{Problem: "It stopped.", Words: "At a limit."}
 		}, "It stopped."},
@@ -364,7 +364,7 @@ func TestRepair_RefusedWrite(t *testing.T) {
 	})
 	r := p.ended(t, p.start(t))
 	assert.Equal(t, coding.RepairFailed, r.State)
-	assert.Contains(t, r.Problem, "not allowed to write in the folder that Continua made")
+	assert.Contains(t, r.Problem, "not allowed to write in the folder that Crossrig made")
 	assert.Equal(t, "My permission settings denied the write.", r.Says)
 	text = "Tie it.\n" // Another try of the agent worked.
 	r = p.ended(t, p.start(t))
@@ -372,7 +372,7 @@ func TestRepair_RefusedWrite(t *testing.T) {
 	assert.Contains(t, r.Says, "did not allow all that the agent wanted to write")
 }
 
-// The user can delete all that Continua knows while an agent works.
+// The user can delete all that Crossrig knows while an agent works.
 func TestRepair_DeleteAll(t *testing.T) {
 	p := newPlace(t, func(ctx context.Context, _ *helper.Task) (string, error) {
 		<-ctx.Done()

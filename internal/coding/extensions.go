@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // ExtensionUse is how often one agent with one model used an extension.

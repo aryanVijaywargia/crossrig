@@ -6,8 +6,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // QuarterLength is how much time a row of the table activity has.

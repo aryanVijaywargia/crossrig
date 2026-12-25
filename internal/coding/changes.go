@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 )
 
 const (
@@ -507,7 +507,7 @@ func (c *Change) compareProblems(projects []*inProject, hasText func(s *Session)
 }
 
 // failedVisibly is HasProblem for what no text is needed for. Of a session that was already old when
-// Continua read it first, or that ran while text was hidden, nobody knows the rest.
+// Crossrig read it first, or that ran while text was hidden, nobody knows the rest.
 func (s *Session) failedVisibly() bool {
 	return s.has(EndedFailing) || s.has(UnmarkedFailures) || s.has(BlockedCalls)
 }
@@ -885,7 +885,7 @@ func (f *changeFinder) wasOff(c *SetupChange) bool {
 	return false
 }
 
-// switchedOff adds what the user switched off with Continua.
+// switchedOff adds what the user switched off with Crossrig.
 func (f *changeFinder) switchedOff() {
 	rows := slices.Clone(f.switched)
 	slices.SortFunc(rows, func(a, b SetupChange) int {
@@ -1040,7 +1040,7 @@ func (f *changeFinder) addMoves(moves []move) {
 	}
 }
 
-// switchedHere reports whether the user switched it off with Continua between two sessions, or back on,
+// switchedHere reports whether the user switched it off with Crossrig between two sessions, or back on,
 // or said about that time that they did. That is a change of its own.
 func (f *changeFinder) switchedHere(key *extensionOf, from, to time.Time, back bool) bool {
 	if slices.ContainsFunc(f.said, func(s answerAbout) bool {

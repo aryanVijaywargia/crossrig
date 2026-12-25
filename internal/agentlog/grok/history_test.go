@@ -11,9 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog/readtest"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
-	"github.com/continua-ai/continua/internal/agentlog/whole"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/readtest"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/whole"
 )
 
 func TestHistory(t *testing.T) {

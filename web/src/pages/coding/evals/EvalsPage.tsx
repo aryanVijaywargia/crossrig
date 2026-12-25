@@ -226,7 +226,7 @@ function Result({ tested }: { tested: TestsOfSkill & { name: string } }) {
   );
 }
 
-/** Each is a task and a check that Continua writes from what came back. */
+/** Each is a task and a check that Crossrig writes from what came back. */
 function Drafts({ findings }: { findings: readonly CodingFinding[] }) {
   const [all, setAll] = useState(false);
   const lookOf = useProjectLook();
@@ -234,7 +234,7 @@ function Drafts({ findings }: { findings: readonly CodingFinding[] }) {
   return (
     <>
       <p className="m-0 max-w-[76ch] text-fg-2">
-        Continua writes the task and the check. It can’t run them, so no result shows here.
+        Crossrig writes the task and the check. It can’t run them, so no result shows here.
       </p>
       <ul className="-mx-2 mb-0 mt-2 list-none p-0">
         {most.slice(0, all ? undefined : FIRST).map((finding) => (

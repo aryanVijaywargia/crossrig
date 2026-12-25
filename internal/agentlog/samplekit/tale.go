@@ -19,7 +19,7 @@ import (
 // stored byte may contain it.
 const NeverStored = "barnacle-7f3a"
 
-// tale is a made-up session. The writers of the agents whose history Continua reads whole tell the same
+// tale is a made-up session. The writers of the agents whose history Crossrig reads whole tell the same
 // tales, each in the records of its agent. Their shapes are those that the agents write with a made-up
 // model, or for Antigravity and Cursor what is known about their files.
 type tale struct {

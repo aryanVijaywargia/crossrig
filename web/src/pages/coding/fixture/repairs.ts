@@ -111,7 +111,7 @@ export class SampleRepairs {
           agent: 'claude_code',
           state: 'ready',
           pays: 'api_key',
-          key_source: 'continua',
+          key_source: 'crossrig',
           key_last4: key.slice(-4),
           model: 'Sonnet',
           max_usd: 5,

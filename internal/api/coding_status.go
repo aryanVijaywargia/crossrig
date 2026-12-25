@@ -12,8 +12,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // codingDeletesAfterDays says after how many days an agent deletes its own history when the
@@ -35,7 +35,7 @@ func (s *Server) GiveCodingConsent(w http.ResponseWriter, r *http.Request) {
 	for i, agent := range body.Agents {
 		agents[i] = agentlog.Agent(agent)
 		if !slices.ContainsFunc(s.coding.Histories(), func(h agentlog.History) bool { return h.Agent() == agents[i] }) {
-			writeError(w, http.StatusBadRequest, "invalid_request", fmt.Sprintf("Continua cannot read the histories of %q.", agent))
+			writeError(w, http.StatusBadRequest, "invalid_request", fmt.Sprintf("Crossrig cannot read the histories of %q.", agent))
 			return
 		}
 	}
@@ -185,7 +185,7 @@ func (s *Server) codingStatus(ctx context.Context) (*CodingStatus, error) {
 	return status, nil
 }
 
-// codingAgentSource counts the history files that Continua can list.
+// codingAgentSource counts the history files that Crossrig can list.
 func codingAgentSource(history agentlog.History, consented bool) CodingAgentSource {
 	source := CodingAgentSource{
 		Agent: CodingAgentId(history.Agent()), Consented: consented, Folder: present(homePath(history.Folder())),

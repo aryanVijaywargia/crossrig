@@ -298,4 +298,4 @@ export function usedText(skill: CodingSkillAdvice): string {
 }
 
 export const askForTest = (name: string) =>
-  `Write a Continua test for my skill ${name}. The tool coding_skill_test has the guide, and so does the command "continua skills guide". Don't start the runs, tell me the command.`;
+  `Write a Crossrig test for my skill ${name}. The tool coding_skill_test has the guide, and so does the command "crossrig skills guide". Don't start the runs, tell me the command.`;

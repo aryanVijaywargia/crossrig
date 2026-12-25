@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
 )
 
 // project is a made-up project: a history that is mostly normal work, with planted sessions.
@@ -37,7 +37,7 @@ type plant struct {
 	turn samplekit.StoryTurn
 }
 
-// openers keep planted prompts apart. A person does not write the same words each time, and Continua
+// openers keep planted prompts apart. A person does not write the same words each time, and Crossrig
 // would rightly tell about one who does.
 var openers = []string{"", "Thanks. ", "Next one. ", "Good, and now this. ", "One more thing. ", "Before you stop: ", "I nearly forgot. ", "Then this. ", "Last one for today. "}
 

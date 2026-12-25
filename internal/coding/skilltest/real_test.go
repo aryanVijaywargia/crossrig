@@ -16,7 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/standin"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/standin"
 )
 
 const standInModel, standInKey = standin.Model, standin.Key
@@ -24,12 +24,12 @@ const standInModel, standInKey = standin.Model, standin.Key
 type step = standin.Step
 
 // TestRealClaude checks the lock with the real Claude Code and a scripted model on this machine, so it needs no
-// account: CONTINUA_TEST_CLAUDE=$(which claude) go test -run TestRealClaude ./internal/coding/skilltest
+// account: CROSSRIG_TEST_CLAUDE=$(which claude) go test -run TestRealClaude ./internal/coding/skilltest
 // On Linux it needs bubblewrap and socat, as the sandbox does.
 func TestRealClaude(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	for _, isPersonal := range []bool{false, true} {
 		for _, with := range []bool{true, false} {
@@ -171,9 +171,9 @@ func tryLock(t *testing.T, program string, isPersonal, with bool) {
 
 // TestRealClaude_Limit checks that a run at a limit of the plan ends soon and says so.
 func TestRealClaude_Limit(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	var asked atomic.Int32
 	full := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -206,9 +206,9 @@ func standIn(t *testing.T, home, model string) {
 
 // TestRealClaude_Opening checks that a run for the opening check ends when the agent opens the skill.
 func TestRealClaude_Opening(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	model := standin.New(
 		t,
@@ -247,9 +247,9 @@ func harborJob(t *testing.T, program, model string) *Job {
 
 // TestRealClaude_WebFetch checks which rules of the person for fetching pages open the network for commands too.
 func TestRealClaude_WebFetch(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	for _, test := range []struct {
 		name, rule string

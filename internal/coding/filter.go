@@ -8,8 +8,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // NoProject stands in a Filter for the sessions without a project.

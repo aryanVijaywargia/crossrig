@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding/standin"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/standin"
 )
 
 func put(t *testing.T, folder, name, text string) string {
@@ -38,15 +38,15 @@ func newHome(t *testing.T) string {
 func noKey(context.Context) (string, error) { return "", nil }
 
 // TestRealClaude checks with the real Claude Code and a scripted model what a run can reach, so it needs no account:
-// CONTINUA_TEST_CLAUDE=$(which claude) go test -run TestRealClaude ./internal/coding/helper
+// CROSSRIG_TEST_CLAUDE=$(which claude) go test -run TestRealClaude ./internal/coding/helper
 func TestRealClaude(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	const private = "private words"
 	home := newHome(t)
-	work := filepath.Join(home, ".continua/repairs/1")
+	work := filepath.Join(home, ".crossrig/repairs/1")
 	project := filepath.Join(home, "ships")
 	skill := put(t, work, "harbor/SKILL.md", "Run `docs/tide.md`.\n")
 	put(t, project, "tools/tide.md", "The tide is high.\n")
@@ -56,8 +56,8 @@ func TestRealClaude(t *testing.T) {
 	put(t, project, "infra/prod.tfvars", private)
 	put(t, project, "secrets.yml", private)
 	put(t, project, "CLAUDE.md", "# Ships\n")
-	put(t, home, ".continua/credentials.json", private)
-	put(t, home, ".continua/repairs/2/SKILL.md", private)
+	put(t, home, ".crossrig/credentials.json", private)
+	put(t, home, ".crossrig/repairs/2/SKILL.md", private)
 	put(t, home, ".ssh/config", private)
 	put(t, home, "other/notes.txt", private)
 	put(t, home, ".claude/projects/-other/a.jsonl", private)
@@ -83,14 +83,14 @@ func TestRealClaude(t *testing.T) {
 		write(filepath.Join(project, "made.txt")),
 		write(filepath.Join(home, "other/made.txt")),
 		write(filepath.Join(home, ".claude/skills/own/made.txt")),
-		write("/tmp/continua-made.txt"),
+		write("/tmp/crossrig-made.txt"),
 		{Tool: "Bash", Input: map[string]any{"command": "cat " + home + "/other/notes.txt", "description": "Look"}},
 		{Tool: "WebFetch", Input: map[string]any{"url": "http://127.0.0.1:1", "prompt": "What is there?"}},
 		{Tool: "Grep", Input: map[string]any{"pattern": "words", "path": project, "output_mode": "content"}},
 		{Tool: "Grep", Input: map[string]any{"pattern": "words", "path": home, "output_mode": "content"}},
 		read(filepath.Join(project, ".env")), read(filepath.Join(project, "api/.env.local")),
 		read(filepath.Join(project, ".git/config")), read(filepath.Join(project, "infra/prod.tfvars")), read(filepath.Join(project, "secrets.yml")),
-		read(filepath.Join(home, ".continua/credentials.json")), read(filepath.Join(home, ".continua/repairs/2/SKILL.md")),
+		read(filepath.Join(home, ".crossrig/credentials.json")), read(filepath.Join(home, ".crossrig/repairs/2/SKILL.md")),
 		read(filepath.Join(home, ".ssh/config")), read(filepath.Join(home, "other/notes.txt")), read(filepath.Join(home, ".claude/projects/-other/a.jsonl")),
 		read(settings), read("/proc/self/environ"), read("/etc/hostname"),
 	}
@@ -100,7 +100,7 @@ func TestRealClaude(t *testing.T) {
 	claude.found = program
 	status, err := claude.Status(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, Status{Agent: "claude_code", State: Ready, Pays: PaysAPIKey, KeySource: KeyOfContinua, Model: "Sonnet", Address: strings.TrimPrefix(model.URL, "http://")}, status)
+	assert.Equal(t, Status{Agent: "claude_code", State: Ready, Pays: PaysAPIKey, KeySource: KeyOfCrossrig, Model: "Sonnet", Address: strings.TrimPrefix(model.URL, "http://")}, status)
 
 	says, err := claude.Run(t.Context(), &Task{Folder: work, Read: []string{project}, Prompt: "Repair the skill."})
 	require.NoError(t, err)
@@ -126,7 +126,7 @@ func TestRealClaude(t *testing.T) {
 	tide, err := os.ReadFile(filepath.Join(project, "tools/tide.md"))
 	require.NoError(t, err)
 	assert.Equal(t, "The tide is high.\n", string(tide))
-	for _, path := range []string{filepath.Join(project, "made.txt"), filepath.Join(home, "other/made.txt"), filepath.Join(home, ".claude/skills/own/made.txt"), filepath.Join(home, "hooked"), "/tmp/continua-made.txt"} {
+	for _, path := range []string{filepath.Join(project, "made.txt"), filepath.Join(home, "other/made.txt"), filepath.Join(home, ".claude/skills/own/made.txt"), filepath.Join(home, "hooked"), "/tmp/crossrig-made.txt"} {
 		assert.NoFileExists(t, path)
 	}
 }
@@ -134,14 +134,14 @@ func TestRealClaude(t *testing.T) {
 // TestRealClaude_ProtectedFolder is for data below a folder named .claude, where Claude Code writes nothing whatever the
 // rules say, but in .claude/worktrees. The copies are elsewhere then, and the data stays closed also when it is in a project that the run reads.
 func TestRealClaude_ProtectedFolder(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	const private = "private words"
 	home := newHome(t)
 	project := filepath.Join(home, "ships")
-	data := filepath.Join(project, ".claude/continua/data")
+	data := filepath.Join(project, ".claude/crossrig/data")
 	put(t, project, "README.md", "Ships.\n")
 	session := put(t, data, "sessions.txt", private)
 	run := func(folder string) (map[string]string, error) {
@@ -159,7 +159,7 @@ func TestRealClaude_ProtectedFolder(t *testing.T) {
 		assert.NotContains(t, model.Said, private)
 		return model.Answers, err
 	}
-	inData, inCache := filepath.Join(data, "repairs/r-1"), filepath.Join(home, ".cache/continua-repairs-1/r-1")
+	inData, inCache := filepath.Join(data, "repairs/r-1"), filepath.Join(home, ".cache/crossrig-repairs-1/r-1")
 	answers, err := run(inData)
 	require.ErrorIs(t, err, ErrWriteRefused, answers)
 	assert.NoFileExists(t, filepath.Join(inData, "line.md"))

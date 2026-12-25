@@ -14,9 +14,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // past is one made-up session, built call by call.
@@ -249,14 +249,14 @@ func TestCoding_LongGroup(t *testing.T) {
 	assert.EqualValues(t, outputs-1, last["claim"].(map[string]any)["same_change_total"], "the others of the group")
 }
 
-// The agent can tell the user what to do about a file of another version of Continua.
+// The agent can tell the user what to do about a file of another version of Crossrig.
 func TestCoding_FileOfAnotherVersion(t *testing.T) {
 	path := pastFile(t, pastSession("s", shop, 1, "Look"))
 	c := newCodingClient(t, path, shop)
 	for _, tc := range []struct {
 		shift int
 		says  string
-	}{{1, "update the continua program"}, {-2, "start continua serve one time"}} {
+	}{{1, "update the crossrig program"}, {-2, "start crossrig serve one time"}} {
 		db, err := sql.Open("sqlite", path)
 		require.NoError(t, err)
 		_, err = db.Exec("UPDATE schema_versions SET version = version + ?", tc.shift)
@@ -416,7 +416,7 @@ func TestCoding_ProgramNotFound(t *testing.T) {
 	assert.NotContains(t, claims[0], "last_error", "the answer has it already")
 }
 
-// When no work came back, the answers say it in words. The user cannot see that Continua looked.
+// When no work came back, the answers say it in words. The user cannot see that Crossrig looked.
 func TestCoding_NoRepeatedWork(t *testing.T) {
 	const prompt = "Update the changelog for the next release"
 	const none = "came back in at least 3 sessions of one agent, on at least 2 days"
@@ -617,5 +617,5 @@ func TestCoding_NoChangeIsNotNothing(t *testing.T) {
 	}
 	answer := newCodingClient(t, pastFile(t, sessions...), shop).ask(t, "coding_suggestions", nil)
 	assert.Empty(t, answer["suggestions"])
-	assert.Contains(t, answer["next"], "Something came back, but Continua knows no change that helps.")
+	assert.Contains(t, answer["next"], "Something came back, but Crossrig knows no change that helps.")
 }

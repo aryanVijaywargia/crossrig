@@ -8,12 +8,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 
-	"github.com/continua-ai/continua/internal/api/middleware"
-	"github.com/continua-ai/continua/internal/web"
+	"github.com/aryanvijaywargia/crossrig/internal/api/middleware"
+	"github.com/aryanvijaywargia/crossrig/internal/web"
 )
 
 // NewRouter creates the main HTTP router with all handlers mounted. With
-// CONTINUA_AUTH_TOKEN set, every API route but the health probe needs the
+// CROSSRIG_AUTH_TOKEN set, every API route but the health probe needs the
 // bearer token; API routes live under /api/. The SPA is served at "/" for
 // production builds, and its pages load without the token.
 func NewRouter(server *Server) http.Handler {

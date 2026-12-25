@@ -6,8 +6,8 @@ import (
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 const (
@@ -174,7 +174,7 @@ func codingTotals(totals *answers.Totals) CodingTotals {
 	}
 }
 
-// claimIn maps a claim, and says if Continua can write its change. scope has all projects.
+// claimIn maps a claim, and says if Crossrig can write its change. scope has all projects.
 func claimIn(ctx context.Context, scope *answers.SetupScope) func(*answers.Claim) CodingClaim {
 	return func(claim *answers.Claim) CodingClaim {
 		mapped := codingClaim(claim)

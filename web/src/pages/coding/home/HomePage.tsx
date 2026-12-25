@@ -73,8 +73,8 @@ export function HomePage() {
         <p className="m-0 text-xs">
           <Link to={PATHS.settings} className={TEXT_LINK}>
             {projects.length > 0
-              ? `Continua does not read all sessions of ${LIST.format(notRead)}`
-              : `Continua can read ${LIST.format(notRead)} too`}
+              ? `Crossrig does not read all sessions of ${LIST.format(notRead)}`
+              : `Crossrig can read ${LIST.format(notRead)} too`}
           </Link>
         </p>
       ) : null}

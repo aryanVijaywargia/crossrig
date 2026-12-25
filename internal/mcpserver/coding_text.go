@@ -7,12 +7,12 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // codingInstructions tell a coding agent when to ask. Some clients show their model only the
 // first 512 characters, so the first paragraph says all that matters.
-const codingInstructions = `Continua knows what happened in the past coding agent sessions of this project. Ask it when a shell command failed twice or before a costly or risky one (coding_check_command), when the user asks about past work, problems, tokens or skills (coding_overview), or when you look for how something was solved before (coding_search). Do not ask at the start of every task.
+const codingInstructions = `Crossrig knows what happened in the past coding agent sessions of this project. Ask it when a shell command failed twice or before a costly or risky one (coding_check_command), when the user asks about past work, problems, tokens or skills (coding_overview), or when you look for how something was solved before (coding_search). Do not ask at the start of every task.
 
 The other coding tools: coding_checkup is the first look at a project, and later says what is new; it asks the user for permission when it needs one. coding_suggestions has changes that make the setup better, coding_changes says if a change helped, coding_extensions says which skills and MCP servers are used, coding_skills what to do with each skill, coding_skill_test tests if a skill helps, and coding_open shows the proof behind an id. Only coding_clean_up changes the setup: it switches off what the user does not need in their setup, asks them itself, and can bring it back.
 
@@ -35,7 +35,7 @@ func (s *server) codingInstructions() string {
 }
 
 // refusedAgain reports whether the user refused a command of the project in several sessions. It is
-// false when Continua may not or cannot know it: the tools say why.
+// false when Crossrig may not or cannot know it: the tools say why.
 func (s *server) refusedAgain() bool {
 	ctx, cancel := context.WithTimeout(context.Background(), startLimit)
 	defer cancel()

@@ -15,10 +15,10 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/helper"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
 )
 
 const skillFile = "SKILL.md"
@@ -44,7 +44,7 @@ How the agent sees that the work is done.
 
 The name has small letters, digits and hyphens, and says what the skill does. It is none of the names that are taken, which are below. The front matter has only these two lines. Write at most 60 lines, in plain words. Say what changes from one time to the next, such as a version or a name, and how the agent finds it out. When a command failed, say what works in place of it, or leave it out. Before a step that can't be undone, such as a release, a deletion or a push, the skill tells the agent to ask the user, unless the request of the user asks for just that. Never name a way around a check or a hook.
 
-Name files by their path inside the project, never by a path that starts at the root or the home folder. Take over no names of persons, no addresses, no keys and no numbers that belong to one session only. Say nothing about Continua or about past sessions.
+Name files by their path inside the project, never by a path that starts at the root or the home folder. Take over no names of persons, no addresses, no keys and no numbers that belong to one session only. Say nothing about Crossrig or about past sessions.
 
 Write no file when the sessions and the project do not show the steps. Never guess.
 
@@ -61,7 +61,7 @@ func (j *newSkillJob) prepare(string) error { return nil }
 func (j *newSkillJob) task(folder string) *helper.Task {
 	var text strings.Builder
 	fmt.Fprintf(&text, skillInstructions, filepath.Join(j.Project, j.Folder), filepath.Join(folder, skillFile))
-	fmt.Fprintf(&text, "\nThe project: %s\nWhat Continua saw: %s\n\n## A first draft, made without a look at the project\n\n%s\n", j.Project, j.Says, j.Draft)
+	fmt.Fprintf(&text, "\nThe project: %s\nWhat Crossrig saw: %s\n\n## A first draft, made without a look at the project\n\n%s\n", j.Project, j.Says, j.Draft)
 	fmt.Fprintf(&text, "\n## Names that are taken\n\n%s\n", cmp.Or(strings.Join(j.Taken, ", "), "None."))
 	text.WriteString("\n## Skills that agents have already\n\n" + cmp.Or(listOf(j.There), "None.\n"))
 	for i, one := range j.Times {
@@ -89,11 +89,11 @@ func listOf(skills []answers.SkillThere) string {
 }
 
 const (
-	errNoSkill    = helper.Problem("The agent did not write a skill that agents can read, so Continua took nothing of it.")
-	errSkillSkips = helper.Problem("The skill of the agent names a way around a check, so Continua did not take it.")
-	errSkillRuns  = helper.Problem("The skill of the agent would run a command or load a file as soon as it opens, so Continua did not take it.")
-	errOwnPaths   = helper.Problem("The skill of the agent names a folder of this computer, so Continua did not take it.")
-	errSkillThere = helper.Problem("There is a skill with the name that the agent chose, so Continua did not take the new one.")
+	errNoSkill    = helper.Problem("The agent did not write a skill that agents can read, so Crossrig took nothing of it.")
+	errSkillSkips = helper.Problem("The skill of the agent names a way around a check, so Crossrig did not take it.")
+	errSkillRuns  = helper.Problem("The skill of the agent would run a command or load a file as soon as it opens, so Crossrig did not take it.")
+	errOwnPaths   = helper.Problem("The skill of the agent names a folder of this computer, so Crossrig did not take it.")
+	errSkillThere = helper.Problem("There is a skill with the name that the agent chose, so Crossrig did not take the new one.")
 )
 
 func (j *newSkillJob) result(folder, says string) (*coding.Repair, error) {
@@ -139,7 +139,7 @@ var (
 )
 
 // skillFrom checks what the agent wrote, and returns the name of the skill and its text. The front matter can give a
-// skill rights and hooks, so Continua writes it itself, with only the two fields.
+// skill rights and hooks, so Crossrig writes it itself, with only the two fields.
 func skillFrom(text string) (name, skill string, err error) {
 	text = strings.ReplaceAll(text, "\u00a0", " ")
 	parts := frontMatter.FindStringSubmatch(text)

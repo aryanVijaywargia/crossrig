@@ -12,9 +12,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/helper"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
 )
 
 const (
@@ -26,7 +26,7 @@ const (
 // lineInstructions has the parts of ofHook or ofFailing, and what is the same for both.
 const lineInstructions = `You write one line for the instruction file of a project. Coding agents read that file at the start of each session. %s
 
-Write the line into the new file %s, in your working folder. It is one plain sentence, or two short ones, with at most 200 letters. It names a file by its path inside the project, never by a path that starts at the root or the home folder. It has no heading, no list sign and no @ sign, and it says nothing about Continua or about past sessions.
+Write the line into the new file %s, in your working folder. It is one plain sentence, or two short ones, with at most 200 letters. It names a file by its path inside the project, never by a path that starts at the root or the home folder. It has no heading, no list sign and no @ sign, and it says nothing about Crossrig or about past sessions.
 
 %s Never guess.
 
@@ -68,7 +68,7 @@ func (j *lineJob) task(folder string) *helper.Task {
 		about = ofHook
 	}
 	fmt.Fprintf(&text, lineInstructions, about[0], filepath.Join(folder, lineFile), about[1], about[2])
-	fmt.Fprintf(&text, "\nThe project: %s\nIts instruction file: %s\nWhat Continua saw: %s\n", j.Project, j.File, j.Says)
+	fmt.Fprintf(&text, "\nThe project: %s\nIts instruction file: %s\nWhat Crossrig saw: %s\n", j.Project, j.File, j.Says)
 	for i, one := range j.Cases {
 		fmt.Fprintf(&text, "\n## Case %d\n\nThe command:\n%s\n\nThe message:\n%s\n", i+1, one.Command, one.Says)
 	}
@@ -110,10 +110,10 @@ func insideProject(project, text string) string {
 }
 
 const (
-	errNoLine   = helper.Problem("The agent did not write one plain line, so Continua took nothing of it.")
-	errSkipsIt  = helper.Problem("The line of the agent names a way around a check, so Continua did not take it.")
-	errOwnPath  = helper.Problem("The line of the agent names a folder of this computer, so Continua did not take it.")
-	errReadsOne = helper.Problem("The line of the agent would load another file, so Continua did not take it.")
+	errNoLine   = helper.Problem("The agent did not write one plain line, so Crossrig took nothing of it.")
+	errSkipsIt  = helper.Problem("The line of the agent names a way around a check, so Crossrig did not take it.")
+	errOwnPath  = helper.Problem("The line of the agent names a folder of this computer, so Crossrig did not take it.")
+	errReadsOne = helper.Problem("The line of the agent would load another file, so Crossrig did not take it.")
 )
 
 var (

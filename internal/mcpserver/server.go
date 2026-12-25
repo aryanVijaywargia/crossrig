@@ -1,5 +1,5 @@
 // Package mcpserver answers the user's coding agents, such as Claude Code, over the Model Context
-// Protocol: `continua mcp serve` runs a server on standard input and output.
+// Protocol: `crossrig mcp serve` runs a server on standard input and output.
 package mcpserver
 
 import (
@@ -11,7 +11,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/continua-ai/continua/internal/redact"
+	"github.com/aryanvijaywargia/crossrig/internal/redact"
 )
 
 // ErrInvalidArguments is the error of a call whose arguments the model can correct.
@@ -21,7 +21,7 @@ var ErrInvalidArguments = errors.New("invalid arguments")
 type Options struct {
 	// Coding is what the tools read.
 	Coding *Coding
-	// ConsoleURL is the address of the Continua console, such as http://localhost:8080.
+	// ConsoleURL is the address of the Crossrig console, such as http://localhost:8080.
 	// The links of the results start with it.
 	ConsoleURL string
 	// Version is the build version that the server reports.
@@ -39,7 +39,7 @@ type server struct {
 // coding agents.
 func New(opts *Options) *mcp.Server {
 	s := &server{Options: *opts, redactor: redact.New()}
-	m := mcp.NewServer(&mcp.Implementation{Name: "continua", Title: "Continua", Version: opts.Version}, &mcp.ServerOptions{
+	m := mcp.NewServer(&mcp.Implementation{Name: "crossrig", Title: "Crossrig", Version: opts.Version}, &mcp.ServerOptions{
 		Instructions: s.codingInstructions(),
 		// The tools and prompts never change, so a client has nothing to listen for.
 		Capabilities: &mcp.ServerCapabilities{Tools: &mcp.ToolCapabilities{}, Prompts: &mcp.PromptCapabilities{}},
@@ -63,7 +63,7 @@ func recoverPanics(next mcp.MethodHandler) mcp.MethodHandler {
 				return
 			}
 			slog.ErrorContext(ctx, "panic in an MCP request", "method", method, "panic", p, "stack", string(debug.Stack()))
-			result, err = nil, &jsonrpc.Error{Code: jsonrpc.CodeInternalError, Message: "Continua failed on this request: its log has the details"}
+			result, err = nil, &jsonrpc.Error{Code: jsonrpc.CodeInternalError, Message: "Crossrig failed on this request: its log has the details"}
 			if method == "tools/call" {
 				failed := &mcp.CallToolResult{}
 				failed.SetError(err)

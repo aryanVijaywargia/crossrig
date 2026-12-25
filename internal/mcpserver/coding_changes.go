@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 // shownChanges is how many changes one answer has.
@@ -94,7 +94,7 @@ func changes(ctx context.Context, q *question, args json.RawMessage) (answer, er
 		result.Next = "Tell the user the advice first. No change has an answer, so do not guess from the numbers which one helped."
 	}
 	if result.Total == 0 {
-		result.Next = "Continua knows of no change in the setup of this project, so it cannot say if one helped. Say so."
+		result.Next = "Crossrig knows of no change in the setup of this project, so it cannot say if one helped. Say so."
 	}
 	return result, nil
 }

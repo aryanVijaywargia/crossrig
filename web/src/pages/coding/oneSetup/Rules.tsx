@@ -20,12 +20,12 @@ import { agentWords } from './useOpenSetups';
 const CLAUDE = AGENT_NAMES.claude_code;
 
 const BECAUSE: Record<NonNullable<CodingSharedRule['because']>, string> = {
-  secret: 'It has a key or a password in it, so Continua never copies it.',
+  secret: 'It has a key or a password in it, so Crossrig never copies it.',
   managed: 'Another program writes this part of the file, so it stays where it is.',
   import: `It loads another file. Only ${CLAUDE} can do that.`,
   names_claude: `It names something that only ${CLAUDE} has.`,
   names_other: `It names an agent that is not ${CLAUDE}.`,
-  learned: `Continua added it because of problems in ${CLAUDE} sessions.`,
+  learned: `Crossrig added it because of problems in ${CLAUDE} sessions.`,
 };
 
 const CHOOSE = 'Choose who follows what from now on.';
@@ -111,7 +111,7 @@ export function Rules({
             ? 'Who should follow this rule?'
             : `Who should follow these ${unsure.length} rules?`
         }
-        note="Each one names something of one agent, but the others may need it too. Continua can’t tell, so please choose."
+        note="Each one names something of one agent, but the others may need it too. Crossrig can’t tell, so please choose."
         extra={
           left.length > 1 ? (
             <p className="m-0 mt-1.5 text-xs text-fg-3">

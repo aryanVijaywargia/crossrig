@@ -10,10 +10,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 // Place is where the tests are on this computer. The pages and the command ask it the same, so no page offers a test that
@@ -21,7 +21,7 @@ import (
 type Place struct {
 	Home   string
 	Person *skilltest.Person
-	// Data is the folder of Continua, which no run may read.
+	// Data is the folder of Crossrig, which no run may read.
 	Data string
 
 	why error // Why no test can start here.
@@ -29,7 +29,7 @@ type Place struct {
 	apart map[string]error
 }
 
-// PlaceOf reads the settings of the person. data is the folder of Continua.
+// PlaceOf reads the settings of the person. data is the folder of Crossrig.
 func PlaceOf(data string) *Place {
 	p := &Place{Data: data}
 	if place, err := filepath.EvalSymlinks(data); err == nil { // The lock closes paths, not links to them.
@@ -76,7 +76,7 @@ func (p *Place) canHold(ctx context.Context, change *coding.SetupChange, runs st
 		p.apart[project] = why
 	}
 	if why != nil {
-		return fmt.Errorf("%w: the copies of the project could get data of Continua, which is in %s: %w", ErrNoTest, p.Data, why)
+		return fmt.Errorf("%w: the copies of the project could get data of Crossrig, which is in %s: %w", ErrNoTest, p.Data, why)
 	}
 	lock := &skilltest.Lock{Run: filepath.Join(runs, "1", "copy"), Home: p.Home, Person: p.Person, Closed: []string{project, p.Data}}
 	from := project

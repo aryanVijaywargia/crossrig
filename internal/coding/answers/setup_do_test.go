@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 func do(t *testing.T, db *coding.DB, scope *SetupScope, action SetupAction, ids ...string) []SetupResult {
@@ -67,7 +67,7 @@ func TestAddAdvice(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, cleaning.Done, 1)
 	assert.Equal(t, []string{KindAdvice, results[0].Change, "harbor"}, []string{cleaning.Done[0].Kind, cleaning.Done[0].ID, cleaning.Done[0].Project.Name})
-	assert.Contains(t, cleaning.Done[0].Says, "Continua added it to `~/harbor/CLAUDE.md` on ")
+	assert.Contains(t, cleaning.Done[0].Says, "Crossrig added it to `~/harbor/CLAUDE.md` on ")
 	assert.Equal(t, []string{SubjectID(claim.ID)}, cleaning.Done[0].Answers)
 
 	// The changes have it as the suggestion that the user took, and as nothing that is off.
@@ -84,7 +84,7 @@ func TestAddAdvice(t *testing.T) {
 	assert.Equal(t, madeUpRules, s.read(t, "harbor/CLAUDE.md"))
 	assert.Empty(t, state())
 
-	// Continua writes only in a project that it may read.
+	// Crossrig writes only in a project that it may read.
 	none := *scope
 	none.Projects = []coding.Repository{}
 	assert.Empty(t, none.FileFor(ctx, claim).Path)
@@ -250,7 +250,7 @@ func TestSwitchOffServers(t *testing.T) {
 	assert.Nil(t, items["claim_gone"])
 	says, err := ServersOff(ctx, db, scope, claims)
 	require.NoError(t, err)
-	assert.Contains(t, says["claim_c"].Change, "Continua switches it off in `~/harbor/.claude/settings.local.json`.")
+	assert.Contains(t, says["claim_c"].Change, "Crossrig switches it off in `~/harbor/.claude/settings.local.json`.")
 	assert.True(t, says["claim_a"].AllProjects)
 	assert.False(t, says["claim_c"].AllProjects)
 
@@ -264,7 +264,7 @@ func TestSwitchOffServers(t *testing.T) {
 
 	assert.NotEmpty(t, do(t, db, scope, SwitchOffServers, "claim_none")[0].Problem)
 
-	// Continua may not read the sessions of the other projects, so only what belongs to this one can go.
+	// Crossrig may not read the sessions of the other projects, so only what belongs to this one can go.
 	db, _ = openAllowed(t, false)
 	items, err = serversOff(ctx, db, scope, claims)
 	require.NoError(t, err)

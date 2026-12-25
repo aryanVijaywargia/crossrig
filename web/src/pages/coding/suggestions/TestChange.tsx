@@ -19,7 +19,7 @@ const TONES: Record<CodingChangeTestAnswer['tone'], string> = {
 };
 const WORDS = { right: 'Right', wrong: 'Wrong', unclear: 'Not sure' } as const;
 
-/** Below a line that Continua added: what a test of it showed, and the way to do one. */
+/** Below a line that Crossrig added: what a test of it showed, and the way to do one. */
 export function TestChange({
   isLinked,
   item: { id, name, no_test, test },

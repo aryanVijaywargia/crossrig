@@ -27,7 +27,7 @@ export function ProjectPicker() {
   const lookOf = useProjectLook();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [pins, setPins] = useKept('continua_coding_pins', isIds, NO_PINS);
+  const [pins, setPins] = useKept('crossrig_coding_pins', isIds, NO_PINS);
   const [isOpen, setIsOpen] = useState(false);
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
   /** What was chosen when the list opened, and what is now. */

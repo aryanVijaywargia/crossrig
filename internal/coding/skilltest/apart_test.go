@@ -19,7 +19,7 @@ func TestApart(t *testing.T) {
 		want   bool
 	}{
 		"ignored":                    {rules: "data/", folder: "data", want: true},
-		"in one that is ignored":     {rules: ".claude/continua", folder: ".claude/continua/a/data", want: true},
+		"in one that is ignored":     {rules: ".claude/crossrig", folder: ".claude/crossrig/a/data", want: true},
 		"beside the skills":          {rules: ".claude", folder: ".claude/data", want: true},
 		"not ignored":                {rules: "other", folder: "data"},
 		"only its files are ignored": {rules: "*.db", folder: "data"},

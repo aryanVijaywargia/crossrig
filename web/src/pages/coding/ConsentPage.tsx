@@ -8,7 +8,7 @@ import { useGiveConsent } from './queries';
 import { ONE_CARD_PAGE, Problem } from './Row';
 import { AGENT_NAMES, LIST, plural } from './words';
 
-/** The first visit. Continua counts the history files here, but opens none before the click. */
+/** The first visit. Crossrig counts the history files here, but opens none before the click. */
 export function ConsentPage({ status }: { status: CodingStatus }) {
   useDocumentTitle('Coding agents');
   const found = status.agents.filter((source) => source.found);
@@ -30,13 +30,13 @@ export function ConsentPage({ status }: { status: CodingStatus }) {
       <Card className="!p-4 md:!p-6">
         <PageTitle>See what your coding agents did</PageTitle>
         <p className="m-0 mt-1.5 text-fg-2">
-          What they worked on, what went wrong without a warning, and what it cost. Continua reads
+          What they worked on, what went wrong without a warning, and what it cost. Crossrig reads
           the history that your agents already keep on this computer.
         </p>
 
         {found.length === 0 ? (
           <p className="m-0 mt-5 border-t border-line pt-4 text-fg-2">
-            No sessions yet. Continua looked for the folders of {listOfAgents} and found none. Work
+            No sessions yet. Crossrig looked for the folders of {listOfAgents} and found none. Work
             with one of them once, and open this page again.
           </p>
         ) : (
@@ -56,7 +56,7 @@ export function ConsentPage({ status }: { status: CodingStatus }) {
                 {source.deletes_after_days ? (
                   <span className="block">
                     {AGENT_NAMES[source.agent]} deletes its own history after{' '}
-                    {source.deletes_after_days} days by default. Continua keeps a copy.
+                    {source.deletes_after_days} days by default. Crossrig keeps a copy.
                   </span>
                 ) : null}
               </Choice>

@@ -94,7 +94,7 @@ func realDir(t *testing.T) string {
 func newHome(t *testing.T) string {
 	t.Helper()
 	here, err := filepath.Abs("testdata")
-	if os.Getenv("CONTINUA_TEST_CLAUDE") != "" { // Claude Code reads the CLAUDE.md of each folder above, also ours.
+	if os.Getenv("CROSSRIG_TEST_CLAUDE") != "" { // Claude Code reads the CLAUDE.md of each folder above, also ours.
 		here, err = os.UserHomeDir()
 	}
 	require.NoError(t, err)
@@ -228,7 +228,7 @@ func TestSettings(t *testing.T) {
 		"the home folder itself":     func(l *Lock) { l.Run = "/home/a" },
 		"below a .claude":            func(l *Lock) { l.Run = "/home/a/.claude/runs/1" },
 		"in the real project":        func(l *Lock) { l.Run = "/home/a/ships/runs/1" },
-		"in Continua's own folder":   func(l *Lock) { l.Run = "/home/a/.continua/runs/1" },
+		"in Crossrig's own folder":   func(l *Lock) { l.Run = "/home/a/.crossrig/runs/1" },
 		"a sign of a pattern":        func(l *Lock) { l.Run = "/home/a/runs [1]/1" },
 		"a closed folder with signs": func(l *Lock) { l.Closed = []string{"/home/a/x*"} },
 		"not a full path":            func(l *Lock) { l.Run = "runs/1" },

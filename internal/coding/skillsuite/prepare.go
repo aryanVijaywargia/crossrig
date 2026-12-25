@@ -15,11 +15,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 // markName is in each folder with results, and has the name of the model. Only a folder with it is ours to delete.
-const markName = "made-by-continua"
+const markName = "made-by-crossrig"
 
 // ErrChanged is for a skill that the person changed during its test.
 var ErrChanged = errors.New("the skill was changed during the test, so new runs would not belong to the old ones; the next start is a new test, or goes on when the skill is as it was before")
@@ -158,8 +158,8 @@ func (t *Test) canStart(ctx context.Context) error {
 	case isIn(project, t.Home):
 		return fmt.Errorf("%w: the project %s has your home folder in it", ErrSuite, project)
 	case isIn(project, t.Data):
-		return fmt.Errorf("%w: the project %s has the data folder of Continua in it, %s, where the right answers are. "+
-			"Start Continua with CONTINUA_HOME set to a folder outside the project, and save the test there", ErrSuite, project, t.Data)
+		return fmt.Errorf("%w: the project %s has the data folder of Crossrig in it, %s, where the right answers are. "+
+			"Start Crossrig with CROSSRIG_HOME set to a folder outside the project, and save the test there", ErrSuite, project, t.Data)
 	case isIn(project, t.Runs):
 		return fmt.Errorf("%w: the project %s has %s in it, where the copies for the runs are", ErrSuite, project, t.Runs)
 	}
@@ -288,7 +288,7 @@ func (t *Test) last() (n int, err error) {
 // end is the report of a finished test, or why one can't go on, or nothing.
 func (t *Test) end() (report *Report, why string, err error) {
 	for _, name := range []string{resultName, overName} {
-		data, err := os.ReadFile(filepath.Join(t.Folder, name)) //nolint:gosec // G304: in the folder of Continua.
+		data, err := os.ReadFile(filepath.Join(t.Folder, name)) //nolint:gosec // G304: in the folder of Crossrig.
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		}
@@ -320,7 +320,7 @@ func (t *Test) done() (n int, err error) {
 		return 0, err
 	}
 	for _, name := range logs {
-		data, err := os.ReadFile(name) //nolint:gosec // G304: in the folder of Continua.
+		data, err := os.ReadFile(name) //nolint:gosec // G304: in the folder of Crossrig.
 		if err != nil {
 			return 0, fmt.Errorf("read the results: %w", err)
 		}

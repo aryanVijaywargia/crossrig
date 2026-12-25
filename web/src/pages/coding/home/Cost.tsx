@@ -57,7 +57,7 @@ export function Cost({
             ? 'From the tokens in the files of your agents and public list prices. An agent can use more than it writes there. If you pay for a plan, your bill is another one.'
             : estimated_cost
               ? 'With each answer, the model reads the whole chat again. That costs much less than new text.'
-              : 'Continua knows no list price for the models of these sessions, so it shows their tokens.'}
+              : 'Crossrig knows no list price for the models of these sessions, so it shows their tokens.'}
           {spent.sessions_without_tokens > 0
             ? ` ${plural(spent.sessions_without_tokens, 'session')} ${spent.sessions_without_tokens === 1 ? 'has' : 'have'} no token counts and ${spent.sessions_without_tokens === 1 ? 'is' : 'are'} left out.`
             : ''}

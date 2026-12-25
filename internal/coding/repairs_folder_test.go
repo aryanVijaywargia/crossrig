@@ -25,10 +25,10 @@ func TestMakeRepairsFolder(t *testing.T) {
 		assert.DirExists(t, folder)
 		return folder
 	}
-	for _, name := range []string{".continua", "my.claude/data", "claude/git"} {
+	for _, name := range []string{".crossrig", "my.claude/data", "claude/git"} {
 		assert.Equal(t, filepath.Join(home, name, "repairs"), made(t, filepath.Join(home, name)))
 	}
-	// The real path counts, and each Continua has its own folder.
+	// The real path counts, and each Crossrig has its own folder.
 	worktree := filepath.Join(home, "ships/.claude/worktrees/one")
 	require.NoError(t, os.MkdirAll(worktree, 0o700))
 	require.NoError(t, os.Symlink(worktree, filepath.Join(home, "linked")))
@@ -50,6 +50,6 @@ func TestMakeRepairsFolder(t *testing.T) {
 	below := filepath.Join(home, ".claude/home")
 	t.Setenv("HOME", below)
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(below, "cache"))
-	_, err = MakeRepairsFolder(filepath.Join(below, ".continua"))
+	_, err = MakeRepairsFolder(filepath.Join(below, ".crossrig"))
 	require.ErrorIs(t, err, ErrNoRepairsFolder)
 }

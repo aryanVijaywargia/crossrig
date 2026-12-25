@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/standin"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/standin"
 )
 
 const privateWords = "private words"
@@ -610,9 +610,9 @@ func TestSupplies_programs(t *testing.T) {
 
 // TestRealClaude_Supplies builds and tests the project of suppliedHome behind the lock.
 func TestRealClaude_Supplies(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	home, project := suppliedHome(t)
 	folder := filepath.Join(home, "runs/1/copy")

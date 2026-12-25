@@ -84,7 +84,7 @@ export function CodingSessionPage() {
   if (sessionQuery.error instanceof ApiError && sessionQuery.error.status === 404) {
     return (
       <NotHere title="Session not found" linkLabel="All sessions" linkTo={PATHS.sessions}>
-        Continua has no session with this id. It may have been deleted.
+        Crossrig has no session with this id. It may have been deleted.
       </NotHere>
     );
   }
@@ -288,7 +288,7 @@ function Numbers({ detail: { requests, session } }: { detail: CodingSessionDetai
             ? `list prices of ${estimated_cost.prices_from}`
             : all === 0 && step_count > 0
               ? 'without tokens there is no cost'
-              : 'Continua knows no price for the model'
+              : 'Crossrig knows no price for the model'
         }
       />
     </NumberCards>
@@ -553,7 +553,7 @@ function Details({ session }: { session: CodingSession }) {
       {session.source_missing ? (
         <p className="m-0 mt-2.5 text-xs text-fg-2">
           The file of this session is no longer in the folder of {AGENT_NAMES[agent]}. This is
-          Continua’s copy.
+          Crossrig’s copy.
         </p>
       ) : null}
       <DeleteSession session={session} />
@@ -577,11 +577,11 @@ function DeleteSession({ session }: { session: CodingSession }) {
         className={`-ml-2 mt-2 hover:!text-err ${QUIET_ACTION}`}
         onClick={() => setAsking(true)}
       >
-        Delete from Continua
+        Delete from Crossrig
       </button>
       {asking ? (
         <ConfirmDialog
-          title="Delete this session from Continua?"
+          title="Delete this session from Crossrig?"
           action="Delete session"
           busy={deletion.isPending}
           error={deletion.error}
@@ -595,7 +595,7 @@ function DeleteSession({ session }: { session: CodingSession }) {
             })
           }
         >
-          Continua deletes its copy of “{session.title ?? UNTITLED_SESSION}” and does not read it
+          Crossrig deletes its copy of “{session.title ?? UNTITLED_SESSION}” and does not read it
           again. The file of {AGENT_NAMES[session.agent]} stays as it is. This cannot be undone.
         </ConfirmDialog>
       ) : null}

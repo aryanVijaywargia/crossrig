@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
 )
 
 const (

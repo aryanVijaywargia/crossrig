@@ -14,16 +14,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // TestRealClaude does a whole test with the real Claude Code and a scripted model on this machine, so it needs no
-// account: CONTINUA_TEST_CLAUDE=$(which claude) go test -run TestRealClaude ./internal/coding/skillsuite
+// account: CROSSRIG_TEST_CLAUDE=$(which claude) go test -run TestRealClaude ./internal/coding/skillsuite
 func TestRealClaude(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	model := httptest.NewServer(http.HandlerFunc(answerAsModel))
 	t.Cleanup(model.Close)

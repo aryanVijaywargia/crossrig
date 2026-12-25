@@ -12,7 +12,7 @@ import (
 )
 
 // ErrSchemaTooNew reports a file whose schema version is newer than the migrations
-// this binary holds: a newer continua wrote it.
+// this binary holds: a newer crossrig wrote it.
 var ErrSchemaTooNew = errors.New("database schema is newer than this binary")
 
 // Migrate applies the migrations in fsys that the file behind db does not have yet,

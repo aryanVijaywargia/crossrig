@@ -20,7 +20,7 @@ const REASONS: ReadonlyArray<{ reason: Reason; why: (item: CodingSetupItem) => s
 ];
 
 const STILL_READING =
-  'Continua is still reading your sessions. What no session used shows up here after that.';
+  'Crossrig is still reading your sessions. What no session used shows up here after that.';
 
 /** What the person can switch off in their setup with one click. */
 export function SwitchOffList({
@@ -39,7 +39,7 @@ export function SwitchOffList({
       .filter((item) => item.change && item.reason === reason)
       .map((item) => ({ item, why: why(item) }))
   );
-  /** What no file of Continua's reach has, together with the way to switch it off. */
+  /** What no file of Crossrig's reach has, together with the way to switch it off. */
   const ways = new Map<string, CodingSetupItem[]>();
   for (const item of items.filter(({ change }) => !change)) {
     const way = item.by_hand ?? '';

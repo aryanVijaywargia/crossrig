@@ -5,7 +5,7 @@ import (
 	"io/fs"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog/folder"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/folder"
 )
 
 // file is the made-up file of a Session.

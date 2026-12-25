@@ -19,9 +19,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/folder"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/folder"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // readerVersion is the version of the Reader. A change of what it finds in the same file

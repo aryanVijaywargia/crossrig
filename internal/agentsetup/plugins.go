@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // Plugin is a plugin that the user installed in Claude Code. The skills that come with the Claude app

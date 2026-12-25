@@ -32,7 +32,7 @@ export function GroupBody({ suggestion: { claim, reasons } }: { suggestion: Sugg
         file={claim.can_add ? claim.where : undefined}
         path={claim.file}
       />
-      <Part title="What Continua saw">
+      <Part title="What Crossrig saw">
         It saw {reasons.length} cases. Open one for its proof, or to make a skill or an eval from
         it.
       </Part>

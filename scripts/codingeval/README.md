@@ -1,7 +1,7 @@
-# Do agents work better with Continua?
+# Do agents work better with Crossrig?
 
-`codingeval` measures if a coding agent does better with Continua's tools about past sessions
-(`continua mcp serve`). Everything in it is made up: the projects, their
+`codingeval` measures if a coding agent does better with Crossrig's tools about past sessions
+(`crossrig mcp serve`). Everything in it is made up: the projects, their
 repositories and the past sessions of Claude Code. So the right answers are known, and no
 real session is needed or read.
 
@@ -12,7 +12,7 @@ It starts Claude Code through `claude plugin eval`, once for each run, and score
 | | Questions | Tasks |
 |---|---|---|
 | What the agent gets | A question about past sessions, such as "which command worked in the end?" | A small change to a repository, with a hidden test |
-| Arms | `plain` (nothing), `files` (the raw session files), `continua` | `plain`, `continua` |
+| Arms | `plain` (nothing), `files` (the raw session files), `crossrig` | `plain`, `crossrig` |
 
 The model, the prompt and the other tools are the same in each arm. For 2 questions of each set no session has
 the answer. Of the 4 tasks, 2 have their lesson only in past sessions, 1 has a history about other things, and 1
@@ -40,7 +40,7 @@ For `second` and `held-back`:
    knows, and it is wrong or no session shows it.
 3. The cited step or request shows the answer in at least 95 of 100 right answers.
 4. "Not known" in at least 5 of 6 runs of a question that no session answers.
-5. At least one task helped, and none harmed. A task is helped when Continua solves it in at least two more of its
+5. At least one task helped, and none harmed. A task is helped when Crossrig solves it in at least two more of its
    three runs, and harmed the other way round.
 6. No loss in the task whose lesson is out of date.
 7. A solved task costs at most as much as in the arm `plain`: the price of all runs, by the number of solved ones.
@@ -49,19 +49,19 @@ The price is what Claude Code says that a run costs with the API, so what comes 
 A run that ends without a price, such as one that is out of time, gets an estimate from its tokens.
 
 The pilot had other rules for 1 and 5, and not 7: as many right answers with at most half of all tokens, and not more
-tasks harmed than helped. **It did not pass** (2026-12-22, Claude Opus 5.6): 4 of its 6 rules were met. With Continua the
+tasks harmed than helped. **It did not pass** (2026-12-22, Claude Opus 5.6): 4 of its 6 rules were met. With Crossrig the
 agents solved 12 of 12 tasks and without it 6 of 12. They answered 12 of 12 questions, and as many with the raw files.
 But that took 14 % more tokens than the raw files (and 16 % less money), and the proof was right in only 9 of 10
 answers. Its question about refused commands asked for a proof that no single step can give, and the prompt now
 says what to cite there. The second set has new questions for what changed in the tools after it.
 
 **The second set passed all 7 rules** (2026-12-22, Claude Opus 5.6, commit 4606ff81). Right answers were equal, 24 of
-24 with Continua and with the raw files, for $3.94 and not $5.69. Nothing was made up, and one task was helped and none
+24 with Crossrig and with the raw files, for $3.94 and not $5.69. Nothing was made up, and one task was helped and none
 harmed. What it does not show:
 
 - That answers get better: only the price differs.
 - That tasks get better in general: the help rests on one of the four tasks.
-- Help with a command that the user refused before: that task failed with and without Continua, because no agent
+- Help with a command that the user refused before: that task failed with and without Crossrig, because no agent
   asked it.
 
 In both sets Claude Code sent its requests through a local proxy, and not straight to Anthropic. Each answer names
@@ -75,14 +75,14 @@ result and runs again. With so few runs, a difference of less than about 25 poin
 
 It needs Go, Claude Code 2.1.355 or newer, signed in, and git. Start it in the root of the repository. It
 writes only to `bin/codingeval/`, which git ignores, and on Linux to `~/.agent-eval` while a run goes on. It never
-opens `~/.continua` or your real sessions.
+opens `~/.crossrig` or your real sessions.
 
 ```bash
 # 1. Free: all runs with a scripted model on this machine. Each task must say "not solved", each
-#    question "not known" or "right", and each run of the arm continua "1 of them to Continua".
+#    question "not known" or "right", and each run of the arm crossrig "1 of them to Crossrig".
 go run ./scripts/codingeval -set second -stand-in -limit 94 -j 4
 
-# 2. Two real runs, one question and one task with Continua. Look at the price and the time.
+# 2. Two real runs, one question and one task with Crossrig. Look at the price and the time.
 go run ./scripts/codingeval -set second -limit 2
 
 # 3. The others. It does only the runs that have no result yet, so it can stop and go on.
@@ -94,7 +94,7 @@ its result, its trace and its working folder in `bin/codingeval/second/runs/<cas
 about 400 MB, and up to 300 MB more for each run at the same time.
 
 `-model` takes another model, `-bin` a binary that is built already, and `-out` another folder. After a change
-of the tools only the arm `continua` needs new runs: move `bin/codingeval/second/runs/*-continua-*` away and
+of the tools only the arm `crossrig` needs new runs: move `bin/codingeval/second/runs/*-crossrig-*` away and
 start step 3 again. Don't mix models or versions of Claude Code in one folder.
 
 ## What to know

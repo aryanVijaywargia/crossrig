@@ -3,7 +3,7 @@ package skillsuite
 import (
 	"fmt"
 
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // smallSays has the answer of a small test in tasks. It has no size in percent: the test goes on only with the tasks in

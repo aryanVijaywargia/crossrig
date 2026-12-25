@@ -23,7 +23,7 @@ import {
 
 const COLOR = 'var(--series-1)';
 
-/** All that Continua knows about one server, beside the list. */
+/** All that Crossrig knows about one server, beside the list. */
 export function ServerPeek({ isBeside, server }: { isBeside: boolean; server: Server }) {
   const Title = isBeside ? 'h2' : 'h1';
   const title = useRef<HTMLHeadingElement>(null);
@@ -70,7 +70,7 @@ export function ServerPeek({ isBeside, server }: { isBeside: boolean; server: Se
           <p className="m-0">{`${idleText(server)}, and it is loaded all the same.`}</p>
         ) : null}
         <p className="m-0">
-          {origin ? ORIGIN_TEXT[origin] : 'Continua did not find who added it.'}
+          {origin ? ORIGIN_TEXT[origin] : 'Crossrig did not find who added it.'}
           {last_used_at ? ` Last used ${ageText(last_used_at, new Date())}.` : ''}
         </p>
       </div>

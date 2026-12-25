@@ -18,9 +18,9 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // The reasons to switch something off.
@@ -52,9 +52,9 @@ type SetupItem struct {
 	Project coding.Repository
 	// Says is why, with the numbers.
 	Says string
-	// Answers are the ids of the findings and habits that a change of Continua answered.
+	// Answers are the ids of the findings and habits that a change of Crossrig answered.
 	Answers []string
-	// Change is what Continua does after a yes. Without it, ByHand says what the user can do.
+	// Change is what Crossrig does after a yes. Without it, ByHand says what the user can do.
 	Change, ByHand string
 	// State and At say what the user did with it, and are zero for a suggestion.
 	State coding.SetupState
@@ -69,7 +69,7 @@ type SetupItem struct {
 	nth  int
 }
 
-// Added is the change of an item that is a line which Continua added, or nil.
+// Added is the change of an item that is a line which Crossrig added, or nil.
 func (i *SetupItem) Added() *coding.SetupChange {
 	if i.Kind != KindAdvice {
 		return nil
@@ -81,11 +81,11 @@ func (i *SetupItem) Added() *coding.SetupChange {
 type SetupScope struct {
 	Places   *agentsetup.Places
 	Projects []coding.Repository
-	// Data is the folder of Continua, with the tests of skills. Only Skills reads it.
+	// Data is the folder of Crossrig, with the tests of skills. Only Skills reads it.
 	Data string
 	// Others is true to list also what the user switched off in any other project.
 	Others bool
-	// Reading is true while Continua has not read all sessions. It calls nothing unused then.
+	// Reading is true while Crossrig has not read all sessions. It calls nothing unused then.
 	Reading bool
 	// checkouts keeps what Git said about a file, because many claims can have the same one. After checkoutsUntil it
 	// asks no more, so that a page does not wait for a slow disk.
@@ -262,7 +262,7 @@ func (c *cleaner) add(item *agentsetup.Item, off *agentsetup.Edit, reason, says,
 		ID: id, same: id, Reason: reason, Kind: string(item.Kind), Agent: item.Agent, Name: item.Name, Project: c.projects[project], Says: says,
 	}
 	if off != nil && off.Try() != nil {
-		off = nil // The file has a form that Continua does not change.
+		off = nil // The file has a form that Crossrig does not change.
 	}
 	if off == nil {
 		added.ByHand = byHand(item)
@@ -285,7 +285,7 @@ func setupID(parts ...string) string {
 	return "setup_" + hex.EncodeToString(sum[:8])
 }
 
-// unused adds all that has the name of an extension that no session used. When the user lets Continua
+// unused adds all that has the name of an extension that no session used. When the user lets Crossrig
 // read only some projects, another one can use it: it can go only from those then.
 func (c *cleaner) unused(habit *coding.Habit, projects []coding.Repository) {
 	if !canGo(habit) {
@@ -315,7 +315,7 @@ func (c *cleaner) unused(habit *coding.Habit, projects []coding.Repository) {
 				continue
 			}
 			if added := c.add(item, nil, SetupUnused, says, habit.ID); added != nil {
-				added.ByHand = "Type /mcp in Claude Code to switch it off in one project. Continua does not switch it off everywhere, because it may not read the sessions of your other projects."
+				added.ByHand = "Type /mcp in Claude Code to switch it off in one project. Crossrig does not switch it off everywhere, because it may not read the sessions of your other projects."
 			}
 		default:
 			for i := range projects {
@@ -352,7 +352,7 @@ func canGo(habit *coding.Habit) bool {
 	return !isOfPlugin(habit) && !connector.MatchString(habit.Name) && (habit.Agent != agentlog.Codex || habit.Extension != agentlog.Skill)
 }
 
-// plugins suggests a plugin of which no session used anything. When Continua may not read all sessions,
+// plugins suggests a plugin of which no session used anything. When Crossrig may not read all sessions,
 // another project can use it.
 func (c *cleaner) plugins(ctx context.Context, db *coding.DB, habits []*coding.Habit) error {
 	unused := map[*agentsetup.Plugin][]*coding.Habit{}
@@ -416,7 +416,7 @@ func (c *cleaner) plugin(plugin *agentsetup.Plugin, habits []*coding.Habit) {
 	}
 	if plugin.Off != nil && plugin.Off.Try() == nil {
 		item.ByHand = ""
-		item.Change = fmt.Sprintf("Continua switches it off in %s. The plugin stays installed, and new sessions start without it, except in a project whose own settings switch it on.", fullPath(plugin.Off.Target()))
+		item.Change = fmt.Sprintf("Crossrig switches it off in %s. The plugin stays installed, and new sessions start without it, except in a project whose own settings switch it on.", fullPath(plugin.Off.Target()))
 		item.change = changeOf(&item, "", "", plugin.Off)
 	}
 	c.Items = append(c.Items, item)
@@ -477,7 +477,7 @@ func (c *cleaner) rule(rule *agentsetup.Rule) {
 	if rule.Off == nil {
 		item.ByHand = fmt.Sprintf("Take it out of line %d of %s.", rule.Line, fullPath(rule.File))
 	} else {
-		item.Change = "Continua takes the rule out of " + fullPath(rule.Off.Target()) + " and keeps it to bring it back." + inGit(rule.Project, rule.File)
+		item.Change = "Crossrig takes the rule out of " + fullPath(rule.Off.Target()) + " and keeps it to bring it back." + inGit(rule.Project, rule.File)
 		if rule.Gone != "" {
 			item.Change += " If the rule still matters, ask your agent to correct it instead."
 		}
@@ -548,18 +548,18 @@ func wasOff(change *coding.SetupChange) string {
 	file := fullPath(change.Edit.Target())
 	switch change.Kind {
 	case KindRule:
-		return fmt.Sprintf("Continua took it out of %s on %s.", file, day(change.At))
+		return fmt.Sprintf("Crossrig took it out of %s on %s.", file, day(change.At))
 	case KindAdvice:
-		return fmt.Sprintf("Continua added it to %s on %s.", file, day(change.At))
+		return fmt.Sprintf("Crossrig added it to %s on %s.", file, day(change.At))
 	case coding.KindSharedSkills:
-		return fmt.Sprintf("Continua gave them to all agents of the project in %s with links on %s.", fullPath(change.Project), day(change.At))
+		return fmt.Sprintf("Crossrig gave them to all agents of the project in %s with links on %s.", fullPath(change.Project), day(change.At))
 	case coding.KindSharedRules:
-		return fmt.Sprintf("Continua wrote the rules for all agents of the project into %s on %s.", file, day(change.At))
+		return fmt.Sprintf("Crossrig wrote the rules for all agents of the project into %s on %s.", file, day(change.At))
 	}
-	return fmt.Sprintf("Continua switched it off in %s on %s.", file, day(change.At))
+	return fmt.Sprintf("Crossrig switched it off in %s on %s.", file, day(change.At))
 }
 
-// howOff says what Continua changes. What it switches off stays where it is.
+// howOff says what Crossrig changes. What it switches off stays where it is.
 func howOff(item *agentsetup.Item, off *agentsetup.Edit) string {
 	file := fullPath(off.Target())
 	what := "server stays set up"
@@ -570,12 +570,12 @@ func howOff(item *agentsetup.Item, off *agentsetup.Edit) string {
 	if isForAll {
 		where = " in all your projects"
 	}
-	says := fmt.Sprintf("Continua switches it off in %s. The %s, and new sessions%s start without it.", file, what, where)
+	says := fmt.Sprintf("Crossrig switches it off in %s. The %s, and new sessions%s start without it.", file, what, where)
 	if isForAll && item.Agent == agentlog.ClaudeCode {
 		says += " A server with the same name in any other project is off then too."
 	}
 	if isForOne(item, off) {
-		says += " It stays on in your other projects, because Continua does not know if they use it."
+		says += " It stays on in your other projects, because Crossrig does not know if they use it."
 	}
 	return says + inGit(off.Project, off.File)
 }
@@ -601,9 +601,9 @@ func byHand(item *agentsetup.Item) string {
 	case item.Agent == agentlog.Codex && item.Kind == agentlog.MCPServer:
 		return "Write `enabled = false` for it in " + file + "."
 	case item.Agent == agentlog.Codex:
-		return "Switch it off in the settings of Codex, because Continua cannot change that file safely."
+		return "Switch it off in the settings of Codex, because Crossrig cannot change that file safely."
 	default:
-		return "Switch it off in the settings of Claude Code, because Continua cannot change that file safely."
+		return "Switch it off in the settings of Claude Code, because Crossrig cannot change that file safely."
 	}
 }
 
@@ -725,7 +725,7 @@ func bringBack(ctx context.Context, db *coding.DB, ids []string) ([]SetupResult,
 	}
 	results := make([]SetupResult, len(ids))
 	for i, id := range ids {
-		results[i] = SetupResult{ID: id, Problem: "Continua knows no such change. Look again."}
+		results[i] = SetupResult{ID: id, Problem: "Crossrig knows no such change. Look again."}
 	}
 	// The last one first: a rule can be a part of one that went after it.
 	for at := range changes {
@@ -771,7 +771,7 @@ func (i *SetupItem) result(id string, action SetupAction, change string, err err
 	return result
 }
 
-// File is the one that a change of Continua is in, or "" when there is none.
+// File is the one that a change of Crossrig is in, or "" when there is none.
 func (i *SetupItem) File() string {
 	if i.change.Edit == nil {
 		return ""
@@ -789,7 +789,7 @@ func whyNot(err error) string {
 	case err == nil:
 		return ""
 	case errors.Is(err, errByHand):
-		return "Continua does not change the file that has it."
+		return "Crossrig does not change the file that has it."
 	case errors.Is(err, agentsetup.ErrInside):
 		return "It is a part of another rule that is switched off too. Bring back that one first."
 	case errors.Is(err, agentsetup.ErrAlready):
@@ -797,18 +797,18 @@ func whyNot(err error) string {
 	case errors.Is(err, agentsetup.ErrLater):
 		return "A later change is in the same files. Undo that one first."
 	case errors.Is(err, agentsetup.ErrChanged):
-		return "The file has other text there now, so Continua changed nothing."
+		return "The file has other text there now, so Crossrig changed nothing."
 	case errors.Is(err, agentsetup.ErrOutside):
-		return "The file is a link to another place, so Continua changed nothing."
+		return "The file is a link to another place, so Crossrig changed nothing."
 	case errors.Is(err, agentsetup.ErrUnknownForm):
-		return "Continua cannot change the file safely, so it changed nothing."
+		return "Crossrig cannot change the file safely, so it changed nothing."
 	case errors.Is(err, fs.ErrNotExist):
 		return "The file is not there any more."
 	case errors.As(err, &path):
-		return "Continua may not write the file: " + path.Err.Error() + "."
+		return "Crossrig may not write the file: " + path.Err.Error() + "."
 	case errors.As(err, &link):
-		return "Continua may not write the file: " + link.Err.Error() + "."
+		return "Crossrig may not write the file: " + link.Err.Error() + "."
 	}
 	slog.Error("coding_setup_change_failed", "err", err)
-	return "Continua had an error with this one. Look again if it is switched off, and try once more."
+	return "Crossrig had an error with this one. Look again if it is switched off, and try once more."
 }

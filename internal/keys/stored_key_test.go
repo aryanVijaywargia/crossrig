@@ -19,7 +19,7 @@ func TestStoredKey(t *testing.T) {
 		require.NoError(t, err)
 		return got
 	}
-	assert.Empty(t, get(), "a key in the environment is not one that the user gave to Continua")
+	assert.Empty(t, get(), "a key in the environment is not one that the user gave to Crossrig")
 	require.NoError(t, key.Set(ctx, " sk-ant-12345678 "))
 	assert.Equal(t, "sk-ant-12345678", get())
 	last, err := key.Last4(ctx)

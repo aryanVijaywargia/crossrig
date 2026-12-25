@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 // GetCodingActivity handles GET /api/coding/activity.

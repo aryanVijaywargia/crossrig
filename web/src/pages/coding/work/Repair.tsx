@@ -94,7 +94,7 @@ export function RepairPreview({
       <p role="status" className="m-0 font-medium">
         {files.length === 0
           ? linked.length > 0
-            ? 'Continua can’t repair these. Copy the prompt for your agent.'
+            ? 'Crossrig can’t repair these. Copy the prompt for your agent.'
             : 'There is nothing to repair any more.'
           : `${name} will work on a copy of ${files.length === 1 ? 'this file' : `these ${files.length} files`}.`}
       </p>
@@ -109,7 +109,7 @@ export function RepairPreview({
       ) : null}
       {linked.length > 0 ? (
         <p className="m-0 mt-2 max-w-[76ch] text-fg-2">
-          Continua leaves out {linked.join(', ')}, because the file is a link to a place outside its
+          Crossrig leaves out {linked.join(', ')}, because the file is a link to a place outside its
           project.
         </p>
       ) : null}
@@ -129,7 +129,7 @@ export function RepairPreview({
 
 type InGit = ReadonlyArray<{ in_git?: boolean }>;
 
-/** Git brings a text back that it has. For the others, there is only the undo of Continua. */
+/** Git brings a text back that it has. For the others, there is only the undo of Crossrig. */
 function notInGit(files: InGit, whose: 'these' | 'its'): string | undefined {
   const known = files.filter(({ in_git }) => in_git !== undefined).length;
   const count = files.filter(({ in_git }) => in_git === false).length;
@@ -140,7 +140,7 @@ function notInGit(files: InGit, whose: 'these' | 'its'): string | undefined {
       : count === 1
         ? 'the file'
         : `${whose} files`;
-  return `Git does not have the present text of ${which}. Only Undo in Continua brings it back.`;
+  return `Git does not have the present text of ${which}. Only Undo in Crossrig brings it back.`;
 }
 
 function NotInGit({ files }: { files: InGit }) {
@@ -157,7 +157,7 @@ export function SkillNotInGit({ name }: { name: string }) {
   }
   // The button is there before the answer, so a missing line must not look like good news.
   return isError
-    ? ' Continua could not find out if Git has the present text of the file.'
+    ? ' Crossrig could not find out if Git has the present text of the file.'
     : ' Looking at the file…';
 }
 

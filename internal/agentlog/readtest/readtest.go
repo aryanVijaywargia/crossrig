@@ -14,9 +14,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/folder"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/folder"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
 )
 
 // Read returns what a history has: a paragraph for each session or subagent, in the order of their first

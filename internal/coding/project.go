@@ -268,7 +268,7 @@ func (f *folders) left(folder, stored string) bool {
 // learnNames says which of these project folders are one folder with two names, and takes the first
 // name for all of them from now on: a Mac finds a folder also by a name in another case or in
 // another form of Unicode. It never lists a parent folder to find the real name, because macOS then
-// asks the user whether Continua may look into Documents.
+// asks the user whether Crossrig may look into Documents.
 func (f *folders) learnNames(projects []string, same func(a, b string) bool) {
 	projects = slices.Compact(slices.Sorted(slices.Values(projects)))
 	names := map[string]string{}

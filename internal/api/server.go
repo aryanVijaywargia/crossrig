@@ -6,30 +6,30 @@ import (
 
 	"go.uber.org/fx"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/helper"
-	"github.com/continua-ai/continua/internal/config"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
+	"github.com/aryanvijaywargia/crossrig/internal/config"
 )
 
-// Server implements the ServerInterface for the Continua API.
+// Server implements the ServerInterface for the Crossrig API.
 type Server struct {
 	// allowedHosts are the hosts, beyond loopback, that a request may name in its
-	// Host or Origin header: the bind host plus CONTINUA_ALLOWED_HOSTS.
+	// Host or Origin header: the bind host plus CROSSRIG_ALLOWED_HOSTS.
 	allowedHosts []string
-	// authToken is CONTINUA_AUTH_TOKEN: when set, every request but the health
+	// authToken is CROSSRIG_AUTH_TOKEN: when set, every request but the health
 	// probe must send it as a bearer token.
 	authToken string
 	// version is the build version that GET /api/health reports.
 	version BuildVersion
 	// coding has the sessions and what follows from them.
 	coding *coding.Service
-	// helpers let the user's own agent work for them. It is nil with CONTINUA_AI_DISABLED, and on a
+	// helpers let the user's own agent work for them. It is nil with CROSSRIG_AI_DISABLED, and on a
 	// system where that does not work.
 	helpers *codingHelpers
 }
 
-// BuildVersion is the version that the build sets in cmd/continua, which
-// `continua version` prints.
+// BuildVersion is the version that the build sets in cmd/crossrig, which
+// `crossrig version` prints.
 type BuildVersion string
 
 // Module provides the API handlers.

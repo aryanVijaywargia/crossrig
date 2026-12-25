@@ -12,9 +12,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 const (
@@ -47,7 +47,7 @@ type cleanupItem struct {
 type cleanupAnswer struct {
 	Items []cleanupItem `json:"items"`
 	Total int           `json:"items_total"`
-	// Off has what the user switched off with Continua.
+	// Off has what the user switched off with Crossrig.
 	Off   []cleanupItem `json:"switched_off,omitempty"`
 	More  bool          `json:"more,omitempty"`
 	Next  string        `json:"next"`
@@ -79,7 +79,7 @@ type cleanupFailure struct {
 func (a *cleanupResult) shorten() bool {
 	for i := range slices.Backward(a.Failed) {
 		if why, _, ok := strings.Cut(a.Failed[i].Problem, "\n"); ok {
-			a.Failed[i].Problem = strings.TrimSuffix(why, " These are its lines:") + " Continua still has its lines."
+			a.Failed[i].Problem = strings.TrimSuffix(why, " These are its lines:") + " Crossrig still has its lines."
 			return true
 		}
 	}
@@ -91,7 +91,7 @@ func (a *cleanupResult) shorten() bool {
 }
 
 // addCleanup adds the tool that changes the setup of the user. It changes nothing before the user
-// says yes to a question that Continua writes.
+// says yes to a question that Crossrig writes.
 func (s *server) addCleanup(m *mcp.Server) {
 	no := false
 	m.AddTool(&mcp.Tool{
@@ -137,7 +137,7 @@ func (s *server) cleanUp(ctx context.Context, req *mcp.CallToolRequest) (result 
 	if !allowed {
 		return &says{
 			FirstUse: true, URL: s.agentsURL(),
-			Says: "The user has not let Continua read the past sessions of this project yet, so it does not know what they use.",
+			Says: "The user has not let Crossrig read the past sessions of this project yet, so it does not know what they use.",
 			Next: "Offer to run coding_checkup, which asks them.",
 		}, nil, "", nil
 	}
@@ -150,7 +150,7 @@ func (s *server) cleanUp(ctx context.Context, req *mcp.CallToolRequest) (result 
 	progress, more, err := db.ReadAllowed(ctx, readFor, s.Coding.Histories...)
 	if errors.Is(err, coding.ErrNoConsent) {
 		return &says{
-			Says: "The user took the permission back, so Continua reads nothing more.",
+			Says: "The user took the permission back, so Crossrig reads nothing more.",
 			Next: "Go on without it, and do not ask again unless the user wants it.",
 		}, nil, "", nil
 	}
@@ -159,7 +159,7 @@ func (s *server) cleanUp(ctx context.Context, req *mcp.CallToolRequest) (result 
 	}
 	if more {
 		return &says{
-			Says: fmt.Sprintf("Continua is still reading the past sessions, so it does not know yet what they use. %d files are left.", progress.FilesTotal-progress.FilesDone),
+			Says: fmt.Sprintf("Crossrig is still reading the past sessions, so it does not know yet what they use. %d files are left.", progress.FilesTotal-progress.FilesDone),
 			Next: "Call this tool again to go on. Tell the user that it is still reading.",
 		}, nil, "", nil
 	}
@@ -192,14 +192,14 @@ func (s *server) cleanUp(ctx context.Context, req *mcp.CallToolRequest) (result 
 		return cleanupDone(action, results), nil, "", err
 	case reply != nil && reply.Action != "accept":
 		return &says{
-			Says: "The user did not agree, so Continua changed nothing.",
+			Says: "The user did not agree, so Crossrig changed nothing.",
 			Next: "Leave the setup as it is, and do not make the same change in another way.",
 		}, nil, "", nil
 	case reply == nil && !canAsk(req.ClientCapabilities()):
 		return &says{
 			URL:  s.agentsURL() + "/clean-up",
 			Says: "The user has to agree, and this client cannot show the question. Nothing is changed.",
-			Next: "Give the user the address in url, where they can do it with one click. The program continua serve has to run.",
+			Next: "Give the user the address in url, where they can do it with one click. The program crossrig serve has to run.",
 		}, nil, "", nil
 	default: // The first time, or something changed while the user read the question.
 		return nil, question, plan, nil
@@ -250,7 +250,7 @@ func pickCleanup(found *answers.Cleaning, action answers.SetupAction, ids []stri
 			return nil, fmt.Errorf("%w: there is no %s now. Call coding_clean_up without arguments for the list", ErrInvalidArguments, cut(id, 40))
 		}
 		if action == answers.SwitchOff && items[at].Change == "" {
-			return nil, fmt.Errorf("%w: Continua does not change %s. Tell the user: %s", ErrInvalidArguments, id, items[at].ByHand)
+			return nil, fmt.Errorf("%w: Crossrig does not change %s. Tell the user: %s", ErrInvalidArguments, id, items[at].ByHand)
 		}
 		if !slices.Contains(chosen, &items[at]) {
 			chosen = append(chosen, &items[at])
@@ -259,11 +259,11 @@ func pickCleanup(found *answers.Cleaning, action answers.SetupAction, ids []stri
 	return chosen, nil
 }
 
-// cleanupQuestion is what the user reads, and what it stands for. Continua writes it and not the
+// cleanupQuestion is what the user reads, and what it stands for. Crossrig writes it and not the
 // model, so it always says what they agree to.
 func cleanupQuestion(action answers.SetupAction, chosen []*answers.SetupItem) (ask *mcp.ElicitParams, state string) {
 	var text strings.Builder
-	last := "You can bring back each of them here or in Continua."
+	last := "You can bring back each of them here or in Crossrig."
 	if action == answers.BringBack {
 		text.WriteString("Bring this back?\n")
 		last = "New sessions have it again."

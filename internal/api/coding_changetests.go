@@ -5,10 +5,10 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/changetest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/changetest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // GetCodingChangeTest handles GET /api/coding/changes/{id}/test.

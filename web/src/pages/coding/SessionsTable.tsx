@@ -183,7 +183,7 @@ export function LiveMark() {
       <span aria-hidden="true" className="relative h-[7px] w-[7px] rounded-full bg-accent">
         <span
           className="absolute -inset-0.5 rounded-full bg-accent opacity-25 motion-reduce:hidden"
-          style={{ animation: 'continua-pulse 1.6s ease-out infinite' }}
+          style={{ animation: 'crossrig-pulse 1.6s ease-out infinite' }}
         />
       </span>
       working now

@@ -18,7 +18,7 @@ type totals struct {
 	proofs, proofsRight            int
 	tokens, fresh                  int64
 	cost, seconds                  float64
-	calls, askedContinua, continua int
+	calls, askedCrossrig, crossrig int
 }
 
 func (t *totals) add(r *record, answerable bool) {
@@ -51,9 +51,9 @@ func (t *totals) add(r *record, answerable bool) {
 	for _, n := range r.Calls {
 		t.calls += n
 	}
-	t.continua += r.ContinuaCalls
-	if r.ContinuaCalls > 0 {
-		t.askedContinua++
+	t.crossrig += r.CrossrigCalls
+	if r.CrossrigCalls > 0 {
+		t.askedCrossrig++
 	}
 }
 
@@ -106,7 +106,7 @@ type report struct {
 
 func (s *suite) sum(all []record) *report {
 	r := &report{questions: map[string]*totals{}, tasks: map[string]*totals{}, solved: map[string]map[string]int{}, missing: len(s.plan()) - len(all)}
-	for _, arm := range []string{armNothing, armFiles, armContinua} {
+	for _, arm := range []string{armNothing, armFiles, armCrossrig} {
 		r.questions[arm], r.tasks[arm] = &totals{}, &totals{}
 	}
 	answerable := map[string]bool{}
@@ -140,12 +140,12 @@ func (s *suite) sum(all []record) *report {
 // rules are the pass rules of the set. A change of one needs a new test, not a second look at the
 // same runs.
 func (s *suite) rules(r *report) []rule {
-	with, files := r.questions[armContinua], r.questions[armFiles]
-	tasks, without := r.tasks[armContinua], r.tasks[armNothing]
+	with, files := r.questions[armCrossrig], r.questions[armFiles]
+	tasks, without := r.tasks[armCrossrig], r.tasks[armNothing]
 	helped, harmed, lost := 0, 0, 0
 	for i := range s.tasks {
 		t := &s.tasks[i]
-		more := r.solved[t.name][armContinua] - r.solved[t.name][armNothing]
+		more := r.solved[t.name][armCrossrig] - r.solved[t.name][armNothing]
 		switch {
 		case more >= 2:
 			helped++
@@ -197,7 +197,7 @@ func (s *suite) rules(r *report) []rule {
 		return rules
 	}
 	return slices.Concat(rules, []rule{{
-		says: "A solved task costs at most as much as without Continua",
+		says: "A solved task costs at most as much as without Crossrig",
 		met:  tasks.right > 0 && tasks.cost*float64(without.right) <= without.cost*float64(tasks.right),
 		why:  fmt.Sprintf("$%.2f for %d solved against $%.2f for %d", tasks.cost, tasks.right, without.cost, without.right),
 	}})
@@ -207,7 +207,7 @@ func (s *suite) rules(r *report) []rule {
 func (s *suite) markdown(all []record) string {
 	r := s.sum(all)
 	var b strings.Builder
-	b.WriteString("# Do agents work better with Continua?\n\n")
+	b.WriteString("# Do agents work better with Crossrig?\n\n")
 	fmt.Fprintf(&b, "%d of %d runs count.", len(s.plan())-r.missing, len(s.plan()))
 	if r.missing > 0 {
 		b.WriteString(" **This is not the whole test, so the rules below say nothing yet.**")
@@ -219,23 +219,23 @@ func (s *suite) markdown(all []record) string {
 	b.WriteString("\nWith so few runs a difference of less than about 25 points can be chance.\n")
 
 	b.WriteString("\n## Questions\n\n| Arm | Right | \"Not known\" where nobody can know | Made up | No answer | Proof right | Tokens per run | Not from the cache | Calls per run | Seconds per run | Cost |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
-	for _, arm := range []string{armNothing, armFiles, armContinua} {
+	for _, arm := range []string{armNothing, armFiles, armCrossrig} {
 		t := r.questions[arm]
 		n := max(1, t.runs)
 		fmt.Fprintf(&b, "| %s | %d of %d | %d of %d | %d | %d | %d of %d | %d | %d | %.1f | %.0f | $%.2f |\n", arm, t.right, t.runs-t.unknownRuns,
 			t.unknownRight, t.unknownRuns, t.wrong, t.noAnswer, t.proofsRight, t.proofs, t.tokens/int64(n), t.fresh/int64(n), float64(t.calls)/float64(n), t.seconds/float64(n), t.cost)
 	}
-	b.WriteString("\n## Tasks\n\n| Arm | Solved | Runs that asked Continua | Tokens per run | Not from the cache | Calls per run | Seconds per run | Cost |\n|---|---|---|---|---|---|---|---|\n")
-	for _, arm := range []string{armNothing, armContinua} {
+	b.WriteString("\n## Tasks\n\n| Arm | Solved | Runs that asked Crossrig | Tokens per run | Not from the cache | Calls per run | Seconds per run | Cost |\n|---|---|---|---|---|---|---|---|\n")
+	for _, arm := range []string{armNothing, armCrossrig} {
 		t := r.tasks[arm]
 		n := max(1, t.runs)
-		fmt.Fprintf(&b, "| %s | %d of %d | %d | %d | %d | %.1f | %.0f | $%.2f |\n", arm, t.right, t.runs, t.askedContinua, t.tokens/int64(n), t.fresh/int64(n), float64(t.calls)/float64(n), t.seconds/float64(n), t.cost)
+		fmt.Fprintf(&b, "| %s | %d of %d | %d | %d | %d | %.1f | %.0f | $%.2f |\n", arm, t.right, t.runs, t.askedCrossrig, t.tokens/int64(n), t.fresh/int64(n), float64(t.calls)/float64(n), t.seconds/float64(n), t.cost)
 	}
-	b.WriteString("\n| Task | The history has | Solved without | Solved with Continua |\n|---|---|---|---|\n")
+	b.WriteString("\n| Task | The history has | Solved without | Solved with Crossrig |\n|---|---|---|---|\n")
 	for i := range s.tasks {
 		t := &s.tasks[i]
 		fmt.Fprintf(&b, "| %s | %s | %d | %d |\n", t.name, map[string]string{lesson: "the lesson", irrelevant: "nothing about it", outOfDate: "an old lesson"}[t.kind],
-			r.solved[t.name][armNothing], r.solved[t.name][armContinua])
+			r.solved[t.name][armNothing], r.solved[t.name][armCrossrig])
 	}
 	if len(r.peeked) > 0 {
 		fmt.Fprintf(&b, "\nThese runs looked at files of the test and count for nothing: %s.\n", strings.Join(r.peeked, ", "))
@@ -243,7 +243,7 @@ func (s *suite) markdown(all []record) string {
 	if len(r.estimated) > 0 {
 		fmt.Fprintf(&b, "\nClaude Code gave no price for these runs, and theirs is an estimate that is a little too low: %s.\n", strings.Join(r.estimated, ", "))
 	}
-	b.WriteString("\n## Every run\n\n| Run | Result | Answer, or what is wrong | Tokens | Calls to Continua |\n|---|---|---|---|---|\n")
+	b.WriteString("\n## Every run\n\n| Run | Result | Answer, or what is wrong | Tokens | Calls to Crossrig |\n|---|---|---|---|---|\n")
 	for i := range all {
 		one := &all[i]
 		why := strings.NewReplacer("|", "\\|", "\n", " ").Replace(one.Why)
@@ -253,7 +253,7 @@ func (s *suite) markdown(all []record) string {
 		if one.Error != "" {
 			why += " (" + one.Error + ")"
 		}
-		fmt.Fprintf(&b, "| %s | %s | %s | %d | %d |\n", one.spec, one.Result, why, one.Tokens, one.ContinuaCalls)
+		fmt.Fprintf(&b, "| %s | %s | %s | %d | %d |\n", one.spec, one.Result, why, one.Tokens, one.CrossrigCalls)
 	}
 	return b.String()
 }

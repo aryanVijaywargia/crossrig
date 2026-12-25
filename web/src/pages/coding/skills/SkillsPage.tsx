@@ -155,7 +155,7 @@ function AllSkills({ picked, show: wanted }: { picked?: string; show?: PageShow 
                   </Link>{' '}
                 </>
               ) : null}
-              {reading ? 'Continua is still reading your sessions, so the numbers can grow.' : null}
+              {reading ? 'Crossrig is still reading your sessions, so the numbers can grow.' : null}
             </p>
           ) : null}
           <SkillOverview

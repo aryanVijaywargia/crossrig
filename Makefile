@@ -1,4 +1,4 @@
-# Continua. `make help` lists the targets.
+# Crossrig. `make help` lists the targets.
 
 # Developer tools are Go tool dependencies with one modfile each under tools/ (tools/<name>.mod). They stay out of the
 # app's go.mod, and Go builds each on first use. To bump one:
@@ -13,7 +13,7 @@ GOLANGCI_LINT = $(shell go tool -n -modfile=$(CURDIR)/tools/golangci-lint.mod go
 # With the Go of go.mod, because the linter can not read what a newer one compiled.
 LINT_ENV := GOTOOLCHAIN=$(shell sed -n "s/^toolchain //p" go.mod) GOLANGCI_LINT_CACHE=$(CURDIR)/.cache/golangci-lint
 
-# The version that `continua version` and GET /api/health name: the nearest v* tag, or the commit when there is none.
+# The version that `crossrig version` and GET /api/health name: the nearest v* tag, or the commit when there is none.
 VERSION := $(or $(patsubst v%,%,$(shell git describe --tags --match 'v*' --dirty --always)),dev)
 COMMIT := $(or $(shell git rev-parse HEAD),unknown)
 DATE := $(or $(shell TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ),unknown)
@@ -29,7 +29,7 @@ setup: ## Install all dependencies
 	pnpm install
 
 generate: ## Generate all code: the contract, its Go and TypeScript types, and the database queries
-	pnpm --filter @continua/contracts generate
+	pnpm --filter @crossrig/contracts generate
 	cp contracts/generated/go/server_gen.go internal/api/server_gen.go
 	cd db && $(SQLC) generate
 
@@ -46,9 +46,9 @@ build-web: ## Build the pages
 	cp -r web/dist/* internal/web/static/
 	touch internal/web/static/.gitkeep
 
-build-server: ## Build the program into bin/continua
+build-server: ## Build the program into bin/crossrig
 	@mkdir -p bin
-	go build -ldflags "$(VERSION_LDFLAGS)" -o bin/continua ./cmd/continua
+	go build -ldflags "$(VERSION_LDFLAGS)" -o bin/crossrig ./cmd/crossrig
 
 build-design: ## Build the pages on made-up data as one HTML file, web/design/dist/index.html
 	pnpm --filter web build:design
@@ -77,7 +77,7 @@ type-check: ## Check the types of the pages
 	pnpm type-check
 
 dev-server: ## Run the server from the source
-	go run ./cmd/continua serve
+	go run ./cmd/crossrig serve
 
 dev-web: ## Run the pages with hot reload on port 3000; they ask the server on port 8080
 	pnpm dev:web

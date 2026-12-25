@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // liveFor is how long after its last change a file is looked at in every round.

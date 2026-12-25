@@ -49,7 +49,7 @@ import (
 var ErrReadOnly = errors.New("sqlite: the file is open read-only")
 
 // ErrSchemaTooOld reports a file whose schema version is older than the migrations this
-// binary holds. The next continua serve migrates it.
+// binary holds. The next crossrig serve migrates it.
 var ErrSchemaTooOld = errors.New("database schema is older than this binary")
 
 // OpenFileReadOnly opens the SQLite file at path for reads only, for a process that must not

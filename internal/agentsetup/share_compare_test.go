@@ -156,7 +156,7 @@ func TestShare_AlikeBesideFound(t *testing.T) {
 	assert.Empty(t, plan.Alike, "it is in the same choice")
 }
 
-// Two rules that each say something more both stay. The user picks only when Continua would ask anyway.
+// Two rules that each say something more both stay. The user picks only when Crossrig would ask anyway.
 func TestShare_EachSaysMore(t *testing.T) {
 	files := map[string]string{
 		"CLAUDE.md": "- Run the tests and the linter before a commit.\n- Ask first.\n- Be brief.\n",
@@ -217,7 +217,7 @@ func TestShare_TokenOfFolder(t *testing.T) {
 	assert.NotEqual(t, ReadProjectSkills(&Places{}, first, twoAgents).Token, ReadProjectSkills(&Places{}, second, twoAgents).Token)
 }
 
-// The list for the user ends somewhere, and Continua says how many pairs are not in it. What the agent said about two
+// The list for the user ends somewhere, and Crossrig says how many pairs are not in it. What the agent said about two
 // rules with nearly the same words is there anyway.
 func TestShare_ManyPairs(t *testing.T) {
 	var claude, shared strings.Builder

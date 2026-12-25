@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // Version is that of the list. A change of a price needs a new one, and a new Date, and then

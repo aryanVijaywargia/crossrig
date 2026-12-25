@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog/whole"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/whole"
 )
 
 // session is the row of a session, and what its other rows say about when it changed.

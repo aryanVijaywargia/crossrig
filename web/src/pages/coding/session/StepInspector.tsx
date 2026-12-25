@@ -266,7 +266,7 @@ function shownInput(input: CodingText, found: string): { isCommand: boolean; tex
 
 const NO_TEXT: Record<Exclude<CodingText['state'], 'stored'>, string> = {
   none: 'The history has no text here.',
-  hidden: 'Hidden, because Continua stores no text.',
+  hidden: 'Hidden, because Crossrig stores no text.',
   expired: 'Deleted, because the text was older than you wanted to keep it.',
 };
 

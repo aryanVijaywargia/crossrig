@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 // repairsFolder has the copies in which agents work, beside coding.db. Each is gone after its repair, except after a
@@ -15,7 +15,7 @@ import (
 const repairsFolder = "repairs"
 
 // ErrNoRepairsFolder is for data and a cache that are both in a folder where agents can't write.
-var ErrNoRepairsFolder = errors.New("agents can't write in the folder of Continua")
+var ErrNoRepairsFolder = errors.New("agents can't write in the folder of Crossrig")
 
 // MakeRepairsFolder makes the folder for the copies, and returns it without links, because the rules of an agent compare
 // paths. It is beside coding.db, or in the cache of the user when an agent could not write there. data is the folder of
@@ -61,8 +61,8 @@ func repairsFolders(data string) []string {
 		if place, err := withoutLinks(data); err == nil {
 			data = place
 		}
-		sum := sha256.Sum256([]byte(data)) // Another Continua has another folder.
-		folders = append(folders, filepath.Join(cache, "continua-repairs-"+hex.EncodeToString(sum[:6])))
+		sum := sha256.Sum256([]byte(data)) // Another Crossrig has another folder.
+		folders = append(folders, filepath.Join(cache, "crossrig-repairs-"+hex.EncodeToString(sum[:6])))
 	}
 	return folders
 }

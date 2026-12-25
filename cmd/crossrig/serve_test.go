@@ -23,23 +23,23 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/fx"
 
-	"github.com/continua-ai/continua/internal/config"
+	"github.com/aryanvijaywargia/crossrig/internal/config"
 )
 
-// TestMain points CONTINUA_HOME at a temp dir, so that no test writes to the real
-// ~/.continua. The tests set their own home. In a process that startMCP started, it runs
-// continua in place of the tests.
+// TestMain points CROSSRIG_HOME at a temp dir, so that no test writes to the real
+// ~/.crossrig. The tests set their own home. In a process that startMCP started, it runs
+// crossrig in place of the tests.
 func TestMain(m *testing.M) {
 	if os.Getenv(testProgramEnv) != "" {
 		main()
 		return
 	}
-	home, err := os.MkdirTemp("", "continua-cmd-test-")
+	home, err := os.MkdirTemp("", "crossrig-cmd-test-")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	if err := os.Setenv("CONTINUA_HOME", home); err != nil {
+	if err := os.Setenv("CROSSRIG_HOME", home); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -48,10 +48,10 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// testProgramEnv makes the test binary run continua.
-const testProgramEnv = "CONTINUA_TEST_PROGRAM"
+// testProgramEnv makes the test binary run crossrig.
+const testProgramEnv = "CROSSRIG_TEST_PROGRAM"
 
-// setTestEnv points the server at a free loopback port, and returns the CONTINUA_HOME it sets,
+// setTestEnv points the server at a free loopback port, and returns the CROSSRIG_HOME it sets,
 // which does not exist yet.
 func setTestEnv(t *testing.T) string {
 	t.Helper()
@@ -59,7 +59,7 @@ func setTestEnv(t *testing.T) string {
 	t.Cleanup(func() { slog.SetLogLoggerLevel(slog.LevelInfo) })
 	home := filepath.Join(t.TempDir(), "home")
 	for name, value := range map[string]string{
-		"CONTINUA_HOME": home, "HOST": "127.0.0.1", "PORT": "0", "CONTINUA_AUTH_TOKEN": "", "CONTINUA_AI_DISABLED": "", "LOG_LEVEL": "",
+		"CROSSRIG_HOME": home, "HOST": "127.0.0.1", "PORT": "0", "CROSSRIG_AUTH_TOKEN": "", "CROSSRIG_AI_DISABLED": "", "LOG_LEVEL": "",
 	} {
 		t.Setenv(name, value)
 	}
@@ -79,7 +79,7 @@ func startServer(t *testing.T, serve serveOptions) (handler http.Handler, stop f
 	return handler, stop
 }
 
-// runCommand runs continua with args and stdin in, and returns what it printed.
+// runCommand runs crossrig with args and stdin in, and returns what it printed.
 func runCommand(t *testing.T, in io.Reader, args ...string) (string, error) {
 	t.Helper()
 	var out bytes.Buffer
@@ -91,7 +91,7 @@ func runCommand(t *testing.T, in io.Reader, args ...string) (string, error) {
 	return out.String(), err
 }
 
-var runningAt = regexp.MustCompile(`Continua is running at (http://127\.0\.0\.1:(\d+))\n`)
+var runningAt = regexp.MustCompile(`Crossrig is running at (http://127\.0\.0\.1:(\d+))\n`)
 
 // requireRunningAt returns the URL and the port of the server's start line in out, and
 // checks that the server answers there.
@@ -146,13 +146,13 @@ func TestServeTakesTheNextPortWhen8080IsTaken(t *testing.T) {
 	url, port := requireRunningAt(t, out.String())
 	assert.Greater(t, port, 8080)
 	assert.LessOrEqual(t, port, 8080+portFallbacks)
-	assert.Regexp(t, `Port 8080 is not available \([^)]+\), so Continua listens on port `+strconv.Itoa(port)+`\.\n`, out.String())
-	// Another Continua server on this machine may answer on 8080 or a port after it: doctor
+	assert.Regexp(t, `Port 8080 is not available \([^)]+\), so Crossrig listens on port `+strconv.Itoa(port)+`\.\n`, out.String())
+	// Another Crossrig server on this machine may answer on 8080 or a port after it: doctor
 	// lists each one, and does not claim that any uses this data folder.
 	doctorOut, err := runCommand(t, nil, "doctor")
 	require.NoError(t, err, doctorOut)
-	assert.Regexp(t, `Port:     127\.0\.0\.1:8080 is in use, so continua takes the next free port: `+
-		`(a Continua server answers at|Continua servers answer at) (\S+, )*`+regexp.QuoteMeta(url)+
+	assert.Regexp(t, `Port:     127\.0\.0\.1:8080 is in use, so crossrig takes the next free port: `+
+		`(a Crossrig server answers at|Crossrig servers answer at) (\S+, )*`+regexp.QuoteMeta(url)+
 		`[ ,].*may use another data folder\)\n`, doctorOut)
 	stop()
 
@@ -176,16 +176,16 @@ func TestListenFallsBackOnlyWhenThePortIsTaken(t *testing.T) {
 }
 
 // An argument that names no subcommand is a usage error, and starts no server:
-// continua serve 9000 must not start on 8080.
+// crossrig serve 9000 must not start on 8080.
 func TestServeRefusesArguments(t *testing.T) {
 	for _, tc := range []struct {
 		args []string
 		want string
 	}{
-		{args: []string{"serve", "9000"}, want: `unknown command "9000" for "continua serve"`},
-		{args: []string{"serve", "--open", "extra"}, want: `unknown command "extra" for "continua serve"`},
-		{args: []string{"extra"}, want: `unknown command "extra" for "continua"`},
-		{args: []string{"--open", "extra"}, want: `unknown command "extra" for "continua"`},
+		{args: []string{"serve", "9000"}, want: `unknown command "9000" for "crossrig serve"`},
+		{args: []string{"serve", "--open", "extra"}, want: `unknown command "extra" for "crossrig serve"`},
+		{args: []string{"extra"}, want: `unknown command "extra" for "crossrig"`},
+		{args: []string{"--open", "extra"}, want: `unknown command "extra" for "crossrig"`},
 	} {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
 			home := setTestEnv(t)
@@ -198,14 +198,14 @@ func TestServeRefusesArguments(t *testing.T) {
 			case err := <-done:
 				require.EqualError(t, err, tc.want)
 			case <-time.After(10 * time.Second):
-				t.Fatalf("continua %s started the server", strings.Join(tc.args, " "))
+				t.Fatalf("crossrig %s started the server", strings.Join(tc.args, " "))
 			}
 			assert.NoDirExists(t, home, "the server must not start")
 		})
 	}
 }
 
-// continua --version and -v print the line that continua version prints.
+// crossrig --version and -v print the line that crossrig version prints.
 func TestVersionFlagPrintsTheVersionLine(t *testing.T) {
 	built := [3]string{version, commit, date}
 	version, commit, date = "1.2.3-test", "abc123", "2026-12-15"
@@ -214,14 +214,14 @@ func TestVersionFlagPrintsTheVersionLine(t *testing.T) {
 	for _, args := range [][]string{{"version"}, {"--version"}, {"-v"}} {
 		out, err := runCommand(t, nil, args...)
 		require.NoError(t, err)
-		assert.Equal(t, "continua 1.2.3-test (commit: abc123, built: 2026-12-15)\n", out, args)
+		assert.Equal(t, "crossrig 1.2.3-test (commit: abc123, built: 2026-12-15)\n", out, args)
 	}
 	_, err := runCommand(t, nil, "version", "extra")
-	require.EqualError(t, err, `unknown command "extra" for "continua version"`)
+	require.EqualError(t, err, `unknown command "extra" for "crossrig version"`)
 }
 
 // GET /api/health reports the version that the release build sets with -X main.version, which
-// `continua version` prints too.
+// `crossrig version` prints too.
 func TestHealthReportsBuildVersion(t *testing.T) {
 	setTestEnv(t)
 	built := version
@@ -236,13 +236,13 @@ func TestHealthReportsBuildVersion(t *testing.T) {
 	assert.JSONEq(t, `{"status":"ok","version":"1.2.3-test"}`, rec.Body.String())
 }
 
-// serve --help, and continua --help, say where the data goes, and the start line does too.
+// serve --help, and crossrig --help, say where the data goes, and the start line does too.
 func TestServeNamesTheDataFile(t *testing.T) {
 	home := setTestEnv(t)
 	for _, args := range [][]string{{"serve", "--help"}, {"--help"}} {
 		help, err := runCommand(t, nil, args...)
 		require.NoError(t, err)
-		assert.Contains(t, help, "$CONTINUA_HOME/coding.db", strings.Join(args, " "))
+		assert.Contains(t, help, "$CROSSRIG_HOME/coding.db", strings.Join(args, " "))
 	}
 	var out bytes.Buffer
 	_, stop := startServer(t, serveOptions{out: &out})

@@ -6,9 +6,9 @@ import (
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/price"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/price"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // mapAll maps every value. The result is never nil, so it encodes as a list.

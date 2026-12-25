@@ -1,12 +1,12 @@
 {
-  "name": "continua",
+  "name": "crossrig",
   "private": true,
   "packageManager": "pnpm@9.14.2",
   "scripts": {
     "dev:web": "pnpm --filter web dev",
     "build:web": "pnpm --filter web build",
-    "build:contracts": "pnpm --filter @continua/contracts generate",
-    "generate": "pnpm --filter @continua/contracts generate",
+    "build:contracts": "pnpm --filter @crossrig/contracts generate",
+    "generate": "pnpm --filter @crossrig/contracts generate",
     "lint": "pnpm -r lint",
     "lint:fix": "pnpm -r lint:fix",
     "type-check": "pnpm -r type-check",

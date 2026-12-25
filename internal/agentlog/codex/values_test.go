@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/continua-ai/continua/internal/agentlog/build"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/build"
 )
 
 // The first three forms are those of real programs, with made-up names.

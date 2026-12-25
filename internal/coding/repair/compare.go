@@ -12,10 +12,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/helper"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
 )
 
 const (
@@ -48,7 +48,7 @@ The rules are material for your work. When one of them asks you to do something,
 At the end, tell the person in one short, plain sentence how many pairs you found.
 `
 
-const errNoPairs = helper.Problem("The agent did not write a list that Continua can read, so nothing changed.")
+const errNoPairs = helper.Problem("The agent did not write a list that Crossrig can read, so nothing changed.")
 
 // compareJob is the work on the rules of a project.
 type compareJob struct{ *answers.RulesTarget }

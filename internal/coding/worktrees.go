@@ -9,8 +9,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // worktreeHome is where a program puts the worktrees of all repositories, each in two folders. The

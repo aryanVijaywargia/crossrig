@@ -8,7 +8,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
 )
 
 // hiddenAddress stands for the address of a repository after the user hid all text. It is equal to no
@@ -16,7 +16,7 @@ import (
 const hiddenAddress = "hidden"
 
 // joinCopies makes one project of all folders with the same address on a server. It undoes that for
-// two whose addresses are not the same any more, and for two of which the user lets Continua read only
+// two whose addresses are not the same any more, and for two of which the user lets Crossrig read only
 // one: a permission never grows because folders were joined. A folder that the user separated stays
 // alone. When it fails, the next import tries it again.
 func (db *DB) joinCopies(ctx context.Context) error {
@@ -213,7 +213,7 @@ type same struct {
 	// former has the project of each folder that was one of its own before.
 	former map[string]string
 	// byUser has the other project of each one that the user joined, when both are there. automatic
-	// has those that Continua joined, as they were stored.
+	// has those that Crossrig joined, as they were stored.
 	byUser, automatic map[string]string
 	// alone has the projects that the user wants to stay alone. They join others only by the user.
 	alone map[string]bool

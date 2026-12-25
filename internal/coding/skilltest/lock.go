@@ -56,7 +56,7 @@ const longestTemp = 28
 var (
 	privateConfig = []string{"projects", "plugins", "history.jsonl", ".credentials.json", "settings.json", "remote-settings.json", "file-history", "todos"}
 	private       = []string{
-		".claude.json", ".codex", ".agents", ".continua", ".ssh", ".aws", ".azure", ".okta", ".gnupg", ".vault-token",
+		".claude.json", ".codex", ".agents", ".crossrig", ".ssh", ".aws", ".azure", ".okta", ".gnupg", ".vault-token",
 		".terraform.d", ".terraformrc", ".npmrc", ".pypirc", ".netrc", ".git-credentials", ".config/gh", ".config/gcloud",
 		".pgpass", ".gitconfig", ".config/git", // Claude Code opens those of Git for each run, and they can have a token.
 		".docker", ".kube",
@@ -284,7 +284,7 @@ func environment(all []string, temp string) []string {
 	return kept
 }
 
-// Private are the places in the home folder and in the folder of Claude Code that no run for Continua may read.
+// Private are the places in the home folder and in the folder of Claude Code that no run for Crossrig may read.
 func Private(home, config string) []string {
 	closed := make([]string, 0, len(private)+len(privateConfig))
 	for _, name := range private {

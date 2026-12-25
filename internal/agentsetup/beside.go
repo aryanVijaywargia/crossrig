@@ -8,10 +8,10 @@ import (
 
 	"github.com/pelletier/go-toml/v2"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
-// Beside is what else only one agent of a project has. Continua does not copy it, and it never says more than names:
+// Beside is what else only one agent of a project has. Crossrig does not copy it, and it never says more than names:
 // the settings can have keys in them.
 type Beside struct {
 	// Hooks is how many hooks Claude Code has in the project, and HookFiles are the settings with them, from the

@@ -1,6 +1,6 @@
-// Command codingeval measures if a coding agent does better with Continua's tools about past
+// Command codingeval measures if a coding agent does better with Crossrig's tools about past
 // sessions. It writes made-up projects with made-up session histories, starts Claude Code on
-// questions and small tasks with and without Continua, and scores each run with fixed rules.
+// questions and small tasks with and without Crossrig, and scores each run with fixed rules.
 // scripts/codingeval/README.md says how to run it and what the results mean.
 //
 // Each run is a real model call on the account that Claude Code is signed in to. -stand-in
@@ -32,7 +32,7 @@ type options struct {
 
 func main() {
 	var o options
-	flag.StringVar(&o.bin, "bin", "", "the continua binary; empty builds ./cmd/continua")
+	flag.StringVar(&o.bin, "bin", "", "the crossrig binary; empty builds ./cmd/crossrig")
 	flag.StringVar(&o.set, "set", setSecond, "the questions and tasks: pilot, second, or held-back, which nobody tunes against")
 	flag.StringVar(&o.out, "out", "", "the folder of the test (default bin/codingeval/<set>)")
 	flag.StringVar(&o.model, "model", "claude-opus-5-6", "the model of the agent")
@@ -117,15 +117,15 @@ func (s *suite) writeReport() error {
 	return nil
 }
 
-// binary is the continua that the agents ask. Without one it builds it.
+// binary is the crossrig that the agents ask. Without one it builds it.
 func binary(ctx context.Context, given, out string) (string, error) {
 	if given != "" {
 		return filepath.Abs(given)
 	}
-	bin := filepath.Join(out, "continua")
-	said, err := exec.CommandContext(ctx, "go", "build", "-o", bin, "./cmd/continua").CombinedOutput()
+	bin := filepath.Join(out, "crossrig")
+	said, err := exec.CommandContext(ctx, "go", "build", "-o", bin, "./cmd/crossrig").CombinedOutput()
 	if err != nil {
-		return "", fmt.Errorf("build continua (start this in the root of the repository): %w: %s", err, strings.TrimSpace(string(said)))
+		return "", fmt.Errorf("build crossrig (start this in the root of the repository): %w: %s", err, strings.TrimSpace(string(said)))
 	}
 	return bin, nil
 }

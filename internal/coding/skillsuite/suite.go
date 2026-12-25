@@ -1,7 +1,7 @@
 // Package skillsuite is the test of one skill of a person: the file that says what is tested, the proof that its
 // checks work, and the runs with and without the skill in locked copies of the project.
 //
-// The person's own agent writes the file, because Continua has no model of its own. The person starts the test
+// The person's own agent writes the file, because Crossrig has no model of its own. The person starts the test
 // in a terminal, with their own Claude Code. internal/coding/skilltest does a single run, and
 // internal/coding/verdict says what all of them show.
 package skillsuite
@@ -18,7 +18,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // FileName is the name of the file of a test, in a folder of its own.

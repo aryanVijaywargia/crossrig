@@ -20,7 +20,7 @@ export function WritesInto({
   const more = all.length - NAMED;
   return all.length > 0 ? (
     <span className="[overflow-wrap:anywhere]">
-      Continua{' '}
+      Crossrig{' '}
       {isNew
         ? 'makes this new file'
         : `writes into ${all.length === 1 ? 'this file' : 'these files'}`}

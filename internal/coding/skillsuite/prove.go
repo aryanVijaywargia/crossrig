@@ -15,7 +15,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 // Skill is the skill of a test, as it is on the disk.

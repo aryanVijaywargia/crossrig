@@ -18,11 +18,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/shell"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 const (
@@ -112,7 +112,7 @@ func lastStart(folder string) (last int, err error) {
 
 // endOf is the report of a finished start, or why it can't go on, or nothing.
 func endOf(started string) (report *Report, why string, err error) {
-	data, err := os.ReadFile(filepath.Join(started, resultName)) //nolint:gosec // G304: in the folder of Continua.
+	data, err := os.ReadFile(filepath.Join(started, resultName)) //nolint:gosec // G304: in the folder of Crossrig.
 	if err == nil {
 		report = &Report{}
 		if json.Unmarshal(data, report) != nil || report.Verdict == nil {
@@ -133,7 +133,7 @@ func endOf(started string) (report *Report, why string, err error) {
 // starts a new test.
 func (t *Test) goOn(ctx context.Context, isAgain bool) error {
 	now := plan{Model: t.Model, Line: t.line(), Requests: t.Requests, Faults: t.Faults}
-	data, err := os.ReadFile(filepath.Join(t.started, planName)) //nolint:gosec // G304: in the folder of Continua.
+	data, err := os.ReadFile(filepath.Join(t.started, planName)) //nolint:gosec // G304: in the folder of Crossrig.
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return fmt.Errorf("read the test: %w", err)
 	}
@@ -158,7 +158,7 @@ func (t *Test) goOn(ctx context.Context, isAgain bool) error {
 			for i := range was.Requests {
 				r := &was.Requests[i]
 				if _, err := os.Stat(t.base(r, false)); err != nil {
-					return t.over("its copies of the project are gone, or another version of Continua made them")
+					return t.over("its copies of the project are gone, or another version of Crossrig made them")
 				}
 				if t.isSkipped(r) {
 					return fmt.Errorf("%w: the test from before has the task %s. --again starts a new one without it", ErrNoTest, r.ID())
@@ -240,7 +240,7 @@ func (t *Test) copyProject(ctx context.Context, request *Request) error {
 	}
 	if data, isIn := skilltest.NameIn(t.Change.Project, t.Data); isIn {
 		if _, err := os.Lstat(filepath.Join(without, filepath.FromSlash(data))); !errors.Is(err, fs.ErrNotExist) {
-			return fmt.Errorf("%w: a copy of the project has the folder %s, where the data of Continua is", ErrNoTest, data)
+			return fmt.Errorf("%w: a copy of the project has the folder %s, where the data of Crossrig is", ErrNoTest, data)
 		}
 	}
 	name, err := nameOfFile(t.Change)
@@ -365,7 +365,7 @@ func takeAway(folders ...string) error {
 func (t *Test) done() (n int, err error) { return runsIn(t.started) }
 
 func runsIn(started string) (n int, err error) {
-	data, err := os.ReadFile(filepath.Join(started, logName)) //nolint:gosec // G304: in the folder of Continua.
+	data, err := os.ReadFile(filepath.Join(started, logName)) //nolint:gosec // G304: in the folder of Crossrig.
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return 0, fmt.Errorf("read the results: %w", err)
 	}

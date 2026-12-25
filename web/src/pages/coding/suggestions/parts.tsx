@@ -60,7 +60,7 @@ function Reach({ branch, has_worktrees }: CodingCheckout) {
 }
 
 /**
- * A line to add to a file. The path is there when Continua can write it: the name of the project is not enough for
+ * A line to add to a file. The path is there when Crossrig can write it: the name of the project is not enough for
  * somebody who has several copies of it.
  */
 export function Change({

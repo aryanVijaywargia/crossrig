@@ -15,7 +15,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@continua/contracts": "workspace:*",
+    "@crossrig/contracts": "workspace:*",
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
     "@tanstack/react-query": "5.100.10",

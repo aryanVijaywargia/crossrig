@@ -14,14 +14,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/antigravity"
-	"github.com/continua-ai/continua/internal/agentlog/cursor"
-	"github.com/continua-ai/continua/internal/agentlog/grok"
-	"github.com/continua-ai/continua/internal/agentlog/opencode"
-	"github.com/continua-ai/continua/internal/agentlog/pi"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/antigravity"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/cursor"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/grok"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/opencode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/pi"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
 )
 
 // wholeSample is the made-up history of an agent whose sessions are read whole at each change.

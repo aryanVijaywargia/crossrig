@@ -12,11 +12,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/helper"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 const (
@@ -68,7 +68,7 @@ func (j *skillJob) result(_, says string) (*coding.Repair, error) {
 		end.Files = append(end.Files, files...)
 	}
 	if len(end.Files) > maxChanged {
-		return nil, helper.Problem(fmt.Sprintf("The agent changed %d files, which is too much for a repair, so Continua took nothing of it.", len(end.Files)))
+		return nil, helper.Problem(fmt.Sprintf("The agent changed %d files, which is too much for a repair, so Crossrig took nothing of it.", len(end.Files)))
 	}
 	return end, nil
 }
@@ -172,7 +172,7 @@ func (c *skillCopy) changed() (files []coding.RepairFile, err error) {
 			return nil
 		}
 		if info.Size() > maxFile {
-			return helper.Problem(fmt.Sprintf("The agent wrote a very large file, %s, so Continua took nothing of its work.", name))
+			return helper.Problem(fmt.Sprintf("The agent wrote a very large file, %s, so Crossrig took nothing of its work.", name))
 		}
 		data, err := os.ReadFile(path) //nolint:gosec // G304: in our own folder.
 		if err != nil {

@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // task is one small piece of work with an answer that a file shows. A check reads only, so nothing that an

@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 const (
-	// missedFor is how far back Continua looks for a prompt that a skill could have helped with.
+	// missedFor is how far back Crossrig looks for a prompt that a skill could have helped with.
 	missedFor = 60 * 24 * time.Hour
 	// missedWords is how many words of the skill a prompt has to have that few other prompts have.
 	missedWords = 3

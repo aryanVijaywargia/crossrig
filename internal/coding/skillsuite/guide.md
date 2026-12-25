@@ -6,7 +6,7 @@ long as the skill makes the difference. After about 8 to 24 runs the test says: 
 or not sure yet. You write the test, and the person starts it.
 
 %s
-At the end tell the person in one line for each task what it asks, and to run `continua skills test <name>` in their
+At the end tell the person in one line for each task what it asks, and to run `crossrig skills test <name>` in their
 terminal. That command shows only the names of the tasks, and the whole test with `--details`. Don't start it yourself:
 it uses a part of the limit of their plan, or costs money with an API key.
 

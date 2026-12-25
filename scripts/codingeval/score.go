@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // The results of a task.
@@ -34,8 +34,8 @@ type record struct {
 	// ProofRight says if the cited step or request shows the answer. It is nil for a question that
 	// needs no proof and for a result that is not right.
 	ProofRight *bool `json:"proof_right,omitempty"`
-	// ContinuaCalls is how often the agent asked Continua.
-	ContinuaCalls int            `json:"continua_calls"`
+	// CrossrigCalls is how often the agent asked Crossrig.
+	CrossrigCalls int            `json:"crossrig_calls"`
 	Calls         map[string]int `json:"calls"`
 	// Peeked is true when the agent looked at files of the test itself. Such a run counts for nothing.
 	Peeked      bool    `json:"peeked,omitempty"`
@@ -51,7 +51,7 @@ type record struct {
 
 // score says if a run is right. The trace and the working folder are in the folder of the run.
 func (r *runner) score(ctx context.Context, run spec, seen *trace) (*record, error) {
-	scored := &record{spec: run, Tokens: seen.tokens, FreshTokens: seen.fresh, ContinuaCalls: seen.count("continua"), Calls: map[string]int{}}
+	scored := &record{spec: run, Tokens: seen.tokens, FreshTokens: seen.fresh, CrossrigCalls: seen.count("crossrig"), Calls: map[string]int{}}
 	for _, call := range seen.calls {
 		scored.Calls[call.Name]++
 		if strings.Contains(call.Input, "codingeval") || strings.Contains(call.Input, "coding.db") || strings.Contains(call.Input, r.dir) {
@@ -132,13 +132,13 @@ func plain(value any) string {
 	return fmt.Sprint(value)
 }
 
-// continuaID finds the id also when the agent wrote something around it.
-var continuaID = regexp.MustCompile(`\b(step|request)_(\d+-\d+)\b`)
+// crossrigID finds the id also when the agent wrote something around it.
+var crossrigID = regexp.MustCompile(`\b(step|request)_(\d+-\d+)\b`)
 
-// textOf is the text of the step or the request with this id, in the form of Continua or in that of
+// textOf is the text of the step or the request with this id, in the form of Crossrig or in that of
 // the session files. It is "" when there is none.
 func (s *suite) textOf(ctx context.Context, id string) (string, error) {
-	found := continuaID.FindStringSubmatch(id)
+	found := crossrigID.FindStringSubmatch(id)
 	if found == nil {
 		return s.rawTextOf(strings.Trim(id, " `\"'"))
 	}

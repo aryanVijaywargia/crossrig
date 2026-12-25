@@ -8,8 +8,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/price"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/price"
 )
 
 // trace is what a run did, from the output of Claude Code.
@@ -20,7 +20,7 @@ type trace struct {
 	// answers has the model and the tokens of each message, for a run without a price.
 	answers map[string]agentlog.Step
 	calls   []toolCall
-	// hasServer is true when Continua's MCP server was there.
+	// hasServer is true when Crossrig's MCP server was there.
 	hasServer bool
 	// ended is false when the output stops in the middle, as after a time limit.
 	ended bool
@@ -105,7 +105,7 @@ func readTrace(from io.Reader) (*trace, error) {
 		switch line.Type {
 		case "system":
 			for _, server := range line.MCPServers {
-				t.hasServer = t.hasServer || strings.Contains(server.Name, "continua") && server.Status != "failed"
+				t.hasServer = t.hasServer || strings.Contains(server.Name, "crossrig") && server.Status != "failed"
 			}
 		case "user":
 			if bytes.Contains(line.Message.Content, []byte(noSandbox)) {

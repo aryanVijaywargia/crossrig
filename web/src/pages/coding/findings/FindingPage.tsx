@@ -52,7 +52,7 @@ export function FindingPage() {
   if (findingQuery.error instanceof ApiError && findingQuery.error.status === 404) {
     return (
       <NotHere title="Suggestion not found" linkLabel="All suggestions" linkTo={PATHS.suggestions}>
-        Its sessions may have been deleted, or Continua no longer keeps their text.
+        Its sessions may have been deleted, or Crossrig no longer keeps their text.
       </NotHere>
     );
   }
@@ -153,7 +153,7 @@ function Side({ count, label }: { count: CodingCheckCount; label: string }) {
             : null}
         </p>
         <p className="m-0 mt-0.5 text-xs text-fg-3">
-          Continua understood {count.understood} of{' '}
+          Crossrig understood {count.understood} of{' '}
           {plural(count.understood + count.unknown, 'run')}.
         </p>
       </div>

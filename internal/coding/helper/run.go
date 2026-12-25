@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 const (
@@ -55,7 +55,7 @@ type Task struct {
 	// Read are folders that it can read too, such as those of projects.
 	Read []string
 	// Closed are folders of which it can read nothing but Folder. Of one with a folder of Read in it, only the files of
-	// Continua are closed.
+	// Crossrig are closed.
 	Closed []string
 	Prompt string
 }
@@ -108,7 +108,7 @@ func (c *Claude) Run(ctx context.Context, task *Task) (says string, err error) {
 		return "", err
 	}
 	key := ""
-	if status.KeySource == KeyOfContinua {
+	if status.KeySource == KeyOfCrossrig {
 		if key, err = c.key(ctx); err != nil {
 			return "", err
 		}
@@ -148,7 +148,7 @@ func (c *Claude) Run(ctx context.Context, task *Task) (says string, err error) {
 	case read.problem != "":
 		return "", quote(read.problem, read.words)
 	case limited.Err() != nil:
-		return "", Problem(fmt.Sprintf("The agent was not done after %d minutes, so Continua stopped it.", int(maxTime.Minutes())))
+		return "", Problem(fmt.Sprintf("The agent was not done after %d minutes, so Crossrig stopped it.", int(maxTime.Minutes())))
 	case !read.hasResult:
 		return "", quote("Claude Code stopped without a result.", lastLine(said.String(), runErr))
 	}
@@ -187,7 +187,7 @@ func (c *Claude) rules(task *Task, person *settings) (string, error) {
 		hasOpen := slices.ContainsFunc(task.Read, func(folder string) bool { return isIn(path, folder) })
 		switch {
 		case !skilltest.CanBeRule(path):
-		case hasOpen: // The data of Continua can stand beside a project.
+		case hasOpen: // The data of Crossrig can stand beside a project.
 			deny = append(deny, "Read(/"+path+"/*.db*)", "Read(/"+path+"/mcp-servers.json)")
 		case !slices.Contains(private, path):
 			private = append(private, path)
@@ -302,10 +302,10 @@ func (r *reading) add(line []byte) {
 	case e.Type == "system" && e.Subtype == "init":
 		isOther := func(tool string) bool { return !slices.Contains(tools, tool) }
 		if e.Mode != "dontAsk" || len(e.MCPServers) > 0 || slices.ContainsFunc(e.Tools, isOther) {
-			r.fail("Claude Code started with more rights than it needs for this, so Continua stopped it. An update of Claude Code can help.")
+			r.fail("Claude Code started with more rights than it needs for this, so Crossrig stopped it. An update of Claude Code can help.")
 		}
 	case e.Type == "rate_limit_event" && r.isOnPlan && e.Plan.IsOverage:
-		r.fail("The limit of your plan is used up, and more would cost money, so Continua stopped the agent.")
+		r.fail("The limit of your plan is used up, and more would cost money, so Crossrig stopped the agent.")
 	case e.Type == "result":
 		r.hasResult, r.says = true, strings.TrimSpace(e.Result)
 		for _, denied := range e.Denials {
@@ -315,9 +315,9 @@ func (r *reading) add(line []byte) {
 		}
 		switch {
 		case e.Subtype == "error_max_turns":
-			r.fail("The agent needed too many steps, so Continua stopped it. Try it with less at once.")
+			r.fail("The agent needed too many steps, so Crossrig stopped it. Try it with less at once.")
 		case e.Subtype == "error_max_budget_usd":
-			r.fail(Problem(fmt.Sprintf("The agent used $%d, counted at API prices, so Continua stopped it. Try it with less at once.", maxDollars)))
+			r.fail(Problem(fmt.Sprintf("The agent used $%d, counted at API prices, so Crossrig stopped it. Try it with less at once.", maxDollars)))
 		case e.Subtype != "success" || e.IsError: // An error of the API comes as "success" with is_error.
 			r.words = short(orElse(r.says, e.Subtype))
 			r.fail("Claude Code stopped with an error.")

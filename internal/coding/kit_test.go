@@ -13,11 +13,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentlog/codex"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/codex"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
 )
 
 // read imports what is in the history folder of dir now, as one round of the importer does.
@@ -262,7 +262,7 @@ func testSampleKit(t *testing.T, write, advance writeKit) {
 	}
 }
 
-// An agent writes a line at a time, and Continua can look after each half line. The rows are
+// An agent writes a line at a time, and Crossrig can look after each half line. The rows are
 // those of a read of the whole file.
 func TestImporter_GrowingFiles(t *testing.T) {
 	t.Parallel()

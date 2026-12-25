@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // SkillTarget is a skill that somebody has to write for work that came back.
@@ -19,7 +19,7 @@ type SkillTarget struct {
 	Subject, Says string
 	// Project is the folder of the project, and Folder the one for its skills, from there.
 	Project, Folder string
-	// Draft is what Continua can write from the sessions alone.
+	// Draft is what Crossrig can write from the sessions alone.
 	Draft string
 	// Taken are the names of other skills and commands, in small letters.
 	Taken []string
@@ -63,7 +63,7 @@ func (scope *SetupScope) canWriteSkill(claim *Claim) bool {
 		return false
 	}
 	text := "x" // The folder can be a link out of the project.
-	file := agentsetup.Replacement{File: filepath.Join(project, coding.SkillFolder(claim.Agent), "continua-new-skill", "SKILL.md"), Project: project, After: &text}
+	file := agentsetup.Replacement{File: filepath.Join(project, coding.SkillFolder(claim.Agent), "crossrig-new-skill", "SKILL.md"), Project: project, After: &text}
 	return file.Try() == nil
 }
 

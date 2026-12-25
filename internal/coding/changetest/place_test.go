@@ -13,19 +13,19 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/madeup"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/madeup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
-// TestPlay_DataInProject has the data of Continua in a folder of the project that Git ignores. Nothing of it is in a copy.
+// TestPlay_DataInProject has the data of Crossrig in a folder of the project that Git ignores. Nothing of it is in a copy.
 func TestPlay_DataInProject(t *testing.T) {
 	t.Parallel()
 	w := newWorld(t, 4, nil)
-	w.Write(t, ".gitignore", ".claude/continua/\n")
+	w.Write(t, ".gitignore", ".claude/crossrig/\n")
 	w.Write(t, ".claude/skills/ropes/SKILL.md", "Tie it.\n")
 	w.Commit(t, 0, "Work")
-	w.MoveData(t, ".claude/continua/data")
-	require.NoError(t, os.Symlink("../../continua/data", filepath.Join(w.Project, ".claude/skills/ropes/data")))
+	w.MoveData(t, ".claude/crossrig/data")
+	require.NoError(t, os.Symlink("../../crossrig/data", filepath.Join(w.Project, ".claude/skills/ropes/data")))
 	test := newTest(t, w, careful)
 	test.Try = (&checks{}).try
 	last, err := test.Prepare(t.Context(), false)
@@ -69,14 +69,14 @@ func TestPrepare_DataInCopy(t *testing.T) {
 	test.Data, test.apart = filepath.Join(w.Project, "data"), map[string]error{w.Project: nil}
 	_, err := test.Prepare(t.Context(), false)
 	require.ErrorIs(t, err, ErrNoTest)
-	require.ErrorContains(t, err, "a copy of the project has the folder data, where the data of Continua is")
+	require.ErrorContains(t, err, "a copy of the project has the folder data, where the data of Crossrig is")
 	require.NoError(t, test.Close())
 }
 
 // TestCanTest_Place has all that the command would refuse, and the page says it before.
 func TestCanTest_Place(t *testing.T) {
 	t.Parallel()
-	const inProject = "the copies of the project could get data of Continua"
+	const inProject = "the copies of the project could get data of Crossrig"
 	for name, one := range map[string]struct {
 		change func(t *testing.T, w *madeup.World)
 		want   string
@@ -88,7 +88,7 @@ func TestCanTest_Place(t *testing.T) {
 		}},
 		"data that Git does not ignore": {want: inProject, change: func(t *testing.T, w *madeup.World) {
 			t.Helper()
-			w.MoveData(t, ".claude/continua")
+			w.MoveData(t, ".claude/crossrig")
 		}},
 		"data that is the project": {want: inProject, change: func(t *testing.T, w *madeup.World) {
 			t.Helper()

@@ -1,8 +1,8 @@
 /**
- * Client for the Continua API. A request carries the access token once the console has one.
+ * Client for the Crossrig API. A request carries the access token once the console has one.
  */
 
-const ACCESS_TOKEN_STORAGE_KEY = 'continua_access_token';
+const ACCESS_TOKEN_STORAGE_KEY = 'crossrig_access_token';
 
 /**
  * Called when the server answers 401. rejectedToken is true when the request
@@ -13,7 +13,7 @@ export type UnauthorizedListener = (rejectedToken: boolean) => void;
 const unauthorizedListeners = new Set<UnauthorizedListener>();
 
 /**
- * The access token this browser tab sends. A server with CONTINUA_AUTH_TOKEN
+ * The access token this browser tab sends. A server with CROSSRIG_AUTH_TOKEN
  * set needs it on every API call; a loopback server needs none. The token
  * lives in sessionStorage, so it ends with the tab.
  */

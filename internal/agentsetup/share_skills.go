@@ -21,7 +21,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // SkillState is which agents of a project have a skill.
@@ -36,7 +36,7 @@ const (
 	SkillCopied SkillState = "copied"
 	// SkillDiffers is for two folders with other files. The user picks one.
 	SkillDiffers SkillState = "differs"
-	// SkillStays is for one that Continua does not share, see SkillStay.
+	// SkillStays is for one that Crossrig does not share, see SkillStay.
 	SkillStays SkillState = "stays"
 )
 
@@ -62,7 +62,7 @@ const (
 	StayTaken SkillStay = "taken"
 	StayName  SkillStay = "same_name"
 	StayLink  SkillStay = "link"
-	// StayByHand is for two folders of which none can go, because Continua could not bring it back.
+	// StayByHand is for two folders of which none can go, because Crossrig could not bring it back.
 	StayByHand SkillStay = "by_hand"
 	// StayOff is for one that the settings of an agent switch off or forbid.
 	StayOff SkillStay = "off"
@@ -97,7 +97,7 @@ type ProjectSkill struct {
 // Texts returns the SKILL.md of both sides, for one that differs.
 func (s *ProjectSkill) Texts() (claude, shared string) { return s.claude.text, s.shared.text }
 
-// CanShare reports whether Continua can give it to all agents.
+// CanShare reports whether Crossrig can give it to all agents.
 func (s *ProjectSkill) CanShare() bool {
 	return s.State == SkillAlone || s.State == SkillCopied || s.State == SkillDiffers
 }
@@ -113,7 +113,7 @@ type sharedFolder struct {
 	info fs.FileInfo
 	text string
 	head skillHead
-	// files are all of them, only when canGo is true: then Continua can bring the folder back.
+	// files are all of them, only when canGo is true: then Crossrig can bring the folder back.
 	files []FileCopy
 	canGo bool
 }
@@ -152,7 +152,7 @@ const (
 	sharedSkills = ".agents/skills"
 	codexSkills  = ".codex/skills"
 	policyFile   = "agents/openai.yaml"
-	asidePrefix  = ".continua-"
+	asidePrefix  = ".crossrig-"
 	// onlyUserPolicy is what says to Codex the same as `disable-model-invocation: true`.
 	onlyUserPolicy = "policy:\n  allow_implicit_invocation: false\n"
 	mostSkillFiles = 200
@@ -165,7 +165,7 @@ var (
 	// runsCommands finds what Claude Code runs before it shows the text to the agent.
 	runsCommands = regexp.MustCompile("(?m)(^|\\s)!`[^`]+`|^\\s*```+!")
 	fillsIn      = regexp.MustCompile(`\$ARGUMENTS\b|\$\{CLAUDE_\w+\}`)
-	// secretFile and mayBeSecret are what no copy of Continua has, even when it is harmless.
+	// secretFile and mayBeSecret are what no copy of Crossrig has, even when it is harmless.
 	secretFile  = regexp.MustCompile(`(?i)(^|\.)env(\.|$)|^\.?netrc$|^\.npmrc$|^\.pypirc$|credentials|^secrets?\.|service[-_]?account.*\.json$|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12|pfx|jks|keystore)$`)
 	mayBeSecret = regexp.MustCompile(`(?im)^\s*(export\s+)?\w*(PASS|PWD|SECRET|TOKEN|API_?KEY|_PAT)\w*=[^\s$<]|--password[= ]['"]?[^\s$<{\['"]|\bsshpass\s+-p|\b(mysql|mysqldump|mysqladmin|mariadb)\b.*\s-p[^\s$<{]|\blogin\b.*\s-p\s*[^\s$<{]|^\s*password\s+\S*\d`)
 	// deniesSkill finds the name in a rule such as `Skill(name)` or `Skill(name:*)`.
@@ -572,7 +572,7 @@ func (f *sharedFolder) copyFiles() {
 	}
 }
 
-// copyFolder returns all of a folder, or false when Continua could not bring it back: with a link, a picture, what can
+// copyFolder returns all of a folder, or false when Crossrig could not bring it back: with a link, a picture, what can
 // be a key, or too much in it.
 func copyFolder(folder string) (files []FileCopy, isWhole bool) {
 	size := 0
@@ -620,7 +620,7 @@ func copyFolder(folder string) (files []FileCopy, isWhole bool) {
 	return files, true
 }
 
-var errCantCopy = errors.New("continua could not bring this folder back")
+var errCantCopy = errors.New("crossrig could not bring this folder back")
 
 // Share returns the change that gives these skills to all agents: a link in the folder that misses one. Of a skill
 // that differs, the pick stays. The files of a skill never move, so what they name is still there.
@@ -778,7 +778,7 @@ func (l *SkillLink) clean() {
 }
 
 // isUndone reports whether nothing of the link is left. When it stands in the place of a folder, that is only so with a
-// folder there: until then, only Continua has the files.
+// folder there: until then, only Crossrig has the files.
 func (l *SkillLink) isUndone() bool {
 	if len(l.Files) == 0 {
 		return !l.isDone()

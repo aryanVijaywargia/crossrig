@@ -117,7 +117,7 @@ const JUST_REPAIRED = {
 
 export interface SampleApiOptions {
   now?: number;
-  /** The first visit, before the person lets Continua read the sessions. */
+  /** The first visit, before the person lets Crossrig read the sessions. */
   firstVisit?: boolean;
   /** The person allowed only these projects, in a check-up, and no agent as a whole. */
   onlyProjects?: readonly string[];
@@ -718,7 +718,7 @@ class SampleApi implements CodingApi {
     const found = this.findingWith(id);
     if (!found.finding.drafts.includes(kind)) throw notFound();
     if (found.finding.drafts_off) {
-      throw new ApiError(409, 'coding_text_missing', 'Continua has no text of these sessions.');
+      throw new ApiError(409, 'coding_text_missing', 'Crossrig has no text of these sessions.');
     }
     return writeDraft(found, kind);
   }
@@ -743,7 +743,7 @@ class SampleApi implements CodingApi {
     if (no_test) return { why_not: no_test, requests: [], shows_problem: false };
     const day = 86_400_000;
     return {
-      command: 'continua changes test change_12',
+      command: 'crossrig changes test change_12',
       usual_runs: 8,
       most_runs: 24,
       shows_problem: true,
@@ -779,7 +779,7 @@ class SampleApi implements CodingApi {
     };
   }
 
-  /** What Continua wrote into instruction files, by the id of the change. */
+  /** What Crossrig wrote into instruction files, by the id of the change. */
   private readonly advice = new Map<string, CodingSetupItem>();
 
   async changeSetup(body: CodingSetupRequest) {
@@ -798,12 +798,12 @@ class SampleApi implements CodingApi {
         agent: claim?.agent ?? 'claude_code',
         repository: claim?.repository,
         name: claim?.change ?? change?.text ?? '',
-        says: `Continua added it to \`${claim?.file ?? change?.file ?? '~/.claude/CLAUDE.md'}\`.`,
+        says: `Crossrig added it to \`${claim?.file ?? change?.file ?? '~/.claude/CLAUDE.md'}\`.`,
         answers: body.ids.map((id) => id.replace(/^claim_/, '')),
         ...(claim && claim.agent !== 'claude_code'
           ? {
               no_test:
-                'This line is for Codex, and Continua can run only Claude Code in a test so far.',
+                'This line is for Codex, and Crossrig can run only Claude Code in a test so far.',
             }
           : {}),
         state: 'off',
@@ -1148,7 +1148,7 @@ class SampleApi implements CodingApi {
       throw new ApiError(
         409,
         'coding_consent_needed',
-        'Nobody has let Continua read the sessions yet.'
+        'Nobody has let Crossrig read the sessions yet.'
       );
     }
   }

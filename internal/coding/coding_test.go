@@ -20,12 +20,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	codingschema "github.com/continua-ai/continua/db/schema/coding"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/filelock"
-	"github.com/continua-ai/continua/internal/sqlite"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	codingschema "github.com/aryanvijaywargia/crossrig/db/schema/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/filelock"
+	"github.com/aryanvijaywargia/crossrig/internal/sqlite"
 )
 
 // start is recent, because old text is not stored.
@@ -768,7 +768,7 @@ func TestService_TheFileLivesAsLongAsTheConsent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, Settings{HideText: true, KeepTextDays: 30}, settings)
 
-	// Another program that has the file open keeps it, and Continua goes on.
+	// Another program that has the file open keeps it, and Crossrig goes on.
 	other, err := Open(ctx, path)
 	require.NoError(t, err)
 	require.Error(t, s.DeleteAll(ctx))

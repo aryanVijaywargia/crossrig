@@ -63,7 +63,7 @@ const smallOf = (
 ): CodingSkillTestResult => ({
   model: 'claude-opus-5-6',
   again: '',
-  long_test: 'continua skills test my-skill --model claude-opus-5-6 --thorough',
+  long_test: 'crossrig skills test my-skill --model claude-opus-5-6 --thorough',
   finished_at: new Date(Date.now() - daysAgo * DAY).toISOString(),
   skill_changed: false,
   test_changed: false,
@@ -97,7 +97,7 @@ const resultOf = (
   more: Partial<CodingSkillTestResult> = {}
 ): CodingSkillTestResult => ({
   model: 'claude-opus-5-6',
-  again: 'continua skills test my-skill --model claude-opus-5-6 --again',
+  again: 'crossrig skills test my-skill --model claude-opus-5-6 --again',
   finished_at: new Date(Date.now() - daysAgo * DAY).toISOString(),
   skill_changed: false,
   test_changed: false,
@@ -116,7 +116,7 @@ const testOf = (
 ): CodingSkillTest => ({
   name: skill,
   state,
-  command: `continua skills test ${skill}${state === 'finished' ? ' --again' : ''}`,
+  command: `crossrig skills test ${skill}${state === 'finished' ? ' --again' : ''}`,
   skill,
   project: '~/code/web-shop',
   skill_in_project: false,
@@ -128,9 +128,9 @@ const testOf = (
   ...more,
   results: (more.results ?? []).map((result) => ({
     ...result,
-    again: `continua skills test ${skill} --model ${result.model}${result.long_test ? '' : ' --thorough'} --again`,
+    again: `crossrig skills test ${skill} --model ${result.model}${result.long_test ? '' : ' --thorough'} --again`,
     ...(result.long_test
-      ? { long_test: `continua skills test ${skill} --model ${result.model} --thorough` }
+      ? { long_test: `crossrig skills test ${skill} --model ${result.model} --thorough` }
       : {}),
   })),
 });

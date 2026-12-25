@@ -241,7 +241,7 @@ export interface SessionPlan {
   routine?: boolean;
   /** The session runs the `recovered` command of its repository. */
   recovered?: 'fails' | 'works';
-  /** A version of the agent that Continua was not checked with. */
+  /** A version of the agent that Crossrig was not checked with. */
   version?: string;
   /** The index of the plan that this session continues. */
   continues?: number;

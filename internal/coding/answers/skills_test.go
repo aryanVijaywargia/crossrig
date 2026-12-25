@@ -15,13 +15,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // openSkills returns 30 sessions over 58 days in a project whose skills differ in what the user can do.
@@ -179,7 +179,7 @@ func TestSkills(t *testing.T) {
 	assert.Equal(t, SkillFine, loaded.Group)
 	assert.Equal(t, "Nobody opened it in 30 sessions, but a hook, a subagent or your instructions can load it, and no session shows that.", loaded.Facts[0].Says)
 
-	// While Continua still reads, it calls nothing unused.
+	// While Crossrig still reads, it calls nothing unused.
 	scope.Reading = true
 	for _, skill := range look(&coding.Filter{}).Skills {
 		assert.NotEqual(t, SkillTryWithout, skill.Group, skill.Name)
@@ -358,7 +358,7 @@ func TestSkills_Tested(t *testing.T) {
 	require.NoError(t, err)
 	put(skillsuite.FileName, suite)
 	result := func(id, model, mark string, word verdict.Word, age time.Duration) {
-		put(id+"/made-by-continua", "")
+		put(id+"/made-by-crossrig", "")
 		put(id+"/result.json", skillsuite.Report{Skill: name, Project: s.project, SkillMark: mark, Model: model, FinishedAt: time.Now().Add(-age), Verdict: &skillsuite.Verdict{Word: word}})
 	}
 	look := func() *SkillAdvice {
@@ -399,14 +399,14 @@ func TestSkills_Tested(t *testing.T) {
 
 	// A long test counts more than a newer small one, which says how to do the long one.
 	small := &skillsuite.Verdict{Word: verdict.NotNeeded, Small: &verdict.SmallCount{Right: 6}, Tasks: make([]skillsuite.TaskCount, 6)}
-	put("0c/made-by-continua", "")
+	put("0c/made-by-crossrig", "")
 	put("0c/result.json", skillsuite.Report{Skill: name, SkillMark: skill.Mark, Model: "claude-haiku-5-5", FinishedAt: time.Now(), Verdict: small})
 	assert.ElementsMatch(t, []string{SkillHelps, SkillNotNeeded}, kinds(look()))
 	require.NoError(t, os.RemoveAll(filepath.Join(folder, "0b")))
 	advice = look()
 	assert.Equal(t, []string{SkillNotNeeded, SkillNotNeeded}, kinds(advice))
 	assert.Contains(t, advice.Facts[0].Says, "The skill is not needed for these tasks.")
-	assert.Contains(t, advice.Facts[0].Do, "do the long one: `continua skills test one --model claude-haiku-5-5 --thorough`.")
+	assert.Contains(t, advice.Facts[0].Do, "do the long one: `crossrig skills test one --model claude-haiku-5-5 --thorough`.")
 	require.NoError(t, os.RemoveAll(filepath.Join(folder, "0c")))
 	result("0b", "claude-haiku-5-5", skill.Mark, verdict.Helps, time.Hour)
 	require.NoError(t, os.WriteFile(filepath.Join(folder, "0a", "result.json"), []byte("{"), 0o600))

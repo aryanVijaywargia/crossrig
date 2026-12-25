@@ -128,7 +128,7 @@ func TestChangeText(t *testing.T) {
 	assert.Equal(t, "Add a discount to the cart\n\n* Read it\n\n* Show it", changeText("Add a discount to the cart (#3)\n\n* Read it\n\nCo-Authored-By: A <a@example.com>\nClaude-Session: https://example.com/1\n* Show it\n\nClaude-Session: https://example.com/1\n"))
 }
 
-// TestSmallChanges_Partial has a clone that loads old files when somebody needs them. Continua does not make it load any.
+// TestSmallChanges_Partial has a clone that loads old files when somebody needs them. Crossrig does not make it load any.
 func TestSmallChanges_Partial(t *testing.T) {
 	t.Parallel()
 	from, project := t.TempDir(), filepath.Join(t.TempDir(), "clone")

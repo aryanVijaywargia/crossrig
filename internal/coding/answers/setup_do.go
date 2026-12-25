@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // switchOffSkills switches off the skills with these names wherever they are, whether or not a session uses them.
@@ -105,7 +105,7 @@ func AddLines(ctx context.Context, db *coding.DB, scope *SetupScope, ids []strin
 		results[i].Name = claim.About()
 		project, file := instructionsFor(claim, scope)
 		if !claim.hasLine() || file == "" {
-			results[i].Problem = "Continua does not know the file for it, so copy the text."
+			results[i].Problem = "Crossrig does not know the file for it, so copy the text."
 			continue
 		}
 		if wasShown != nil && !wasShown(claim.Change) {
@@ -148,9 +148,9 @@ func (c *Claim) hasLine() bool {
 
 // LineFile is the instruction file that a line goes into.
 type LineFile struct {
-	// Path is "" when Continua can't write the line.
+	// Path is "" when Crossrig can't write the line.
 	Path string
-	// IsNew is true when Continua makes the file.
+	// IsNew is true when Crossrig makes the file.
 	IsNew bool
 	// Checkout is there when the line does not reach every working copy of the project at once.
 	Checkout *coding.Checkout
@@ -206,7 +206,7 @@ func (scope *SetupScope) FileForFinding(ctx context.Context, f *coding.Finding) 
 }
 
 // instructionsFor returns the file with the instructions for all that the claim is about. The file is "" when
-// Continua may not change that project, or does not know where the agent looks.
+// Crossrig may not change that project, or does not know where the agent looks.
 func instructionsFor(claim *Claim, scope *SetupScope) (project, file string) {
 	if claim.Setup {
 		folder := ""

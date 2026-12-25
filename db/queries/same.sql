@@ -30,7 +30,7 @@ ORDER BY joined_projects.project;
 SELECT * FROM same_projects ORDER BY project, other;
 
 -- name: KeepAlone :exec
--- Continua joins it with no copy from now on.
+-- Crossrig joins it with no copy from now on.
 INSERT INTO same_projects (project, other, same, answered_at) VALUES (sqlc.arg(project), sqlc.arg(project), 0, sqlc.arg(answered_at))
 ON CONFLICT DO NOTHING;
 

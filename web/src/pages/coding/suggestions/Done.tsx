@@ -59,7 +59,7 @@ export function Done({
         )
       ) : changes.length === 0 ? (
         <Answer more="One shows up here when you take a suggestion, switch something off, or use another main model or a new skill, and when an agent changes your CLAUDE.md or AGENTS.md. What you change in an editor yourself is not in the sessions, so it is not here.">
-          Continua knows of no change yet
+          Crossrig knows of no change yet
         </Answer>
       ) : (
         <>

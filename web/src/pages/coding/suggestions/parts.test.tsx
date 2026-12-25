@@ -11,12 +11,12 @@ const boxOf = (into?: Into) =>
 describe('a line for a file', () => {
   const file = '~/shop/CLAUDE.md';
 
-  it('says which file Continua writes, and if it makes it', () => {
+  it('says which file Crossrig writes, and if it makes it', () => {
     expect(boxOf({ file })).toHaveTextContent(
-      /^Continua writes into this file: ~\/shop\/CLAUDE\.md\+Run it\.$/
+      /^Crossrig writes into this file: ~\/shop\/CLAUDE\.md\+Run it\.$/
     );
     expect(boxOf({ file, file_is_new: true })).toHaveTextContent(
-      /^Continua makes this new file: ~\/shop\/CLAUDE\.md\+Run it\.$/
+      /^Crossrig makes this new file: ~\/shop\/CLAUDE\.md\+Run it\.$/
     );
     expect(boxOf()).toHaveTextContent(/^CLAUDE\.md\+Run it\.$/);
   });

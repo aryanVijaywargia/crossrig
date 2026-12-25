@@ -29,7 +29,7 @@ const GROUPS: readonly Group[] = [
 /** What the person decided about the suggestions. What they changed says what came after it. */
 export function useDecidedGroups(
   findings: readonly CodingFinding[],
-  /** The ids of what Continua did itself. It is in a list of its own, with a way to undo it. */
+  /** The ids of what Crossrig did itself. It is in a list of its own, with a way to undo it. */
   done: readonly string[]
 ) {
   const isDone = (id: string) => done.includes(id.replace(/^claim_/, ''));

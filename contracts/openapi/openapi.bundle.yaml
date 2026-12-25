@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: Continua API
+  title: Crossrig API
   version: 0.1.0
-  description: What Continua knows about the sessions of the user's coding agents, and what the user decided.
+  description: What Crossrig knows about the sessions of the user's coding agents, and what the user decided.
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -15,9 +15,9 @@ paths:
   /api/coding/status:
     get:
       operationId: getCodingStatus
-      summary: Read the state of Continua
+      summary: Read the state of Crossrig
       description: |
-        Tells whether the user has let Continua read the session histories of their coding
+        Tells whether the user has let Crossrig read the session histories of their coding
         agents, what is on this machine, and how far the import is.
 
         Before the consent, the server only counts the history files and their size. It
@@ -36,10 +36,10 @@ paths:
   /api/coding/consent:
     post:
       operationId: giveCodingConsent
-      summary: Let Continua read the session histories
+      summary: Let Crossrig read the session histories
       description: |
         Records the consent of the user for the agents in the body, creates the
-        file, and starts the import. A second call replaces the list: Continua stops reading
+        file, and starts the import. A second call replaces the list: Crossrig stops reading
         an agent that the new list leaves out, and keeps what it has stored of it. The same goes
         for the `projects` of the status.
       tags:
@@ -150,8 +150,8 @@ paths:
       summary: Stop reading one project
       description: |
         Takes back what the user allowed for one of the `projects` of the status, for all agents.
-        Continua stops reading it at once, also in a check-up that runs, and keeps what it has
-        stored. An agent whose sessions Continua may all read stays allowed.
+        Crossrig stops reading it at once, also in a check-up that runs, and keeps what it has
+        stored. An agent whose sessions Crossrig may all read stays allowed.
       tags:
         - Coding agents
       parameters:
@@ -386,7 +386,7 @@ paths:
           $ref: '#/components/responses/CodingNoConsent'
     delete:
       operationId: deleteCodingSession
-      summary: Delete one session from Continua
+      summary: Delete one session from Crossrig
       description: |
         Deletes the session with its subagents, and remembers its id, so a later scan does
         not bring it back. The agent's own history file stays as it is.
@@ -692,7 +692,7 @@ paths:
         useful first: what is over comes last. The numbers of a claim are those of all its
         cases, also of the ones outside the period.
 
-        Continua computes the claims at each request, with fixed sentences and without a model.
+        Crossrig computes the claims at each request, with fixed sentences and without a model.
         What the user rejected is no claim. To draft a skill from a claim, use the finding of its
         `finding_id`.
       tags:
@@ -863,7 +863,7 @@ paths:
         Stores one decision for all of them or for none. `applied` says that the user made the
         change; `comparison` or `since_change` of a finding counts from this time on, and a claim
         without a finding comes back when it was seen again. `rejected` hides them from the front
-        page and needs a `reason`. `open` takes the last decision back. Continua changes no file
+        page and needs a `reason`. `open` takes the last decision back. Crossrig changes no file
         of the user.
       tags:
         - Coding agents
@@ -892,7 +892,7 @@ paths:
         Reads the skills, the MCP servers and the instruction files of the user and of their
         projects, and compares them with the stored sessions: what no session uses, what is there
         two times, and what does not work any more. The files are read at each request and are not
-        stored. Only projects that the user lets Continua read are in the answer.
+        stored. Only projects that the user lets Crossrig read are in the answer.
       tags:
         - Coding agents
       parameters:
@@ -997,7 +997,7 @@ paths:
       operationId: getCodingChangeTest
       summary: Say how a line in the instructions can be tested, and what the test showed
       description: |
-        A test does some earlier tasks of the same project again, with the line that Continua added
+        A test does some earlier tasks of the same project again, with the line that Crossrig added
         and without it. The user starts it in a terminal with `command`. This request starts nothing.
         It looks for the tasks in the stored sessions and in the Git history of the project.
       tags:
@@ -1061,7 +1061,7 @@ paths:
       description: |
         Fills a fixed template from the finding, with the masked text. The user can change it and
         copy it. `CodingFinding.drafts` has the kinds that a finding can give. No model writes a
-        draft, and Continua writes no file and runs no eval.
+        draft, and Crossrig writes no file and runs no eval.
       tags:
         - Coding agents
       parameters:
@@ -1186,7 +1186,7 @@ paths:
       summary: List the coding agents that can do work for the user
       description: |
         Asks each supported agent on this machine if it is signed in, with a command of its own.
-        Continua does not open the files that hold a sign-in. The answer is kept for a minute.
+        Crossrig does not open the files that hold a sign-in. The answer is kept for a minute.
       tags:
         - Coding agents
       responses:
@@ -1207,7 +1207,7 @@ paths:
       description: |
         The key goes to the OS keychain, or to a file that only the user can read where there is no
         keychain. An agent gets it only when it is not signed in itself. Without
-        `CONTINUA_AUTH_TOKEN`, only this machine can change it.
+        `CROSSRIG_AUTH_TOKEN`, only this machine can change it.
       tags:
         - Coding agents
       parameters:
@@ -1510,7 +1510,7 @@ paths:
           $ref: '#/components/responses/CodingNotFound'
         '409':
           description: |
-            Continua does not change these files (code `coding_cant_share`), or the user has not allowed to read sessions
+            Crossrig does not change these files (code `coding_cant_share`), or the user has not allowed to read sessions
             (code `coding_consent_needed`)
           content:
             application/json:
@@ -1522,8 +1522,8 @@ paths:
       summary: List the tests of skills and what they showed
       description: |
         A test does the same tasks with a skill and without it, in copies of a project. An agent
-        writes it, and the user starts it in a terminal with `continua skills test`. The tests and
-        their results are files in the folder of Continua, read at each request.
+        writes it, and the user starts it in a terminal with `crossrig skills test`. The tests and
+        their results are files in the folder of Crossrig, read at each request.
       tags:
         - Coding agents
       responses:
@@ -1543,7 +1543,7 @@ paths:
       summary: List the skills and MCP servers that the sessions listed or used
       description: |
         Counts what the session histories show, so a skill or a server that no session listed is
-        not here. Only for `origin` does Continua look into the setup of the agents. It takes the
+        not here. Only for `origin` does Crossrig look into the setup of the agents. It takes the
         names and the programs of servers from there, and never a key. In a period, only the uses in
         it count. Of a skill that a history only says to be in use, the last time is known.
       tags:
@@ -1633,13 +1633,13 @@ components:
     CodingRemoteChange:
       description: |
         Only this machine can start an agent or change its files, or a client with
-        `CONTINUA_AUTH_TOKEN`. Code `remote_change`.
+        `CROSSRIG_AUTH_TOKEN`. Code `remote_change`.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
     CodingNotFound:
-      description: Continua has no such session, step, request or finding
+      description: Crossrig has no such session, step, request or finding
       content:
         application/json:
           schema:
@@ -1653,7 +1653,7 @@ components:
             $ref: '#/components/schemas/Error'
     CodingNoConsent:
       description: |
-        The user has not let Continua read the session histories, with code
+        The user has not let Crossrig read the session histories, with code
         `coding_consent_needed`. Only `GET /api/coding/status`, `POST /api/coding/consent`
         and `DELETE /api/coding/data` work before that.
       content:
@@ -1733,7 +1733,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: The value of CONTINUA_AUTH_TOKEN. The server checks it only when CONTINUA_AUTH_TOKEN is set, which a non-loopback bind requires; on a loopback bind without it, requests need no credential.
+      description: The value of CROSSRIG_AUTH_TOKEN. The server checks it only when CROSSRIG_AUTH_TOKEN is set, which a non-loopback bind requires; on a loopback bind without it, requests need no credential.
   schemas:
     Error:
       type: object
@@ -1756,7 +1756,7 @@ components:
         - pi
         - grok
         - cursor
-      description: A coding agent whose session histories Continua can read
+      description: A coding agent whose session histories Crossrig can read
     CodingStatus:
       type: object
       required:
@@ -1785,7 +1785,7 @@ components:
         projects:
           type: array
           description: |
-            The projects whose sessions the user let Continua read in a check-up, when it may not
+            The projects whose sessions the user let Crossrig read in a check-up, when it may not
             read all sessions of an agent. A consent for all sessions of an agent takes their
             place for that agent. Absent without one.
           items:
@@ -1820,7 +1820,7 @@ components:
           description: Whether this machine has a history folder of the agent
         consented:
           type: boolean
-          description: Whether the user lets Continua read this agent
+          description: Whether the user lets Crossrig read this agent
         folder:
           type: string
           description: The history folder, with `~` for the home folder
@@ -1873,7 +1873,7 @@ components:
         hide_text:
           type: boolean
           description: |
-            True when Continua stores no private text. False by default, because the data never
+            True when Crossrig stores no private text. False by default, because the data never
             leaves this machine.
         keep_text_days:
           type: integer
@@ -2239,7 +2239,7 @@ components:
         source_missing:
           type: boolean
           description: |
-            True when the agent's own main history file is gone. What Continua has read of it
+            True when the agent's own main history file is gone. What Crossrig has read of it
             stays.
         found:
           $ref: '#/components/schemas/CodingFound'
@@ -2730,7 +2730,7 @@ components:
         original_bytes:
           type: integer
           format: int64
-          description: The size before Continua cut it
+          description: The size before Crossrig cut it
         cut:
           type: boolean
           description: |
@@ -3160,7 +3160,7 @@ components:
         outdated:
           type: boolean
           description: |
-            True when the agents did something since Continua last searched all sessions. The list is
+            True when the agents did something since Crossrig last searched all sessions. The list is
             from before that, and the server searches again on its own, so ask again after some seconds.
         findings:
           type: array
@@ -3330,7 +3330,7 @@ components:
         read_up_to:
           type: string
           format: date-time
-          description: The time of the newest step that Continua has read. Absent without one.
+          description: The time of the newest step that Crossrig has read. Absent without one.
     CodingEffects:
       type: object
       required:
@@ -3345,7 +3345,7 @@ components:
         outdated:
           type: boolean
           description: |
-            True when the agents did something since Continua last searched all sessions. The numbers of
+            True when the agents did something since Crossrig last searched all sessions. The numbers of
             the suggestions are from before that, and the server searches again on its own, so ask again
             after some seconds.
         changes:
@@ -3500,7 +3500,7 @@ components:
         reading:
           type: boolean
           description: |
-            True while Continua has not read all sessions. It does not say what is unused then.
+            True while Crossrig has not read all sessions. It does not say what is unused then.
         notes:
           type: array
           description: What is so for the whole list of an agent
@@ -3542,7 +3542,7 @@ components:
             - fine
         facts:
           type: array
-          description: What Continua knows about it. The first one is the reason for the group.
+          description: What Crossrig knows about it. The first one is the reason for the group.
           items:
             $ref: '#/components/schemas/CodingSkillFact'
         files:
@@ -3562,7 +3562,7 @@ components:
           type: array
           description: |
             The paths of the files that `switch_off_skills` changes for it, with `~` for the home folder. Absent when
-            Continua can't switch it off.
+            Crossrig can't switch it off.
           items:
             type: string
         tests:
@@ -3572,14 +3572,14 @@ components:
             type: string
         can_test:
           type: boolean
-          description: False when Continua can't test it yet, such as a skill of a plugin or of Codex
+          description: False when Crossrig can't test it yet, such as a skill of a plugin or of Codex
         origin:
           $ref: '#/components/schemas/CodingSkillOrigin'
         start_tokens:
           type: integer
           description: |
             About how many tokens its name and description take at the start of each session that has it.
-            Continua counts them in the file, with 4 bytes for a token, and counts only the name when the last
+            Crossrig counts them in the file, with 4 bytes for a token, and counts only the name when the last
             sessions showed the agent no more. Absent for a skill of a plugin, and for one that only the user can
             start.
         hidden_use:
@@ -4073,7 +4073,7 @@ components:
       properties:
         looked:
           type: integer
-          description: How many requests Continua compared with the skill
+          description: How many requests Crossrig compared with the skill
         requests:
           type: array
           items:
@@ -4109,7 +4109,7 @@ components:
         reading:
           type: boolean
           description: |
-            True while Continua has not read all sessions. It does not say what is unused then.
+            True while Crossrig has not read all sessions. It does not say what is unused then.
         items:
           type: array
           description: What can go
@@ -4118,16 +4118,16 @@ components:
         done:
           type: array
           description: |
-            What the user switched off with Continua or keeps, the last first. It also has what they
-            switched off in a project that Continua may not read any more.
+            What the user switched off with Crossrig or keeps, the last first. It also has what they
+            switched off in a project that Crossrig may not read any more.
           items:
             $ref: '#/components/schemas/CodingSetupItem'
     CodingSetupItem:
       type: object
       description: |
         A skill, an MCP server, a plugin with all that it has, or a rule of an instruction file. An item of `items` has a `change`
-        when Continua can switch it off, or else `by_hand`. One of `done` has a `state`. An
-        `advice` is a sentence that Continua wrote into an instruction file, and `shared_rules` and
+        when Crossrig can switch it off, or else `by_hand`. One of `done` has a `state`. An
+        `advice` is a sentence that Crossrig wrote into an instruction file, and `shared_rules` and
         `shared_skills` are the rules and the skills of a project that it shared between the agents. These are only in
         `done`.
       required:
@@ -4174,13 +4174,13 @@ components:
           description: Why it can go, or what was done, in plain sentences
         change:
           type: string
-          description: What Continua changes after a yes
+          description: What Crossrig changes after a yes
         file:
           type: string
           description: The path of the file that `change` is about, with `~` for the home folder
         by_hand:
           type: string
-          description: What the user can do when Continua does not change it
+          description: What the user can do when Crossrig does not change it
         state:
           type: string
           enum:
@@ -4189,7 +4189,7 @@ components:
         answers:
           type: array
           description: |
-            The ids of the suggestions that this change of Continua answered, without `claim_` in front. With an undo of the
+            The ids of the suggestions that this change of Crossrig answered, without `claim_` in front. With an undo of the
             change they are open again
           items:
             type: string
@@ -4356,7 +4356,7 @@ components:
           description: |
             - `ready`: it is signed in, or has an API key
             - `signed_out`: it is installed and has neither
-            - `missing`: Continua does not find its program
+            - `missing`: Crossrig does not find its program
         pays:
           type: string
           enum:
@@ -4373,15 +4373,15 @@ components:
         key_source:
           type: string
           enum:
-            - continua
+            - crossrig
             - agent
           x-enum-varnames:
-            - CodingHelperKeySourceContinua
+            - CodingHelperKeySourceCrossrig
             - CodingHelperKeySourceAgent
           description: Who has the API key. Only with `api_key`.
         key_last4:
           type: string
-          description: The end of the key that Continua has stored, also when the agent does not use it
+          description: The end of the key that Crossrig has stored, also when the agent does not use it
         model:
           type: string
           description: The model that a run asks for, such as `Sonnet`. Only for a `ready` one.
@@ -4604,9 +4604,9 @@ components:
           type: string
           description: |
             - `no_rules`: the project has no file with rules, but skills
-            - `tool`: another tool, `tool`, writes the files for all agents, so Continua leaves them alone
+            - `tool`: another tool, `tool`, writes the files for all agents, so Crossrig leaves them alone
             - `shared`: all agents read the same rules, except for those that are only for Claude Code
-            - `drifted`: Continua shared the rules, and new ones reach only Claude Code since
+            - `drifted`: Crossrig shared the rules, and new ones reach only Claude Code since
             - `only_claude`: the rules are in CLAUDE.md, which other agents do not read
             - `only_shared`: they are in AGENTS.md, which this Claude Code does not read
             - `two_files`: both files are there, and nothing connects them
@@ -4625,8 +4625,8 @@ components:
         trouble:
           type: string
           description: |
-            Why Continua does not change the files: Codex reads an AGENTS.override.md in the place of AGENTS.md
-            (`override`), a file is a link (`link`), has a form that Continua cannot take apart safely (`form`), or has a key
+            Why Crossrig does not change the files: Codex reads an AGENTS.override.md in the place of AGENTS.md
+            (`override`), a file is a link (`link`), has a form that Crossrig cannot take apart safely (`form`), or has a key
             or a password in a heading (`secret`)
           enum:
             - override
@@ -4635,13 +4635,13 @@ components:
             - secret
         is_open:
           type: boolean
-          description: True when Continua suggests to share something here
+          description: True when Crossrig suggests to share something here
         has_open_rules:
           type: boolean
-          description: True when Continua suggests to share the rules
+          description: True when Crossrig suggests to share the rules
         open_skills:
           type: integer
-          description: How many skills Continua suggests to share
+          description: How many skills Crossrig suggests to share
         claude_file:
           type: string
           description: The file of Claude Code, from the folder of the project
@@ -4681,7 +4681,7 @@ components:
       type: object
       description: |
         The skills of the project. Claude Code reads `.claude/skills`, and the other agents read `.agents/skills`. Codex
-        reads `.codex/skills` too, and shows two skills with one name. Continua
+        reads `.codex/skills` too, and shows two skills with one name. Crossrig
         gives a skill to all of them with a link from one folder to the other, so its files stay where they are.
       required:
         - items
@@ -4729,7 +4729,7 @@ components:
             - `alone`: only one side has it
             - `copied`: both sides have the same files, two times
             - `differs`: both sides have it, with other files. The user picks one.
-            - `stays`: Continua does not share it, see `because`
+            - `stays`: Crossrig does not share it, see `because`
           enum:
             - shared
             - alone
@@ -4743,7 +4743,7 @@ components:
             subagent (`subagent`), Claude Code fills in a part of its text (`arguments`), it has no name or no description
             (`head`), only the user may start it, and the agents would not agree about that (`only_user`), its place in the
             other folder is taken (`taken`), another skill has its name (`same_name`), a link leads out of the project
-            (`link`), Continua could not bring back either of two folders (`by_hand`), the settings of an agent switch it
+            (`link`), Crossrig could not bring back either of two folders (`by_hand`), the settings of an agent switch it
             off, forbid it or ask before it starts (`off`), or Codex has one with this name already, in `.codex/skills`
             (`in_codex`) or for all projects (`in_home`), or it is only in `.codex/skills`, which Antigravity does not
             read, and that agent works here too (`codex_folder`)
@@ -4795,7 +4795,7 @@ components:
           type: string
         can_take_claude:
           type: boolean
-          description: False when Continua could not bring the other one back, for example because it has a picture in it
+          description: False when Crossrig could not bring the other one back, for example because it has a picture in it
         can_take_shared:
           type: boolean
     CodingSharedAgent:
@@ -4814,7 +4814,7 @@ components:
           format: date-time
     CodingSharedSaved:
       type: object
-      description: The last time that Continua shared the rules
+      description: The last time that Crossrig shared the rules
       required:
         - change
         - at
@@ -4858,7 +4858,7 @@ components:
           description: |
             Why it has its place: it has a key in it (`secret`), a program keeps it up to date (`managed`), it loads another
             file (`import`), it names something of Claude Code (`names_claude`) or of another agent (`names_other`), or
-            Continua added it after a suggestion about Claude Code (`learned`)
+            Crossrig added it after a suggestion about Claude Code (`learned`)
           enum:
             - secret
             - managed
@@ -4872,7 +4872,7 @@ components:
         in_doubt:
           type: boolean
           description: |
-            True when Continua can't tell who the rule is for, for example because only a part of a list names an agent. The
+            True when Crossrig can't tell who the rule is for, for example because only a part of a list names an agent. The
             user has to choose its place before the files are saved.
     CodingRulePlace:
       type: string
@@ -4944,7 +4944,7 @@ components:
             - same
           description: |
             What an agent says about them: nobody can follow both (`against`), or one is enough (`same`). Absent when
-            Continua found them, because they have nearly the same words.
+            Crossrig found them, because they have nearly the same words.
         more:
           type: string
           enum:
@@ -4959,7 +4959,7 @@ components:
           description: The words of the agent about it
     CodingSharedNearby:
       type: object
-      description: More rules that Continua does not share, and what to know before
+      description: More rules that Crossrig does not share, and what to know before
       required:
         - has_local
         - has_second
@@ -4991,7 +4991,7 @@ components:
         hooks:
           type: integer
           description: |
-            How many hooks Claude Code has in the project when Codex works there too and has none. Continua does not copy a hook.
+            How many hooks Claude Code has in the project when Codex works there too and has none. Crossrig does not copy a hook.
         hook_files:
           type: array
           description: The settings with these hooks, from the folder of the project
@@ -5009,7 +5009,7 @@ components:
             type: string
     CodingSharedChoices:
       type: object
-      description: What the user chose. The rest stays as Continua suggests.
+      description: What the user chose. The rest stays as Crossrig suggests.
       properties:
         places:
           type: object
@@ -5215,7 +5215,7 @@ components:
         shown:
           type: string
           description: |
-            For `add_advice`, the `change` that the person saw. Continua adds nothing when the text
+            For `add_advice`, the `change` that the person saw. Crossrig adds nothing when the text
             is another one since.
     CodingSetupResults:
       type: object
@@ -5409,7 +5409,7 @@ components:
           description: |
             The models that answered for the first time in these slots, in the projects and with the
             agents and machines of the filters. When the slots begin with the first session that
-            Continua knows, that is every model.
+            Crossrig knows, that is every model.
           items:
             $ref: '#/components/schemas/CodingModelUse'
     CodingActivityValues:
@@ -5551,7 +5551,7 @@ components:
           type: array
           description: |
             The models that answered for the first time in this week, in the projects and with the
-            agents of the filters. In the first week that Continua knows, that is every model.
+            agents of the filters. In the first week that Crossrig knows, that is every model.
           items:
             $ref: '#/components/schemas/CodingModelUse'
     CodingAgentPart:
@@ -5646,7 +5646,7 @@ components:
       type: object
       description: |
         How `switch_off_servers` switches off the MCP server that a claim is about. Only in the list
-        of claims, and absent when Continua can't do it, such as for a server of a plugin or of a
+        of claims, and absent when Crossrig can't do it, such as for a server of a plugin or of a
         claude.ai account, or when it is not sure which server it was.
       required:
         - change
@@ -5654,7 +5654,7 @@ components:
       properties:
         change:
           type: string
-          description: What Continua changes, in one or two sentences
+          description: What Crossrig changes, in one or two sentences
         all_projects:
           type: boolean
           description: True when the server goes from all projects, and false when only from that of the claim
@@ -5744,7 +5744,7 @@ components:
         can_add:
           type: boolean
           description: |
-            Whether `add_advice` can write `change` into that file. It can't when Continua does not
+            Whether `add_advice` can write `change` into that file. It can't when Crossrig does not
             know the folder of the project or may not read it, for chats without a project, when
             `change` is a task and no line, so that `where` is absent, when the file is a link to
             another place, and when it has the line already.
@@ -5839,7 +5839,7 @@ components:
         outdated:
           type: boolean
           description: |
-            True when the agents did something since Continua last searched all sessions. The list is
+            True when the agents did something since Crossrig last searched all sessions. The list is
             from before that, and the server searches again on its own, so ask again after some seconds.
         claims:
           type: array

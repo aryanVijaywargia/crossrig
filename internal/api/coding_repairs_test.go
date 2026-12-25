@@ -16,8 +16,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/zalando/go-keyring"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // fakeAgent is a program that writes a new name of the table into the copy that the request names. With an API key it
@@ -49,9 +49,9 @@ func TestCodingRepairs(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(bin, "claude"), []byte(fakeAgent), 0o700)) //nolint:gosec // G306: a program.
 	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
 
-	server := NewServer(coding.NewService(filepath.Join(home, ".continua", "coding.db")))
+	server := NewServer(coding.NewService(filepath.Join(home, ".crossrig", "coding.db")))
 	server.coding.SetPlaces(&agentsetup.Places{Home: home, ClaudeFolder: filepath.Join(home, ".claude"), ClaudeState: filepath.Join(home, ".claude.json")})
-	server.useHelpers(filepath.Join(home, ".continua", "credentials.json"))
+	server.useHelpers(filepath.Join(home, ".crossrig", "credentials.json"))
 	t.Cleanup(func() {
 		server.helpers.repairs.Close()
 		assert.NoError(t, server.coding.Close())
@@ -84,7 +84,7 @@ func TestCodingRepairs(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	assert.NotContains(t, rec.Body.String(), "12345678")
 	helper := decodeJSONBody[CodingHelperList](t, rec).Helpers[0]
-	assert.Equal(t, []any{CodingHelperStateReady, CodingHelperPaysApiKey, CodingHelperKeySourceContinua, "5678"}, []any{helper.State, *helper.Pays, *helper.KeySource, *helper.KeyLast4})
+	assert.Equal(t, []any{CodingHelperStateReady, CodingHelperPaysApiKey, CodingHelperKeySourceCrossrig, "5678"}, []any{helper.State, *helper.Pays, *helper.KeySource, *helper.KeyLast4})
 	assert.Equal(t, []any{"Sonnet", 5, (*string)(nil)}, []any{*helper.Model, *helper.MaxUsd, helper.Address})
 	const files = "/api/coding/repair-files"
 	refused(send(http.MethodGet, files+"?skill="+strings.Repeat("a&skill=", 60), ""), http.StatusBadRequest, "invalid_request")

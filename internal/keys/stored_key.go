@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// StoredKey is an API key that the user gave to Continua for one purpose, such as for their coding agent.
+// StoredKey is an API key that the user gave to Crossrig for one purpose, such as for their coding agent.
 type StoredKey struct {
 	keys  *keyStore
 	entry string

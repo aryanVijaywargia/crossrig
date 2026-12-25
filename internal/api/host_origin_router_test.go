@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/fx/fxtest"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/config"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/config"
 )
 
 // TestNewRouter_HostOriginGuard drives the production router, so it pins the
@@ -26,7 +26,7 @@ func TestNewRouter_HostOriginGuard(t *testing.T) {
 	const token = "host-origin-token"
 	cfg := &config.Config{AgentsOff: true, Server: config.ServerConfig{
 		Host:         "10.0.0.5",
-		AllowedHosts: []string{"continua.example.com"},
+		AllowedHosts: []string{"crossrig.example.com"},
 		AuthToken:    token,
 	}}
 	sessions := coding.NewService(filepath.Join(t.TempDir(), "coding.db"))
@@ -61,7 +61,7 @@ func TestNewRouter_HostOriginGuard(t *testing.T) {
 		},
 		{
 			name: "same-origin web ui deletes the data", method: http.MethodDelete, path: "/api/coding/data",
-			host: "continua.example.com", origin: "https://continua.example.com", bearer: true, want: http.StatusNoContent,
+			host: "crossrig.example.com", origin: "https://crossrig.example.com", bearer: true, want: http.StatusNoContent,
 		},
 		{
 			name: "client without origin", method: http.MethodGet, path: "/api/coding/status",
@@ -85,7 +85,7 @@ func TestNewRouter_HostOriginGuard(t *testing.T) {
 		},
 		{
 			name: "allowed host reaches the token check", method: http.MethodGet, path: "/api/coding/status",
-			host: "continua.example.com", origin: "https://continua.example.com", want: http.StatusUnauthorized,
+			host: "crossrig.example.com", origin: "https://crossrig.example.com", want: http.StatusUnauthorized,
 		},
 	}
 

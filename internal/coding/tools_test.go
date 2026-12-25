@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	codingschema "github.com/continua-ai/continua/db/schema/coding"
-	"github.com/continua-ai/continua/internal/agentlog"
+	codingschema "github.com/aryanvijaywargia/crossrig/db/schema/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 func toolsOf(t *testing.T, db *DB, filter *Filter) (tools []ToolUse, commands []CommandUse) {
@@ -287,7 +287,7 @@ func TestExtensions_OverTime(t *testing.T) {
 	assert.Equal(t, []UsesAt{{start.AddDate(0, 0, 2), 1}}, extensions[0].OverTime)
 }
 
-// An older Continua that has the file open does not know the table, and hides the text too.
+// An older Crossrig that has the file open does not know the table, and hides the text too.
 func TestTools_HiddenByAnOlderVersion(t *testing.T) {
 	db, ctx := openTestDB(t), context.Background()
 	store(t, db, mainFile("a"), &day(1, "a").sh("canary", "no", agentlog.Failed).after(time.Hour).sh("canary", "no", agentlog.Failed).Batch)

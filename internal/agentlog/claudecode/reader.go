@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/build"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/build"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // reader turns the lines of one history file into batches.

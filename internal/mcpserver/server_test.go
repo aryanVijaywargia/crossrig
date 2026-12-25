@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/mcpserver"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/mcpserver"
 )
 
 const consoleURL = "http://console.test:8080"
@@ -59,7 +59,7 @@ func TestPanicInAToolFailsTheCallOnly(t *testing.T) {
 
 	text, isError := call(t, client, "coding_checkup", nil)
 	assert.True(t, isError)
-	assert.Equal(t, "Continua failed on this request: its log has the details", text)
+	assert.Equal(t, "Crossrig failed on this request: its log has the details", text)
 	assert.Contains(t, log.String(), "nil pointer")
 	assert.Contains(t, log.String(), "mcpserver.recoverPanics", "the stack")
 

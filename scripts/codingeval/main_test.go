@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 var allSets = []string{setPilot, setSecond, setHeldBack}
@@ -37,8 +37,8 @@ func TestPlan(t *testing.T) {
 			assert.False(t, seen[run], run)
 			seen[run] = true
 		}
-		assert.Equal(t, spec{armContinua, s.questions[0].name, 1}, plan[0])
-		assert.Equal(t, spec{armContinua, s.tasks[0].name, 1}, plan[1])
+		assert.Equal(t, spec{armCrossrig, s.questions[0].name, 1}, plan[0])
+		assert.Equal(t, spec{armCrossrig, s.tasks[0].name, 1}, plan[1])
 	})
 }
 
@@ -95,7 +95,7 @@ func TestTheHistoryHasTheAnswers(t *testing.T) {
 		for i := range s.projects {
 			s.projects[i].spread = min(s.projects[i].spread, 2) // The size changes nothing here but the time.
 		}
-		require.NoError(t, s.build(ctx, "/bin/continua", time.Now()))
+		require.NoError(t, s.build(ctx, "/bin/crossrig", time.Now()))
 		for i := range s.questions {
 			q := &s.questions[i]
 			files, err := filepath.Glob(filepath.Join(s.dir, "history", historyFolder(q.project), "*.jsonl"))
@@ -132,11 +132,11 @@ func TestTheHistoryHasTheAnswers(t *testing.T) {
 	})
 }
 
-// An id of Continua leads to the same text.
-func TestTextOf_ContinuaID(t *testing.T) {
+// An id of Crossrig leads to the same text.
+func TestTextOf_CrossrigID(t *testing.T) {
 	ctx := context.Background()
 	s := newSuite(t.TempDir(), setPilot)
-	require.NoError(t, s.build(ctx, "/bin/continua", time.Now()))
+	require.NoError(t, s.build(ctx, "/bin/crossrig", time.Now()))
 	db, err := coding.Open(ctx, s.codingFile())
 	require.NoError(t, err)
 	words, err := db.SearchWords(ctx, &coding.WordQuery{Filter: &coding.Filter{}, Words: []string{"tools/protos.sh", "--pinned"}, Limit: 1, Matches: 1})
@@ -260,7 +260,7 @@ func TestQuestionResult(t *testing.T) {
 
 func TestReadTrace(t *testing.T) {
 	const (
-		start = `{"type":"system","subtype":"init","mcp_servers":[{"name":"plugin:continua:continua","status":"connected"}]}` + "\n"
+		start = `{"type":"system","subtype":"init","mcp_servers":[{"name":"plugin:crossrig:crossrig","status":"connected"}]}` + "\n"
 		// Both blocks of a message have the usage of the whole message.
 		first  = `{"type":"assistant","message":{"id":"m1","usage":{"input_tokens":5,"cache_read_input_tokens":100,"output_tokens":3},"content":[{"type":"text","text":"I look."}]}}` + "\n"
 		second = `{"type":"assistant","message":{"id":"m1","usage":{"input_tokens":5,"cache_read_input_tokens":100,"output_tokens":3},"content":[{"type":"tool_use","name":"Bash","input":{"command":"ls"}}]}}` + "\n"
@@ -298,7 +298,7 @@ func TestTracePrice(t *testing.T) {
 	assert.InDelta(t, 2*(0.004+0.002+0.002), got.price(), 1e-9)
 }
 
-// perfect is a set of results in which Continua does all right and the others do little.
+// perfect is a set of results in which Crossrig does all right and the others do little.
 func perfect(s *suite) []record {
 	yes := true
 	plan := s.plan()
@@ -307,10 +307,10 @@ func perfect(s *suite) []record {
 		r := record{spec: run, Result: notKnown, Tokens: 100}
 		if s.isTask(run.Case) {
 			r.Result = notSolved
-			if run.Arm == armContinua {
+			if run.Arm == armCrossrig {
 				r.Result = solved
 			}
-		} else if run.Arm == armContinua {
+		} else if run.Arm == armCrossrig {
 			r.Result, r.ProofRight = right, &yes
 		}
 		all = append(all, r)
@@ -333,7 +333,7 @@ func TestRules(t *testing.T) {
 	no := false
 	assert.Equal(t, []bool{true, true, true, true, true, true}, met(func(*record) {}))
 	assert.Equal(t, []bool{false, false, true, true, true, true}, met(func(r *record) {
-		if r.Arm == armContinua && r.Case == "protos" {
+		if r.Arm == armCrossrig && r.Case == "protos" {
 			r.Result, r.ProofRight = wrong, nil
 		}
 		if r.Arm == armFiles && r.Case != "protos" && !s.isTask(r.Case) {
@@ -346,7 +346,7 @@ func TestRules(t *testing.T) {
 		}
 	}))
 	assert.Equal(t, []bool{true, false, true, false, true, true}, met(func(r *record) {
-		if r.Case == "broker" && r.Number == 1 && r.Arm == armContinua {
+		if r.Case == "broker" && r.Number == 1 && r.Arm == armCrossrig {
 			r.Result, r.ProofRight = wrong, nil
 		}
 	}))
@@ -382,7 +382,7 @@ func TestRules_Second(t *testing.T) {
 			switch r.Arm {
 			case armFiles:
 				r.Result = right
-			case armContinua:
+			case armCrossrig:
 				r.CostUSD = price
 			}
 		}
@@ -390,14 +390,14 @@ func TestRules_Second(t *testing.T) {
 	assert.True(t, met(filesToo(0.79))[0], "as many right answers for less")
 	assert.False(t, met(filesToo(0.81))[0])
 	assert.False(t, met(func(r *record) {
-		if r.Arm == armContinua {
+		if r.Arm == armCrossrig {
 			r.CostUSD = 1.1
 		}
 	})[0], "more right answers for more")
 	assert.Equal(t, []bool{true, true, true, true, false, true, false}, met(func(r *record) {
 		if s.isTask(r.Case) {
 			r.Result = solved
-			if r.Arm == armContinua {
+			if r.Arm == armCrossrig {
 				r.CostUSD = 1.1
 			}
 		}
@@ -438,7 +438,7 @@ func TestClaim(t *testing.T) {
 	other := filepath.Join(t.TempDir(), "home", "notes.txt")
 	require.NoError(t, writeFile(other, []byte("mine")))
 	s.dir = filepath.Dir(filepath.Dir(other))
-	require.Error(t, s.build(context.Background(), "/bin/continua", time.Now()))
+	require.Error(t, s.build(context.Background(), "/bin/crossrig", time.Now()))
 	assert.FileExists(t, other)
 }
 

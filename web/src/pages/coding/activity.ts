@@ -49,14 +49,14 @@ const LATEST_KEY = [...CODING_KEY, 'latest'];
 interface LatestSessions extends CodingLatestSessions {
   /** The ids of the projects as the page shows them, also of one that is gone for a moment. */
   order: string[];
-  /** Whether the order came after Continua had read all sessions. Then it stays. */
+  /** Whether the order came after Crossrig had read all sessions. Then it stays. */
   isSettled: boolean;
 }
 
 /**
  * Every project of any time, each with its last session. The one that was used last is the first
  * when the page loads. Then the order stays, so that no line moves under the mouse while several
- * agents work, and a new project comes last. Only for a page that opened before Continua had read
+ * agents work, and a new project comes last. Only for a page that opened before Crossrig had read
  * all sessions, the end of that sorts them once more.
  */
 export function useLatestSessions() {

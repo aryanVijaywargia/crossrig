@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 func TestCodingSkillTests(t *testing.T) {
@@ -44,7 +44,7 @@ func TestCodingSkillTests(t *testing.T) {
 	}
 	folder := filepath.Join(section.Folder(), skillsuite.FolderName, "sea")
 	put(filepath.Join(folder, skillsuite.FileName), skillsuite.Suite{Skill: "tides", Project: filepath.Join(home, "shop"), Promise: "It knows the tides.", Requests: requests})
-	put(filepath.Join(folder, "0123abcd", "made-by-continua"), "")
+	put(filepath.Join(folder, "0123abcd", "made-by-crossrig"), "")
 	put(filepath.Join(folder, "0123abcd", "result.json"), skillsuite.Report{
 		Skill: "tides", Model: "claude-opus-5-6", FinishedAt: time.Now(), Runs: 40, Broken: 1, Refused: 29, Versions: []string{"2.1.357"},
 		Verdict: &skillsuite.Verdict{Word: verdict.Helps, First: verdict.Helps, PassedWith: 1, Low: 0.5, High: 1, Tasks: []skillsuite.TaskCount{{Name: "a", Runs: 2, With: 2, Opened: 2}}},
@@ -57,10 +57,10 @@ func TestCodingSkillTests(t *testing.T) {
 	assert.Equal(t, []any{"broken", CodingSkillTestStateInvalid}, []any{list[0].Name, list[0].State})
 	assert.NotNil(t, list[0].Why)
 	sea := list[1]
-	assert.Equal(t, []any{"sea", CodingSkillTestStateChanged, "continua skills test sea", "tides", "~/shop"}, []any{sea.Name, sea.State, sea.Command, *sea.Skill, *sea.Project})
+	assert.Equal(t, []any{"sea", CodingSkillTestStateChanged, "crossrig skills test sea", "tides", "~/shop"}, []any{sea.Name, sea.State, sea.Command, *sea.Skill, *sea.Project})
 	require.Len(t, sea.Results, 1)
 	result := sea.Results[0]
-	assert.Equal(t, "continua skills test sea --model claude-opus-5-6 --thorough --again", result.Again)
+	assert.Equal(t, "crossrig skills test sea --model claude-opus-5-6 --thorough --again", result.Again)
 	require.NotNil(t, sea.SkillInProject)
 	assert.False(t, *sea.SkillInProject)
 	assert.Equal(t, []int{40, 1, 29}, []int{result.Runs, result.Broken, result.Refused})
@@ -79,7 +79,7 @@ func TestCodingSkillTests(t *testing.T) {
 		Verdict: &skillsuite.Verdict{Word: verdict.NotNeeded, Small: &verdict.SmallCount{Right: 5}, Tasks: make([]skillsuite.TaskCount, 8)},
 	})
 	result = getCoding[CodingSkillTestList](t, router, target).Tests[1].Results[0]
-	assert.Equal(t, "continua skills test sea --model claude-opus-5-6 --thorough", *result.LongTest)
+	assert.Equal(t, "crossrig skills test sea --model claude-opus-5-6 --thorough", *result.LongTest)
 	assert.Equal(t, &CodingSkillSmallCount{Right: 5}, result.Verdict.Small)
 	assert.Nil(t, result.Warning)
 	assert.Equal(t, CodingSkillVerdictAdvice("drop"), result.Verdict.Advice)

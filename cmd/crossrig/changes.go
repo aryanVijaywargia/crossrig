@@ -11,18 +11,18 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/changetest"
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
-	"github.com/continua-ai/continua/internal/config"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/changetest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/config"
 )
 
 func changesCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "changes",
-		Short: "Test a line that Continua added to your CLAUDE.md",
+		Short: "Test a line that Crossrig added to your CLAUDE.md",
 	}
 	cmd.AddCommand(changesTestCmd())
 	return cmd
@@ -36,7 +36,7 @@ func changesTestCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "test ID",
 		Short: "Do some earlier tasks again with the line and without it",
-		Long: `Do some earlier tasks of the same project again, with the line that Continua added to CLAUDE.md and
+		Long: `Do some earlier tasks of the same project again, with the line that Crossrig added to CLAUDE.md and
 without it. The page "Done" of the suggestions has the command for each line.
 
 The test asks two things: did the problem that the line is for get smaller, and do the tasks still
@@ -48,7 +48,7 @@ passed test, build or lint, and that need only the files of the project. When th
 them, it takes small commits that changed code: Claude Code gets the text of the commit and makes the
 change anew.
 
-Before it asks you, Continua tries the check of each task in a copy as closed as that of the runs. This
+Before it asks you, Crossrig tries the check of each task in a copy as closed as that of the runs. This
 asks no model. A task whose check can't pass there, for example because it needs the network or a port,
 is left out, and the next commit takes its place. You see the tasks first, and --skip leaves one out.
 
@@ -103,7 +103,7 @@ func changeTest(ctx context.Context, cmd *cobra.Command, id string, skip []strin
 	db, err := coding.OpenReadOnly(ctx, cfg.DataFile())
 	switch {
 	case errors.Is(err, fs.ErrNotExist), errors.Is(err, coding.ErrNoConsent):
-		return nil, nil, errors.New("Continua has no sessions of your coding agents. Start it, and let it read them on the page of the coding agents") //nolint:staticcheck // ST1005: a name.
+		return nil, nil, errors.New("Crossrig has no sessions of your coding agents. Start it, and let it read them on the page of the coding agents") //nolint:staticcheck // ST1005: a name.
 	case err != nil:
 		return nil, nil, err
 	}
@@ -193,8 +193,8 @@ func describeChange(out io.Writer, t *changetest.Test) {
 	fmt.Fprintf(out, `
 That is %d runs: every task with the line and without it. Each run starts Claude Code once.
 If a task goes wrong only with the line, it runs again to be sure. So %d runs are the most.
-On a plan, the runs use a part of its limit. With a paid API key they cost money. Continua can't see which one you have.
-Continua stops when Claude Code says that the limit is near. The same command goes on later.
+On a plan, the runs use a part of its limit. With a paid API key they cost money. Crossrig can't see which one you have.
+Crossrig stops when Claude Code says that the limit is near. The same command goes on later.
 `, usual, most)
 	if text := t.LeftOutText(); text != "" {
 		fmt.Fprintln(out, "\n"+text)

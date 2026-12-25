@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 // outcome is what a run made of the project. Everything in it was read without running anything, because an agent can

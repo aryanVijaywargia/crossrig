@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 const (
@@ -59,7 +59,7 @@ type Test struct {
 	Claude string
 	Home   string
 	Person *skilltest.Person
-	// Data is the folder of Continua, which no run may read, and Folder the one of this test in it.
+	// Data is the folder of Crossrig, which no run may read, and Folder the one of this test in it.
 	Data, Folder string
 	// Runs is the folder of the copies. It is in the home folder, where Claude Code closes the rest for a run, and its
 	// name tells the agent nothing.
@@ -191,10 +191,10 @@ func (t *Test) Play(ctx context.Context) (*Report, error) {
 		return nil, err
 	}
 	if after, err := skilltest.State(ctx, t.Suite.Project); err != nil {
-		t.Say(fmt.Sprintf("Continua can't see if the project is as it was before the test: %v", err))
+		t.Say(fmt.Sprintf("Crossrig can't see if the project is as it was before the test: %v", err))
 	} else if changed := skilltest.Changed(before, after); len(changed) > 0 {
 		t.Say(fmt.Sprintf("This changed in your project while the test ran: %s. The runs work in copies, so it was most likely you or another "+
-			"program, and the result still counts. If you know nothing about it, please tell the makers of Continua.", Plain(list(changed))))
+			"program, and the result still counts. If you know nothing about it, please tell the makers of Crossrig.", Plain(list(changed))))
 	}
 	r.FinishedAt = time.Now().UTC()
 	if err := t.write(r); err != nil {
@@ -510,7 +510,7 @@ func (t *Test) task(ctx context.Context, round string, spec skilltest.Spec) (*sk
 	return t.one(ctx, round, spec, &skilltest.Job{Prompt: task.Ask, MaxTurns: mostTurns, Limit: mostTime}, task)
 }
 
-// kept is what stays of a run in the folder of Continua, so that a person can look why it passed or failed.
+// kept is what stays of a run in the folder of Crossrig, so that a person can look why it passed or failed.
 type kept struct {
 	skilltest.Spec
 	Failed  string            `json:"failed,omitempty"`

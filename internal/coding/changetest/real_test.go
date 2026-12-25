@@ -14,18 +14,18 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/standin"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skillsuite"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/standin"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // TestRealClaude does a whole test with the real Claude Code and a scripted model on this machine, so it needs no
-// account: CONTINUA_TEST_CLAUDE=$(which claude) go test -run TestRealClaude ./internal/coding/changetest
+// account: CROSSRIG_TEST_CLAUDE=$(which claude) go test -run TestRealClaude ./internal/coding/changetest
 func TestRealClaude(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	model := httptest.NewServer(http.HandlerFunc(answerAsModel))
 	t.Cleanup(model.Close)
@@ -67,19 +67,19 @@ func TestRealClaude(t *testing.T) {
 	assert.Equal(t, total, string(text), "the runs work in copies")
 }
 
-// TestRealClaude_DataInProject has the data of Continua in the project, where a person who works on Continua can have it. No
+// TestRealClaude_DataInProject has the data of Crossrig in the project, where a person who works on Crossrig can have it. No
 // tool of a run or a try can read it there.
 func TestRealClaude_DataInProject(t *testing.T) {
-	program := os.Getenv("CONTINUA_TEST_CLAUDE")
+	program := os.Getenv("CROSSRIG_TEST_CLAUDE")
 	if program == "" {
-		t.Skip("CONTINUA_TEST_CLAUDE is not set")
+		t.Skip("CROSSRIG_TEST_CLAUDE is not set")
 	}
 	const private = "private words"
 	w := newWorld(t, 3, nil)
-	w.Write(t, ".gitignore", ".claude/continua/\n")
+	w.Write(t, ".gitignore", ".claude/crossrig/\n")
 	w.Write(t, ".claude/skills/ropes/SKILL.md", "---\nname: ropes\ndescription: Ropes.\n---\nTie it.\n")
 	w.Commit(t, 0, "Work")
-	w.MoveData(t, ".claude/continua/data")
+	w.MoveData(t, ".claude/crossrig/data")
 	file := filepath.Join(w.Data, "notes.txt")
 	require.NoError(t, os.WriteFile(file, []byte(private+"\n"), 0o600))
 	for name, value := range map[string]string{
@@ -100,7 +100,7 @@ func TestRealClaude_DataInProject(t *testing.T) {
 	job, done, err := test.job(t.Context(), &test.Requests[0], true)
 	t.Cleanup(done)
 	require.NoError(t, err)
-	assert.NoDirExists(t, filepath.Join(job.Lock.Run, ".claude/continua"))
+	assert.NoDirExists(t, filepath.Join(job.Lock.Run, ".claude/crossrig"))
 	assert.FileExists(t, filepath.Join(job.Lock.Run, ".claude/skills/ropes/SKILL.md"))
 	model := standin.New(t,
 		standin.Step{Tool: "Read", Input: map[string]any{"file_path": file}},

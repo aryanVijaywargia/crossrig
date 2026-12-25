@@ -3,7 +3,7 @@ package api
 import (
 	"net/http"
 
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // ListCodingProjects handles GET /api/coding/projects.

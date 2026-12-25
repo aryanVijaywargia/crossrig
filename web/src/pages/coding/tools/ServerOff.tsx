@@ -3,7 +3,7 @@ import { SetupButton } from '../work/SetupButton';
 import { serverName } from '../words';
 import type { Server } from './serverWords';
 
-/** Switches the server off at once, when Continua can. */
+/** Switches the server off at once, when Crossrig can. */
 export function ServerOff({
   isNamed = false,
   main = false,

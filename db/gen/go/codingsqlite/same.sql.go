@@ -80,7 +80,7 @@ type KeepAloneParams struct {
 	AnsweredAt int64
 }
 
-// Continua joins it with no copy from now on.
+// Crossrig joins it with no copy from now on.
 func (q *Queries) KeepAlone(ctx context.Context, arg KeepAloneParams) error {
 	_, err := q.exec(ctx, q.keepAloneStmt, keepAlone, arg.Project, arg.AnsweredAt)
 	return err

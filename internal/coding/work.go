@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
 )
 
 const (

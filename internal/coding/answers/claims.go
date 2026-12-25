@@ -15,10 +15,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // maxProof is how many cases a claim points at. The others are in its own answer.
@@ -479,7 +479,7 @@ func ofHabit(h *coding.Habit, places *agentsetup.Places) Claim {
 			upperFirst(what), tokens(h.Bytes), times(h.Times), sessions(h.Sessions))
 		how := less(h)
 		if how == "" { // A line would cost tokens in each session, and help in none.
-			c.Next = "Call it only when you need its result. Continua knows no argument with which it returns less."
+			c.Next = "Call it only when you need its result. Crossrig knows no argument with which it returns less."
 			break
 		}
 		c.Next = "Do not read all of it. " + how
@@ -536,7 +536,7 @@ func less(h *coding.Habit) string {
 }
 
 // narrowed says in a sentence, and in a few words for a list, with which argument a tool of a server returns less. Both
-// are "" when Continua knows none.
+// are "" when Crossrig knows none.
 func narrowed(h *coding.Habit) (how, way string) {
 	if webSearch.MatchString(h.Name) {
 		return "Set its argument `response_length` to `short`, which often returns less, and ask for more only when that is not enough.",
@@ -572,7 +572,7 @@ var saysNothing = regexp.MustCompile(`\$|^(echo|printf|cd|export|set|sleep|true|
 	`|/plugins/cache/|\b(SKILL|CLAUDE|AGENTS)\.md\b`)
 
 // narrowing returns the argument with which a tool returns less. What the histories show is all that
-// Continua knows of a tool.
+// Crossrig knows of a tool.
 func narrowing(arguments []string) (argument string, isCode bool) {
 	for _, names := range []*regexp.Regexp{narrows, runsCode} {
 		i := slices.IndexFunc(arguments, func(argument string) bool {
@@ -672,7 +672,7 @@ func tokens(bytes int64) string {
 }
 
 // NoRepeatedWork says in sentences that no work came back in a project, at any time. Without it an
-// answer shows nothing, and the user cannot know that Continua looked. It is "" when some did,
+// answer shows nothing, and the user cannot know that Crossrig looked. It is "" when some did,
 // also when the user is done with it.
 func NoRepeatedWork(ctx context.Context, db *coding.DB, project string) (string, error) {
 	settings, err := db.Settings(ctx)
@@ -680,13 +680,13 @@ func NoRepeatedWork(ctx context.Context, db *coding.DB, project string) (string,
 		return "", err
 	}
 	if settings.HideText {
-		return "Continua cannot say if work repeats, because the user's settings store no text.", nil
+		return "Crossrig cannot say if work repeats, because the user's settings store no text.", nil
 	}
 	findings, err := db.FindingsOf(ctx, &coding.Filter{Projects: []string{project}})
 	if err != nil || slices.ContainsFunc(findings, func(f coding.Finding) bool { return f.Kind == coding.FindingRepeated }) { //nolint:gocritic // hugeParam: slices.ContainsFunc takes it by value.
 		return "", err
 	}
-	return fmt.Sprintf("No repeated work found in this project. Continua looked in the text that it can show here for a request, a long "+
+	return fmt.Sprintf("No repeated work found in this project. Crossrig looked in the text that it can show here for a request, a long "+
 		"command or a row of %d or more commands that came back in at least %d sessions of one agent, on at least %d days. These do not count: "+
 		"short requests, commands that only read, commands that failed and are no check, what was refused or came after a refusal, and work for "+
 		"which the user already applied a change.",

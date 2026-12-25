@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 func ptr[T any](value T) *T { return &value }
@@ -103,8 +103,8 @@ func TestParse(t *testing.T) {
 }
 
 func TestGuide(t *testing.T) {
-	text := Guide("/home/me/.continua")
-	assert.Contains(t, text, "/home/me/.continua/skill-tests/<name>/test.json")
+	text := Guide("/home/me/.crossrig")
+	assert.Contains(t, text, "/home/me/.crossrig/skill-tests/<name>/test.json")
 	assert.NotContains(t, text, "%")
 	_, rest, _ := strings.Cut(text, "```json\n")
 	example, _, _ := strings.Cut(rest, "```")
@@ -409,7 +409,7 @@ func TestHoldAll_OddPlaces(t *testing.T) {
 	data := filepath.Join(t.TempDir(), "a[b")
 	t.Setenv("HOME", "")
 	require.NoError(t, forgetAll(data))
-	write(t, data, "skill-tests/notes/0123abcd/made-by-continua", "")
+	write(t, data, "skill-tests/notes/0123abcd/made-by-crossrig", "")
 	write(t, data, "skill-tests/notes/test.json", "{}")
 	require.NoError(t, forgetAll(data))
 	assert.NoDirExists(t, filepath.Join(data, "skill-tests/notes/0123abcd"))
@@ -421,7 +421,7 @@ func TestForgetAll(t *testing.T) {
 	write(t, data, "skill-tests/notes/test.json", "{}")
 	write(t, data, "skill-tests/notes/example/a.md", "of the person")
 	write(t, data, "skill-tests/notes/0123abcd/runs/a.json", "{}")
-	write(t, data, "skill-tests/notes/0123abcd/made-by-continua", "")
+	write(t, data, "skill-tests/notes/0123abcd/made-by-crossrig", "")
 	write(t, data, "skill-tests/notes/89abcdef/a.json", "of the person")
 	write(t, data, "0123abcd/a.json", "{}")
 	write(t, project, "0123abcd/a.json", "of the person")

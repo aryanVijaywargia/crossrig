@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 )
 
 const (
@@ -25,7 +25,7 @@ const (
 // tries are the outcomes of earlier tries, so that a second start of a test is quick. They have no text of the project
 // but the names of files that say which packages it needs.
 type tries struct {
-	// Program is the Continua that made them, with how many checks at the same time. Another one can try in another way.
+	// Program is the Crossrig that made them, with how many checks at the same time. Another one can try in another way.
 	Program string         `json:"program"`
 	Tried   map[string]try `json:"tried"`
 	name    string
@@ -39,11 +39,11 @@ type try struct {
 	Gets []string `json:"gets,omitempty"`
 }
 
-// readTries reads them. What is damaged, old or of another Continua is as good as none.
+// readTries reads them. What is damaged, old or of another Crossrig is as good as none.
 func readTries(folder string, atOnce int) *tries {
 	t, program := &tries{}, fmt.Sprintf("%s %d", thisProgram(), atOnce)
 	name := filepath.Join(folder, triesName)
-	if data, err := os.ReadFile(name); err != nil || json.Unmarshal(data, t) != nil || t.Program != program || t.Tried == nil { //nolint:gosec // G304: in the folder of Continua.
+	if data, err := os.ReadFile(name); err != nil || json.Unmarshal(data, t) != nil || t.Program != program || t.Tried == nil { //nolint:gosec // G304: in the folder of Crossrig.
 		t = &tries{Program: program, Tried: map[string]try{}}
 	}
 	t.name = name

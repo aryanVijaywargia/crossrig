@@ -17,7 +17,7 @@ import { Block, Change, OneLine, Part } from './parts';
 import { placeInSentence, type Suggestion } from './useSuggestions';
 import { WriteLine, WriteSkill, WrittenBy } from './WriteLine';
 
-/** What Continua saw, what would help, and what the person can do with it. */
+/** What Crossrig saw, what would help, and what the person can do with it. */
 export function SuggestionDetail({ suggestion }: { suggestion: Suggestion }) {
   const { claim, reasons } = suggestion;
   const [{ finding }] = reasons;
@@ -61,7 +61,7 @@ function FindingBody({
         ));
   return (
     <>
-      <Part title={`What Continua saw in ${place}`}>
+      <Part title={`What Crossrig saw in ${place}`}>
         {repeated ? null : `${findingTitle(finding)}. `}
         <SawText finding={finding} /> In {plural(session_count, 'session')} of {AGENT_NAMES[agent]},
         most recently {whenInSentence(last_seen_at)}.{' '}
@@ -127,7 +127,7 @@ function SawText({
     : null;
 }
 
-/** What an agent needs to know when the change is a task, and no line that Continua has. */
+/** What an agent needs to know when the change is a task, and no line that Crossrig has. */
 function taskPrompt(claim: CodingClaim): string {
   const { change = '', repository, says } = claim;
   const path = repository?.path ? ` (${repository.path})` : '';
@@ -147,7 +147,7 @@ function ClaimBody({
   const repair = useWorkFor(id);
   return (
     <>
-      <Part title={`What Continua saw in ${place}`}>
+      <Part title={`What Crossrig saw in ${place}`}>
         <Sentence>{says}</Sentence>{' '}
         {proof[0] ? (
           <Link to={proofPath(proof[0])} className={TEXT_LINK}>

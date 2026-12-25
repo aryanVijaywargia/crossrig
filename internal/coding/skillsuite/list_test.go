@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // TestList follows one test through all its states.
@@ -79,7 +79,7 @@ func TestList(t *testing.T) {
 	require.Len(t, k.Results, 2)
 	assert.Equal(t, "claude-haiku-4-5", k.Results[0].Model)
 
-	assert.Equal(t, "continua skills test notes --model claude-haiku-4-5 --thorough --again", k.Command())
+	assert.Equal(t, "crossrig skills test notes --model claude-haiku-4-5 --thorough --again", k.Command())
 
 	// Runs that can go on count more than a newer result, and the command names their model.
 	runs = 0
@@ -89,15 +89,15 @@ func TestList(t *testing.T) {
 	_, err = play(true, writer)
 	require.NoError(t, err)
 	k = know()
-	assert.Equal(t, []any{Started, 5, "continua skills test notes --model claude-haiku-4-5 --thorough"}, []any{k.State, k.Done, k.Command()})
-	assert.Equal(t, "continua skills test notes --model claude-opus-5-6 --thorough --again", k.Again(&k.Results[0]))
+	assert.Equal(t, []any{Started, 5, "crossrig skills test notes --model claude-haiku-4-5 --thorough"}, []any{k.State, k.Done, k.Command()})
+	assert.Equal(t, "crossrig skills test notes --model claude-opus-5-6 --thorough --again", k.Again(&k.Results[0]))
 
 	// After a change, the command starts anew. So nothing is started, and all results are old.
 	promise := test.Suite.Promise
 	test.Suite.Promise = "Another promise."
 	require.NoError(t, Save(test.Data, "notes", test.Suite))
 	k = know()
-	assert.Equal(t, []any{Changed, true, false, "continua skills test notes"}, []any{k.State, k.Results[0].TestChanged, k.Results[0].SkillChanged, k.Command()})
+	assert.Equal(t, []any{Changed, true, false, "crossrig skills test notes"}, []any{k.State, k.Results[0].TestChanged, k.Results[0].SkillChanged, k.Command()})
 	r, err = play(false, writer)
 	require.NoError(t, err)
 	assert.Equal(t, Finished, know().State)
@@ -160,7 +160,7 @@ func TestList_Checked(t *testing.T) {
 	root := filepath.Dir(test.Folder)
 	require.ErrorIs(t, noteCheck(t.Context(), root, test.Suite, test.Skill, ErrSuite), ErrSuite)
 	k := know()
-	assert.Equal(t, []any{Invalid, "continua skills check notes", 1}, []any{k.State, k.Command(), len(k.Results)})
+	assert.Equal(t, []any{Invalid, "crossrig skills check notes", 1}, []any{k.State, k.Command(), len(k.Results)})
 	assert.Regexp(t, `^the check on \d+ \w+ \d{4} found: `, k.Why)
 	require.NoError(t, noteCheck(t.Context(), root, test.Suite, test.Skill, nil))
 	assert.Equal(t, Finished, know().State)

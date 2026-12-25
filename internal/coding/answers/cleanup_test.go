@@ -13,11 +13,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 type madeUpSetup struct {
@@ -71,7 +71,7 @@ func newMadeUpSetup(t *testing.T) *madeUpSetup {
 	return s
 }
 
-// openAllowed returns the facts, of which Continua may read all sessions, or only those of the project
+// openAllowed returns the facts, of which Crossrig may read all sessions, or only those of the project
 // with the facts.
 func openAllowed(t *testing.T, all bool) (*coding.DB, *samplekit.Facts) {
 	t.Helper()
@@ -120,13 +120,13 @@ func TestCleanUp(t *testing.T) {
 		}
 	}
 	const (
-		inUser  = "Continua switches it off in `~/.claude/settings.json`. The server stays set up, and new sessions in all your projects start without it. A server with the same name in any other project is off then too."
-		inRules = "Continua takes the rule out of `~/harbor/CLAUDE.md` and keeps it to bring it back. The file belongs to the repository, so Git shows the change."
+		inUser  = "Crossrig switches it off in `~/.claude/settings.json`. The server stays set up, and new sessions in all your projects start without it. A server with the same name in any other project is off then too."
+		inRules = "Crossrig takes the rule out of `~/harbor/CLAUDE.md` and keeps it to bring it back. The file belongs to the repository, so Git shows the change."
 	)
 	first := look()
 	assert.ElementsMatch(t, []string{
 		"unused mcp_server : The MCP server `calendar` was there in 30 sessions in all your projects over 46 days, and no Claude Code session used it. | " + inUser,
-		"unused skill harbor: The skill `pdf-forms` was there in 24 sessions over 46 days, and no Claude Code session used it. | Continua switches it off in `~/harbor/.claude/settings.local.json`. The files of the skill stay, and new sessions start without it.",
+		"unused skill harbor: The skill `pdf-forms` was there in 24 sessions over 46 days, and no Claude Code session used it. | Crossrig switches it off in `~/harbor/.claude/settings.local.json`. The files of the skill stay, and new sessions start without it.",
 		"double mcp_server : The MCP server `notes-2` is the same server as `notes`: both start the same program or have the same address. | " + inUser,
 		"missing mcp_server : The MCP server `db` cannot start: its program `/gone/db` is not there any more. | " + inUser,
 		"double rule harbor: The rule “Run the linter before each commit, please, always!” is in line 5 of CLAUDE.md and also in line 3 of CLAUDE.md, so the agent reads it two times. | " + inRules,
@@ -159,7 +159,7 @@ func TestCleanUp(t *testing.T) {
 	claims, err := Claims(ctx, db, scope, &coding.Filter{}, string(coding.HabitUnused))
 	require.NoError(t, err)
 	assert.Empty(t, claims)
-	// What Continua keeps to undo it has nothing else of the files.
+	// What Crossrig keeps to undo it has nothing else of the files.
 	changes, err := db.SetupChanges(ctx)
 	require.NoError(t, err)
 	assert.NotContains(t, fmt.Sprintf("%+v", changes), "private")
@@ -213,7 +213,7 @@ func TestCleanUp_SkillOfAHook(t *testing.T) {
 }
 
 // Something that the user switched on again themselves is no switched-off thing any more, and one
-// that Continua cannot change says why.
+// that Crossrig cannot change says why.
 func TestCleanUp_ChangedSince(t *testing.T) {
 	ctx := context.Background()
 	db, _ := openAllowed(t, true)
@@ -240,12 +240,12 @@ func TestCleanUp_ChangedSince(t *testing.T) {
 	s.write(t, ".claude/settings.json", "{ // a comment\n}")
 	c, err = CleanUp(ctx, db, scope)
 	require.NoError(t, err)
-	assert.Equal(t, "Switch it off in the settings of Claude Code, because Continua cannot change that file safely.", c.Items[2].ByHand)
-	assert.Equal(t, "Continua does not change the file that has it.", do(SwitchOff, calendar).Problem)
+	assert.Equal(t, "Switch it off in the settings of Claude Code, because Crossrig cannot change that file safely.", c.Items[2].ByHand)
+	assert.Equal(t, "Crossrig does not change the file that has it.", do(SwitchOff, calendar).Problem)
 	assert.Equal(t, "{ // a comment\n}", s.read(t, ".claude/settings.json"))
 }
 
-// When Continua may read only one project, it does not know what the others use.
+// When Crossrig may read only one project, it does not know what the others use.
 func TestCleanUp_OneProject(t *testing.T) {
 	ctx := context.Background()
 	db, facts := openAllowed(t, false)
@@ -258,9 +258,9 @@ func TestCleanUp_OneProject(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []string{
 		"unused mcp_server : The MCP server `calendar` was there in 30 sessions in all your projects over 46 days, and no Claude Code session used it. | " +
-			"Type /mcp in Claude Code to switch it off in one project. Continua does not switch it off everywhere, because it may not read the sessions of your other projects.",
-		"unused skill harbor: The skill `pdf-forms` was there in 24 sessions over 46 days, and no Claude Code session used it. | Continua switches it off in `~/harbor/.claude/settings.local.json`. " +
-			"The files of the skill stay, and new sessions start without it. It stays on in your other projects, because Continua does not know if they use it.",
+			"Type /mcp in Claude Code to switch it off in one project. Crossrig does not switch it off everywhere, because it may not read the sessions of your other projects.",
+		"unused skill harbor: The skill `pdf-forms` was there in 24 sessions over 46 days, and no Claude Code session used it. | Crossrig switches it off in `~/harbor/.claude/settings.local.json`. " +
+			"The files of the skill stay, and new sessions start without it. It stays on in your other projects, because Crossrig does not know if they use it.",
 	}, shownItems(c.Items)[2:])
 	results, err := ChangeSetup(ctx, db, scope, SwitchOff, []string{c.Items[3].ID})
 	require.NoError(t, err)
@@ -406,7 +406,7 @@ func TestCleanUp_CodexSkill(t *testing.T) {
 	c := cleaner{setup: setup, projects: map[string]coding.Repository{s.project: scope.Projects[0]}}
 	added := c.add(&setup.Items[at], setup.Items[at].Off, SetupUnused, "", "")
 	assert.Equal(t, "harbor", added.Project.Name)
-	assert.Equal(t, "Continua switches it off in `~/.codex/config.toml`. The files of the skill stay, and new sessions start without it.", added.Change)
+	assert.Equal(t, "Crossrig switches it off in `~/.codex/config.toml`. The files of the skill stay, and new sessions start without it.", added.Change)
 	_, err := db.SwitchOff(ctx, &added.change)
 	require.NoError(t, err)
 	done := func(scope *SetupScope) []SetupItem {
@@ -448,7 +448,7 @@ func TestCleanUp_AtTheSameTime(t *testing.T) {
 	results, err := ChangeSetup(ctx, db, scope, BringBack, []string{change, "change_99"})
 	require.NoError(t, err)
 	assert.Empty(t, results[0].Problem)
-	assert.Equal(t, "Continua knows no such change. Look again.", results[1].Problem)
+	assert.Equal(t, "Crossrig knows no such change. Look again.", results[1].Problem)
 	results, err = ChangeSetup(ctx, db, scope, BringBack, []string{change})
 	require.NoError(t, err)
 	assert.Equal(t, "It is back already. Look again.", results[0].Problem)
@@ -472,7 +472,7 @@ func TestCleanUp_OneFails(t *testing.T) {
 	require.NoError(t, err)
 	for i, result := range results {
 		assert.Equal(t, c.Items[i].ID, result.ID)
-		assert.Equal(t, c.Items[i].Kind == KindRule, result.Problem == "Continua may not write the file: permission denied.", result.Name)
+		assert.Equal(t, c.Items[i].Kind == KindRule, result.Problem == "Crossrig may not write the file: permission denied.", result.Name)
 	}
 	c, err = CleanUp(ctx, db, scope)
 	require.NoError(t, err)

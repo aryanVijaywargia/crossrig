@@ -13,11 +13,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/changetest"
-	"github.com/continua-ai/continua/internal/coding/madeup"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/changetest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/madeup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 func TestCodingChangeTest(t *testing.T) {
@@ -41,7 +41,7 @@ func TestCodingChangeTest(t *testing.T) {
 	assert.True(t, test.ShowsProblem)
 	assert.Nil(t, test.Unseen)
 	assert.Nil(t, test.Result)
-	assert.Equal(t, []any{"continua changes test " + w.Change.ID(), 8, 24}, []any{*test.Command, *test.UsualRuns, *test.MostRuns})
+	assert.Equal(t, []any{"crossrig changes test " + w.Change.ID(), 8, 24}, []any{*test.Command, *test.UsualRuns, *test.MostRuns})
 	item := getCoding[CodingCleanUp](t, router, cleanUp).Done[0]
 	assert.Nil(t, item.Test)
 	assert.Nil(t, item.NoTest)
@@ -55,7 +55,7 @@ func TestCodingChangeTest(t *testing.T) {
 	require.NoError(t, os.MkdirAll(folder, 0o700))
 	require.NoError(t, os.WriteFile(filepath.Join(folder, "result.json"), report, 0o600))
 	test = getCoding[CodingChangeTest](t, router, target)
-	assert.Equal(t, "continua changes test "+w.Change.ID()+" --again", *test.Command)
+	assert.Equal(t, "crossrig changes test "+w.Change.ID()+" --again", *test.Command)
 	require.NotNil(t, test.Result)
 	assert.Equal(t, CodingChangeTestAnswerToneGood, test.Result.Answer.Tone)
 	assert.Len(t, test.Result.Says, 2)

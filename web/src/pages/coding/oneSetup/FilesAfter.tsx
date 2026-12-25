@@ -151,7 +151,7 @@ export function FilesAfter({
           {hasDecided(choices, setup) ? (
             <p className="m-0 mt-2.5 max-w-[76ch]">
               Other rules may still say the opposite of what you picked, or speak of the ones that
-              go. Continua can’t be sure to find them, so read the new files once.
+              go. Crossrig can’t be sure to find them, so read the new files once.
             </p>
           ) : null}
           <NotCompared
@@ -206,7 +206,7 @@ function Before({
   }
   if (plan.twice > 0) {
     warnings.push(
-      `Another program writes ${plan.twice === 1 ? 'nearly the same part' : `${plan.twice} parts with nearly the same text`} into both files. Claude Code will read both files, so it gets ${plan.twice === 1 ? 'that part' : 'those parts'} twice, which uses more tokens in each session. Continua can’t take one out, because the program would write it again. If the program has a setting for it, let it write only into AGENTS.md.`
+      `Another program writes ${plan.twice === 1 ? 'nearly the same part' : `${plan.twice} parts with nearly the same text`} into both files. Claude Code will read both files, so it gets ${plan.twice === 1 ? 'that part' : 'those parts'} twice, which uses more tokens in each session. Crossrig can’t take one out, because the program would write it again. If the program has a setting for it, let it write only into AGENTS.md.`
     );
   }
   if (plan.too_long) {
@@ -216,7 +216,7 @@ function Before({
   }
   if (notInGit.length > 0) {
     warnings.push(
-      `Git does not have the present text of ${LIST.format(notInGit.map(({ path }) => path))}. Continua keeps it for an undo.`
+      `Git does not have the present text of ${LIST.format(notInGit.map(({ path }) => path))}. Crossrig keeps it for an undo.`
     );
   }
   return <Warnings of={warnings} />;

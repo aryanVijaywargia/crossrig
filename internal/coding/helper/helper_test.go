@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 )
 
 // fakeClaude makes a program that answers `auth status` with this text, and else does the script.
@@ -45,7 +45,7 @@ func TestStatus(t *testing.T) {
 		"a token of a plan":       {says: `{"loggedIn": true, "authMethod": "oauth_token"}`, want: Status{State: Ready, Pays: PaysPlan}},
 		"a key of its own":        {says: `{"loggedIn": true, "authMethod": "api_key"}`, key: "sk-1", want: Status{State: Ready, Pays: PaysAPIKey, KeySource: KeyOfAgent}},
 		"a cloud":                 {says: `{"loggedIn": true, "authMethod": "third_party"}`, want: Status{State: Ready, Pays: PaysOther}},
-		"our key":                 {says: signedOut, key: "sk-1", want: Status{State: Ready, Pays: PaysAPIKey, KeySource: KeyOfContinua}},
+		"our key":                 {says: signedOut, key: "sk-1", want: Status{State: Ready, Pays: PaysAPIKey, KeySource: KeyOfCrossrig}},
 		"a token in the settings": {says: signedOut, settings: `{"env": {"ANTHROPIC_AUTH_TOKEN": "t"}}`, want: Status{State: Ready, Pays: PaysOther}},
 		"a proxy": {
 			says: onPlan, settings: `{"env": {"ANTHROPIC_AUTH_TOKEN": "t", "ANTHROPIC_BASE_URL": "http://dev:secret@127.0.0.1:8317/v1?key=secret", "ANTHROPIC_DEFAULT_SONNET_MODEL": "gpt-x"}}`,

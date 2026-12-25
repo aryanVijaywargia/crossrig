@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 )
 
 // Origin says who added an MCP server, as in the contract. It is "" when nobody knows.

@@ -5,7 +5,7 @@ import { Action, Code, HERO, QUIET_ACTION, SECOND_ACTION } from '../kit';
 import { useCodingHelpers, useSetHelperKey } from '../queries';
 import { AGENT_NAMES } from '../words';
 
-/** Opens the two ways to let Continua start the agent. */
+/** Opens the two ways to let Crossrig start the agent. */
 export function ConnectLink({ helper }: { helper: CodingHelper }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -18,7 +18,7 @@ export function ConnectLink({ helper }: { helper: CodingHelper }) {
   );
 }
 
-/** The person signs in with the agent itself, or gives Continua an API key for it. */
+/** The person signs in with the agent itself, or gives Crossrig an API key for it. */
 export function ConnectHelper({ helper, onClose }: { helper: CodingHelper; onClose: () => void }) {
   const name = AGENT_NAMES[helper.agent];
   const helpers = useCodingHelpers();
@@ -36,18 +36,18 @@ export function ConnectHelper({ helper, onClose }: { helper: CodingHelper; onClo
       <h2 className={HERO}>{title}</h2>
       {isMissing ? (
         <p className="m-0 mt-2 leading-[1.5] text-fg-2">
-          Continua starts the {name} that you have. Install it first, or copy the prompt for another
+          Crossrig starts the {name} that you have. Install it first, or copy the prompt for another
           agent.
         </p>
       ) : (
         <>
           <p className="m-0 mt-2 leading-[1.5] text-fg-2">
-            Continua starts the {name} on this computer. It shows you each change before it is
+            Crossrig starts the {name} on this computer. It shows you each change before it is
             saved.
           </p>
           <h3 className="m-0 mt-4 font-medium">With your plan</h3>
           <p className="m-0 mt-0.5 leading-[1.5] text-fg-2">
-            Run <Code>claude</Code> in a terminal and sign in. Continua does not see your password.
+            Run <Code>claude</Code> in a terminal and sign in. Crossrig does not see your password.
           </p>
           <h3 className="m-0 mt-4 font-medium">Or with an API key</h3>
           <KeyForm helper={helper} onSaved={onClose} />

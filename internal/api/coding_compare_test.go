@@ -16,10 +16,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/zalando/go-keyring"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/madeup"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/madeup"
 )
 
 func TestCodingCompareRules(t *testing.T) {
@@ -40,9 +40,9 @@ echo '{"type":"result","subtype":"success","result":"One pair."}'
 	require.NoError(t, os.Mkdir(bin, 0o700))
 	require.NoError(t, os.WriteFile(filepath.Join(bin, "claude"), []byte(agent), 0o700)) //nolint:gosec // G306: a program.
 	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
-	server := NewServer(coding.NewService(filepath.Join(home, ".continua", "coding.db")))
+	server := NewServer(coding.NewService(filepath.Join(home, ".crossrig", "coding.db")))
 	server.coding.SetPlaces(&agentsetup.Places{Home: home, ClaudeFolder: filepath.Join(home, ".claude"), ClaudeState: filepath.Join(home, ".claude.json"), CodexFolder: filepath.Join(home, ".codex")})
-	server.useHelpers(filepath.Join(home, ".continua", "credentials.json"))
+	server.useHelpers(filepath.Join(home, ".crossrig", "credentials.json"))
 	t.Cleanup(func() {
 		server.helpers.repairs.Close()
 		assert.NoError(t, server.coding.Close())
@@ -105,7 +105,7 @@ echo '{"type":"result","subtype":"success","result":"One pair."}'
 	write("AGENTS.md", "")
 	assert.Equal(t, &CodingComparedRules{}, setup().Compared)
 
-	// Without texts, Continua does not know the folders of the projects.
+	// Without texts, Crossrig does not know the folders of the projects.
 	hide := true
 	require.NoError(t, server.coding.View(func(db *coding.DB) error {
 		return db.ChangeSettings(t.Context(), coding.SettingsChange{HideText: &hide})

@@ -34,9 +34,9 @@ const BECAUSE: Record<NonNullable<CodingSharedSkill['because']>, string> = {
   same_name: 'Another skill of this project calls itself the same.',
   link: 'A link leads out of this project, or nowhere.',
   by_hand:
-    'Each side has another one, and neither can go: Continua could not bring it back, or a link in the other one leads to it. A picture, a link, a key or very many files can be the reason.',
+    'Each side has another one, and neither can go: Crossrig could not bring it back, or a link in the other one leads to it. A picture, a link, a key or very many files can be the reason.',
   off: 'The settings of one of your agents switch it off, forbid it, or ask you before it starts. Another agent would not know that.',
-  in_codex: `Codex has its own skill with this name in ${CODEX_FOLDER}. With this one too, it would list the name twice. When only one of them is left, Continua can share it.`,
+  in_codex: `Codex has its own skill with this name in ${CODEX_FOLDER}. With this one too, it would list the name twice. When only one of them is left, Crossrig can share it.`,
   codex_folder: `It is in ${CODEX_FOLDER}, which only Codex reads. If all your agents should have it, move its folder to ${SHARED_FOLDER} first.`,
   in_home:
     'Codex already has a skill with this name for all your projects. With this one too, it would list the name twice.',
@@ -116,7 +116,7 @@ export function Skills({
             />
           )}
         </Group>
-        <Group all={stay} title={`${plural(stay.length, 'skill')} that Continua does not share`}>
+        <Group all={stay} title={`${plural(stay.length, 'skill')} that Crossrig does not share`}>
           {(skill) => (
             <li key={skill.name} className="py-2.5 leading-[1.45]">
               <span className="font-medium [overflow-wrap:anywhere]">{skill.name}</span>
@@ -242,7 +242,7 @@ function TwoSkills({
       </div>
       {can_take_claude && can_take_shared ? null : (
         <p className="m-0 mt-1.5 max-w-[76ch] text-xs leading-[1.5] text-fg-3">
-          The one of {can_take_claude ? CLAUDE : others} can’t go. Continua could not bring it back,
+          The one of {can_take_claude ? CLAUDE : others} can’t go. Crossrig could not bring it back,
           or a link in the other one leads to it. A picture, a link, a key or very many files in it
           can be the reason.
         </p>
@@ -431,13 +431,13 @@ function LinksAfter({
           onSave={share}
         >
           <p className="m-0 max-w-[76ch]">
-            Continua makes {plural(links.length, 'link')}. The files of the skills that stay do not
+            Crossrig makes {plural(links.length, 'link')}. The files of the skills that stay do not
             move and do not change. You can undo it.
           </p>
           {gone.length > 0 ? (
             <p className="m-0 mt-2.5 max-w-[76ch]">
               {gone.length === 1 ? 'One link comes' : `${gone.length} links come`} in the place of a
-              folder. Continua keeps the files of that folder, so that Undo brings them back:{' '}
+              folder. Crossrig keeps the files of that folder, so that Undo brings them back:{' '}
               {gone.map(({ from }, index) => (
                 <span key={from}>
                   {index > 0 ? ', ' : ''}
@@ -462,13 +462,13 @@ function LinksAfter({
   );
 }
 
-/** Says that Continua put links to skills into the project, with the way back. */
+/** Says that Crossrig put links to skills into the project, with the way back. */
 export function UndoLinks({ className, setup }: { className: string; setup: CodingSharedSetup }) {
   const saved = setup.skills?.saved;
   return saved ? (
     <div className={`${className} flex flex-wrap items-center gap-x-3 gap-y-2`}>
       <span className="min-w-0 flex-[1_1_240px] text-xs leading-[1.5] text-fg-3">
-        Continua put links to skills into <Code>{folderOf(setup)}</Code>{' '}
+        Crossrig put links to skills into <Code>{folderOf(setup)}</Code>{' '}
         <DateTime relative value={saved.at} />. It did not commit them.
       </span>
       <SetupButton

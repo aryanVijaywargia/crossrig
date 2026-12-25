@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // hookSessions is in how many sessions a hook has to say the same about a program before a claim

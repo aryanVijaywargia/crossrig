@@ -176,7 +176,7 @@ function ShowMore({ left, onMore, what }: { left: number; onMore: () => void; wh
   );
 }
 
-/** For two projects that Continua does not know to be one. */
+/** For two projects that Crossrig does not know to be one. */
 function JoinTwo({
   busy,
   onJoin,

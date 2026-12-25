@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
 )
 
 // SetupState is what the user did with something in the setup of their agents.
@@ -33,7 +33,7 @@ const (
 const (
 	KindRule   = "rule"
 	KindPlugin = "plugin"
-	// KindAdvice is for what Continua wrote into an instruction file. SetupOff is then for one that is there.
+	// KindAdvice is for what Crossrig wrote into an instruction file. SetupOff is then for one that is there.
 	KindAdvice = "advice"
 )
 
@@ -67,7 +67,7 @@ func RepositoryIn(folder string) Repository {
 	return Repository{ID: repositoryID(folder), Name: filepath.Base(folder), Path: folder}
 }
 
-// SetupProjects returns the projects of which Continua may read the setup: those with a session
+// SetupProjects returns the projects of which Crossrig may read the setup: those with a session
 // that the user lets it read, and whose folder is on this machine.
 func (db *DB) SetupProjects(ctx context.Context) ([]Repository, error) {
 	all, err := db.allSessions(ctx)
@@ -132,7 +132,7 @@ func (db *DB) SwitchOff(ctx context.Context, change *SetupChange) (id string, er
 	if err := change.Edit.Try(); err != nil {
 		return "", err
 	}
-	// The way back is stored first: a file that Continua changed is never without it.
+	// The way back is stored first: a file that Crossrig changed is never without it.
 	var row int64
 	err = db.inTx(ctx, func(q *codingsqlite.Queries) (err error) {
 		row, err = addSetupChange(ctx, q, change, SetupOff)

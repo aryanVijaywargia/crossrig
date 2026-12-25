@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // Progress is the part of a reader's state that the Builder keeps. It is stored, so it must

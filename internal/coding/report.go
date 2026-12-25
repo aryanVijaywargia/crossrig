@@ -20,7 +20,7 @@ func reportVersion(version string) string {
 }
 
 // WriteReport writes how well the reader and the findings work, for the user to share. It has
-// counts, version numbers and names that Continua itself gives. No name or text from a history
+// counts, version numbers and names that Crossrig itself gives. No name or text from a history
 // is in it, not even the name of an unknown field.
 func (db *DB) WriteReport(ctx context.Context, out io.Writer) error {
 	agents, err := db.Health(ctx)
@@ -46,7 +46,7 @@ func (db *DB) WriteReport(ctx context.Context, out io.Writer) error {
 
 	var text strings.Builder
 	line := func(format string, args ...any) { fmt.Fprintf(&text, format+"\n", args...) }
-	line("Report of Continua. It has only counts and versions, so you can share it.")
+	line("Report of Crossrig. It has only counts and versions, so you can share it.")
 	line("Sessions: %d, text stored: %t, text kept for %d days", overview.Sessions, !overview.Settings.HideText, overview.Settings.KeepTextDays)
 	for i := range agents {
 		agent := &agents[i]

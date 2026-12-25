@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 const (
@@ -117,7 +117,7 @@ func Advice(effects []Effect) string {
 		return fmt.Sprintf("No change has a clear answer. Some came with fewer than %d sessions between them, so nobody can say what each one did. "+
 			"To find out, change one thing and then nothing else for %d sessions or more.", fewSessions, quietSessions) + only + " For a skill, a test can say more."
 	case isUnseen:
-		return "No change has a clear answer. The text of some sessions is hidden or deleted, so Continua can't see if the instructions changed too. It can say more about a change when it has the text of the sessions around it."
+		return "No change has a clear answer. The text of some sessions is hidden or deleted, so Crossrig can't see if the instructions changed too. It can say more about a change when it has the text of the sessions around it."
 	default:
 		return fmt.Sprintf("No change has a clear answer yet. It takes %d sessions or more before a change and after it, and a small difference takes many more.", fewSessions)
 	}
@@ -246,7 +246,7 @@ func (e *Effect) judge() {
 	case len(more) > 0:
 		e.Verdict, e.Says = VerdictWorse, "It is worse since then: "+listed(more)+"."
 	case e.Unseen && len(e.Answered) == 0:
-		e.Says = "Nobody can say, because the text of sessions close to it is hidden or deleted. So Continua can't see if the instructions changed too."
+		e.Says = "Nobody can say, because the text of sessions close to it is hidden or deleted. So Crossrig can't see if the instructions changed too."
 	case e.Crowded && e.Kind == coding.ChangeSeveral:
 		e.Says = "Nobody can say, because other changes came so close to these that too few sessions show these alone."
 	case e.Crowded && len(e.Answered) == 0:
@@ -254,11 +254,11 @@ func (e *Effect) judge() {
 	case e.Moved:
 		e.Says = "Nobody can say, because no project has sessions from before it and from after it."
 	case unsure:
-		e.Says = "Nobody can say, because some of the sessions used a new skill. It can be the one that you made for this, so Continua can't tell if the problem came back."
+		e.Says = "Nobody can say, because some of the sessions used a new skill. It can be the one that you made for this, so Crossrig can't tell if the problem came back."
 	case before == 0:
-		e.Says = fmt.Sprintf("Nobody can say, because Continua has no session%s from the time before.", showing)
+		e.Says = fmt.Sprintf("Nobody can say, because Crossrig has no session%s from the time before.", showing)
 	case before < fewSessions:
-		e.Says = fmt.Sprintf("Nobody can say, because Continua can compare only %s%s from the time before.", sessions(before), showing)
+		e.Says = fmt.Sprintf("Nobody can say, because Crossrig can compare only %s%s from the time before.", sessions(before), showing)
 	case after < fewSessions && e.Open:
 		e.Says = fmt.Sprintf("It is too early to say. It takes %d sessions or more%s, and there %s %d since then.", fewSessions, showing, was(after), after)
 	case after == 0:

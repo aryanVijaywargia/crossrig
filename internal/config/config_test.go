@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/config"
+	"github.com/aryanvijaywargia/crossrig/internal/config"
 )
 
 func TestLoad_DefaultsHostToLoopback(t *testing.T) {
@@ -45,25 +45,25 @@ func TestLoad_Port(t *testing.T) {
 	}
 }
 
-// The data is in the SQLite file $CONTINUA_HOME/coding.db, and the home is ~/.continua by default.
+// The data is in the SQLite file $CROSSRIG_HOME/coding.db, and the home is ~/.crossrig by default.
 func TestLoad_Home(t *testing.T) {
 	userHome := t.TempDir()
 	cwd, err := os.Getwd()
 	require.NoError(t, err)
 	tests := []struct {
 		name         string
-		continuaHome string
+		crossrigHome string
 		wantPath     string
 	}{
-		{name: "default home", wantPath: filepath.Join(userHome, ".continua", "coding.db")},
-		{name: "CONTINUA_HOME", continuaHome: "/tmp/x", wantPath: filepath.FromSlash("/tmp/x/coding.db")},
-		{name: "relative CONTINUA_HOME", continuaHome: "data", wantPath: filepath.Join(cwd, "data", "coding.db")},
+		{name: "default home", wantPath: filepath.Join(userHome, ".crossrig", "coding.db")},
+		{name: "CROSSRIG_HOME", crossrigHome: "/tmp/x", wantPath: filepath.FromSlash("/tmp/x/coding.db")},
+		{name: "relative CROSSRIG_HOME", crossrigHome: "data", wantPath: filepath.Join(cwd, "data", "coding.db")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("HOME", userHome)
 			t.Setenv("USERPROFILE", userHome)
-			t.Setenv("CONTINUA_HOME", tt.continuaHome)
+			t.Setenv("CROSSRIG_HOME", tt.crossrigHome)
 
 			cfg, err := config.Load()
 			require.NoError(t, err)
@@ -80,20 +80,20 @@ func TestLoad_AllowedHosts(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "unset", raw: ""},
-		{name: "one host", raw: "continua.example.com", want: []string{"continua.example.com"}},
+		{name: "one host", raw: "crossrig.example.com", want: []string{"crossrig.example.com"}},
 		{name: "list with spaces and empty entries", raw: " a.example , ,b.example:8443,", want: []string{"a.example", "b.example:8443"}},
 		{name: "ipv6 literal", raw: "[fd00::5]", want: []string{"[fd00::5]"}},
-		{name: "url rejected", raw: "https://continua.example.com", wantErr: true},
+		{name: "url rejected", raw: "https://crossrig.example.com", wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("CONTINUA_ALLOWED_HOSTS", tt.raw)
+			t.Setenv("CROSSRIG_ALLOWED_HOSTS", tt.raw)
 
 			cfg, err := config.Load()
 			if tt.wantErr {
 				require.Error(t, err)
 				assert.Nil(t, cfg)
-				assert.Contains(t, err.Error(), "CONTINUA_ALLOWED_HOSTS")
+				assert.Contains(t, err.Error(), "CROSSRIG_ALLOWED_HOSTS")
 				return
 			}
 			require.NoError(t, err)
@@ -131,7 +131,7 @@ func TestLogLevel(t *testing.T) {
 	}
 }
 
-// A loopback bind is open. Any other bind must set CONTINUA_AUTH_TOKEN, and the
+// A loopback bind is open. Any other bind must set CROSSRIG_AUTH_TOKEN, and the
 // token then applies on every bind. Only the server checks the bind:
 // Load, for commands that serve no requests, accepts every HOST.
 func TestLoadServer_AuthToken(t *testing.T) {
@@ -153,13 +153,13 @@ func TestLoadServer_AuthToken(t *testing.T) {
 		{name: "wildcard bind without a token", host: "0.0.0.0", wantErr: true},
 		{name: "ipv6 wildcard bind without a token", host: "::", wantErr: true},
 		{name: "LAN address without a token", host: "192.168.1.5", wantErr: true},
-		{name: "host name without a token", host: "continua.example", wantErr: true},
+		{name: "host name without a token", host: "crossrig.example", wantErr: true},
 		{name: "blank token counts as unset", host: "0.0.0.0", token: "   ", wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("HOST", tt.host)
-			t.Setenv("CONTINUA_AUTH_TOKEN", tt.token)
+			t.Setenv("CROSSRIG_AUTH_TOKEN", tt.token)
 
 			loaded, err := config.Load()
 			require.NoError(t, err)
@@ -170,7 +170,7 @@ func TestLoadServer_AuthToken(t *testing.T) {
 				require.Error(t, err)
 				assert.Nil(t, cfg)
 				assert.Contains(t, err.Error(), "HOST="+tt.host+" is not a loopback address")
-				assert.Contains(t, err.Error(), "CONTINUA_AUTH_TOKEN")
+				assert.Contains(t, err.Error(), "CROSSRIG_AUTH_TOKEN")
 				return
 			}
 			require.NoError(t, err)
@@ -181,12 +181,12 @@ func TestLoadServer_AuthToken(t *testing.T) {
 
 func TestLoad_AgentsOff(t *testing.T) {
 	for value, want := range map[string]bool{"": false, "0": false, "1": true} {
-		t.Setenv("CONTINUA_AI_DISABLED", value)
+		t.Setenv("CROSSRIG_AI_DISABLED", value)
 		cfg, err := config.Load()
 		require.NoError(t, err)
 		assert.Equal(t, want, cfg.AgentsOff, value)
 	}
-	t.Setenv("CONTINUA_AI_DISABLED", "yes please")
+	t.Setenv("CROSSRIG_AI_DISABLED", "yes please")
 	_, err := config.Load()
-	require.ErrorContains(t, err, "CONTINUA_AI_DISABLED must be 1 or 0")
+	require.ErrorContains(t, err, "CROSSRIG_AI_DISABLED must be 1 or 0")
 }

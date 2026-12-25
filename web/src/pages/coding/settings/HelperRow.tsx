@@ -11,7 +11,7 @@ export function HelperRow() {
   const [isOpen, setIsOpen] = useState(false);
   const save = useSetHelperKey();
   if (!helper) return null;
-  const isOwnKey = helper.key_source === 'continua';
+  const isOwnKey = helper.key_source === 'crossrig';
   /** The key that the person gave, also when the agent does not need it. */
   const last4 = helper.key_last4;
   return (
@@ -23,10 +23,10 @@ export function HelperRow() {
             ? `${name} is not on this computer. The pages give you prompts to copy.`
             : `${name} is not signed in. The pages give you prompts to copy.`
           : isOwnKey
-            ? `It uses the API key that you gave Continua${last4 ? `, which ends with ${last4}` : ''}. ${priceOf(helper)}`
+            ? `It uses the API key that you gave Crossrig${last4 ? `, which ends with ${last4}` : ''}. ${priceOf(helper)}`
             : helper.pays === 'api_key'
               ? `${name} has an API key of its own. ${priceOf(helper)}`
-              : `It is signed in. ${priceOf(helper)}${last4 ? ` It does not use the API key that you gave Continua, which ends with ${last4}.` : ''}`
+              : `It is signed in. ${priceOf(helper)}${last4 ? ` It does not use the API key that you gave Crossrig, which ends with ${last4}.` : ''}`
       }
       more={save.isError ? <Problem>{save.error.message}</Problem> : null}
     >

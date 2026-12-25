@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
 )
 
 // readers is how many parts of the sessions are read at once. The file has as many connections.

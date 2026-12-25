@@ -32,7 +32,7 @@ export function NotCompared({
           ? `${name} is still comparing the rules. Better wait for what it finds.`
           : compared.is_old
             ? 'The rules changed after your agent compared them, so two of them can contradict each other now.'
-            : 'Continua only finds rules with nearly the same words. Two rules with other words can still contradict each other, and no agent has compared them yet.'}
+            : 'Crossrig only finds rules with nearly the same words. Two rules with other words can still contradict each other, and no agent has compared them yet.'}
         {!isWorking && isReady && helper ? ` ${priceOf(helper)}` : ''}
       </p>
       {isWorking ? null : isReady ? (
@@ -134,7 +134,7 @@ export function Compare({ setup }: { setup: CodingSharedSetup }) {
     >
       {is_old
         ? 'It may not have seen all of them.'
-        : 'Continua finds only those with nearly the same words. An agent can find others too.'}{' '}
+        : 'Crossrig finds only those with nearly the same words. An agent can find others too.'}{' '}
       {isReady && helper
         ? `It gets the text of the rules and changes nothing. ${priceOf(helper)}`
         : ''}

@@ -12,9 +12,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 const (
@@ -29,7 +29,7 @@ const (
 	allowRead = "allow_read"
 )
 
-const checkupDescription = "Looks through the past sessions of this project with the user: what came back, what is new since the last check-up, and what they can ask. The first time it asks the user for permission to read the sessions. Run it when the user sets Continua up or wants a check-up."
+const checkupDescription = "Looks through the past sessions of this project with the user: what came back, what is new since the last check-up, and what they can ask. The first time it asks the user for permission to read the sessions. Run it when the user sets Crossrig up or wants a check-up."
 
 const checkupSchema = `{"summary":{"type":"string","description":"Only after a check-up: what you told the user, in at most 5 sentences, to show it next time"}}`
 
@@ -63,7 +63,7 @@ func (a *checkupAnswer) shorten() bool {
 }
 
 // addCheckup adds the tool for the check-up. It writes only in the file of
-// Continua: what the user allows, the sessions, and the summary.
+// Crossrig: what the user allows, the sessions, and the summary.
 func (s *server) addCheckup(m *mcp.Server) {
 	no := false
 	m.AddTool(&mcp.Tool{
@@ -114,14 +114,14 @@ func (s *server) checkup(ctx context.Context, req *mcp.CallToolRequest) (result 
 			}
 		case reply != nil:
 			return &says{
-				Says: "The user did not allow it, so Continua has read nothing.",
+				Says: "The user did not allow it, so Crossrig has read nothing.",
 				Next: "Go on without it, and do not ask again unless the user wants it.",
 			}, nil, nil
 		case !canAsk(req.ClientCapabilities()):
 			return &says{
 				FirstUse: true, URL: s.agentsURL() + "/settings",
-				Says: "The user has to allow Continua to read their past sessions, and this client cannot show the question.",
-				Next: "Ask the user to run continua serve and to allow it on the page in url. Then call this tool again.",
+				Says: "The user has to allow Crossrig to read their past sessions, and this client cannot show the question.",
+				Next: "Ask the user to run crossrig serve and to allow it on the page in url. Then call this tool again.",
 			}, nil, nil
 		default:
 			return nil, permissionQuestion(project, histories, settings), nil
@@ -136,7 +136,7 @@ func canAsk(client *mcp.ClientCapabilities) bool {
 	return client != nil && client.Elicitation != nil && (client.Elicitation.Form != nil || client.Elicitation.URL == nil)
 }
 
-// allowed says whether Continua may read the project, with the settings that it would use.
+// allowed says whether Crossrig may read the project, with the settings that it would use.
 func (s *server) allowed(ctx context.Context, project string) (settings coding.Settings, allowed bool, err error) {
 	db, err := coding.OpenReadOnly(ctx, s.Coding.Path)
 	if errors.Is(err, coding.ErrNoConsent) {
@@ -182,7 +182,7 @@ func (s *server) notRead(ctx context.Context, db *coding.DB) (string, error) {
 	if len(agents) == 0 {
 		return "", nil
 	}
-	return fmt.Sprintf("Continua does not read the sessions of %s. The user can allow it on %s/settings", namesOf(agents), s.agentsURL()), nil
+	return fmt.Sprintf("Crossrig does not read the sessions of %s. The user can allow it on %s/settings", namesOf(agents), s.agentsURL()), nil
 }
 
 // askedFor says what a question was about, to see whether the answer is still about the same.
@@ -202,21 +202,21 @@ func namesOf(histories []agentlog.History) string {
 	return strings.Join(names, "")
 }
 
-// permissionQuestion is what the user reads. Continua writes it and not the model, so it always
+// permissionQuestion is what the user reads. Crossrig writes it and not the model, so it always
 // says what they allow.
 func permissionQuestion(project string, histories []agentlog.History, settings coding.Settings) *mcp.ElicitParams {
-	kept := "Continua keeps a copy on this computer, with secrets masked. "
+	kept := "Crossrig keeps a copy on this computer, with secrets masked. "
 	switch {
 	case settings.HideText:
-		kept = "Continua keeps numbers and no text, as your settings say. "
+		kept = "Crossrig keeps numbers and no text, as your settings say. "
 	case settings.KeepTextDays > 0:
 		kept += fmt.Sprintf("It deletes the text after %d days. ", settings.KeepTextDays)
 	}
 	return &mcp.ElicitParams{
-		Message: fmt.Sprintf("May Continua read the past %s sessions of the project “%s” (%s)?\n\n"+
+		Message: fmt.Sprintf("May Crossrig read the past %s sessions of the project “%s” (%s)?\n\n"+
 			"These are your prompts, the answers, the commands and their results. %sIt sends them nowhere. "+
 			"What your coding agent looks up in them goes to its model, like all that it reads.\n\n"+
-			"You can take this back and delete the copy in Continua, in the settings of the coding agents.", namesOf(histories), filepath.Base(project), project, kept),
+			"You can take this back and delete the copy in Crossrig, in the settings of the coding agents.", namesOf(histories), filepath.Base(project), project, kept),
 		RequestedSchema: json.RawMessage(`{"type":"object","properties":{}}`),
 	}
 }
@@ -253,7 +253,7 @@ func (s *server) runCheckup(ctx context.Context) (result answer, err error) {
 	}
 	if errors.Is(err, coding.ErrNoConsent) || err == nil && !may {
 		return &says{
-			Says: "The user took the permission back, so Continua reads nothing more.",
+			Says: "The user took the permission back, so Crossrig reads nothing more.",
 			Next: "Go on without it, and do not ask again unless the user wants it.",
 		}, nil
 	}
@@ -276,7 +276,7 @@ func (s *server) runCheckup(ctx context.Context) (result answer, err error) {
 	q.project, err = shown.ProjectAt(ctx, s.Coding.Folder)
 	if errors.Is(err, coding.ErrNotFound) {
 		return &says{
-			Says: "Continua may read this project now, but there is no past session in it yet.",
+			Says: "Crossrig may read this project now, but there is no past session in it yet.",
 			Next: "Tell the user. After some sessions, a check-up says more.",
 		}, nil
 	}
@@ -356,7 +356,7 @@ func (q *question) checkup(ctx context.Context, file *coding.DB, unread int, not
 		result.Next = "Say that some history files could not be read. " + result.Next
 	}
 	if len(claims) == 0 {
-		result.Next = "Tell the user that Continua found nothing that came back often enough to say something about it, and what it cannot know. Do not make up a problem."
+		result.Next = "Tell the user that Crossrig found nothing that came back often enough to say something about it, and what it cannot know. Do not make up a problem."
 	}
 	return result, nil
 }

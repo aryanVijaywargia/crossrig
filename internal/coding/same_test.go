@@ -15,9 +15,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	codingschema "github.com/continua-ai/continua/db/schema/coding"
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	codingschema "github.com/aryanvijaywargia/crossrig/db/schema/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 func TestRemoteID(t *testing.T) {
@@ -337,7 +337,7 @@ func TestSeparate_WithItsOwn(t *testing.T) {
 	assert.Equal(t, []string{"a+b", "c+r"}, groupsOf(t, db))
 }
 
-// The answers from the time when Continua still asked: a no for a copy stays.
+// The answers from the time when Crossrig still asked: a no for a copy stays.
 func TestOpen_AnswersFromBefore(t *testing.T) {
 	ctx := context.Background()
 	db := openTestDB(t)

@@ -282,7 +282,7 @@ function Faults({ entries, skills }: { entries: readonly ToDo[]; skills: readonl
         ) : null
       }
     >
-      {rows.length === 0 ? <None>Continua found no fault so far.</None> : null}
+      {rows.length === 0 ? <None>Crossrig found no fault so far.</None> : null}
       <ul className={`${ROWS} grid-cols-[minmax(0,1fr)_auto]`}>
         {rows.slice(0, FEW).map(({ fault, name }) => (
           <li key={name} className={ROW}>

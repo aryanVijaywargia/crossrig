@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // The kinds of the changes that give the agents of a project the same: one file with rules, and links to skills.

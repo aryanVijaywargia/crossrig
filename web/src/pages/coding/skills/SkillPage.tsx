@@ -161,7 +161,7 @@ const PromptText = ({ text }: { text: string }) => (
   </p>
 );
 
-/** What Continua can do itself, and the prompt for the person who wants another agent to do it. */
+/** What Crossrig can do itself, and the prompt for the person who wants another agent to do it. */
 function Do({ children, note, text }: { children: ReactNode; note: ReactNode; text: string }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -395,7 +395,7 @@ function Verdict({
           <HowToTest name={name} />
         ) : (
           <p className="m-0 mt-3 max-w-[70ch] text-fg-3">
-            Continua can’t test it yet, because it is a command, or belongs to a plugin or to Codex.
+            Crossrig can’t test it yet, because it is a command, or belongs to a plugin or to Codex.
           </p>
         )}
       </Says>

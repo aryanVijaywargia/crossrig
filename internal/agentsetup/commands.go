@@ -5,11 +5,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // readCommands finds the command files of Claude Code, which it lists for the agent among the skills. They are not in
-// Items, because Continua can't switch one off.
+// Items, because Crossrig can't switch one off.
 func (r *reader) readCommands(projects []string) {
 	r.commandsIn("", filepath.Join(r.places.ClaudeFolder, "commands"))
 	for _, project := range projects {

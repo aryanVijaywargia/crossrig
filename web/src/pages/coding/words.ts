@@ -37,7 +37,7 @@ export const AGENT_NAMES: Record<CodingAgentId, string> = {
 export function changedText(results: ReadonlyArray<{ file?: string }>): string {
   const files = [...new Set(results.flatMap(({ file }) => file ?? []))];
   if (files.length === 0) return '';
-  return ` Continua changed ${files.length > 2 ? `${files.length} files` : LIST.format(files)}.`;
+  return ` Crossrig changed ${files.length > 2 ? `${files.length} files` : LIST.format(files)}.`;
 }
 
 /** Joins names, as in "Claude Code, Codex, and Pi". */
@@ -87,7 +87,7 @@ export const UNTITLED_SESSION = 'Untitled session';
 
 const DAY_MS = 86_400_000;
 
-/** The name of a session without a title. Continua deletes titles with the other old text. */
+/** The name of a session without a title. Crossrig deletes titles with the other old text. */
 export function untitledText(at: string, keepTextDays = 0): string {
   const isOld = keepTextDays > 0 && Date.now() - Date.parse(at) > keepTextDays * DAY_MS;
   return isOld ? `Text deleted after ${keepTextDays} days` : UNTITLED_SESSION;
@@ -95,7 +95,7 @@ export function untitledText(at: string, keepTextDays = 0): string {
 
 export function uncheckedText({ agent, agent_version }: CodingSession): string {
   const version = agent_version ? `version ${agent_version}` : 'this version';
-  return `Continua was not checked with ${version} of ${AGENT_NAMES[agent]}, so the numbers of this session can be wrong.`;
+  return `Crossrig was not checked with ${version} of ${AGENT_NAMES[agent]}, so the numbers of this session can be wrong.`;
 }
 
 export const countText = (value: number) => value.toLocaleString('en-US');
@@ -323,7 +323,7 @@ export function matchName({ in: place, name }: CodingMatch): string {
   return place === 'output' ? `${name}, output` : (name ?? 'Tool');
 }
 
-/** The place where a line that Continua added can be tested. */
+/** The place where a line that Crossrig added can be tested. */
 export const testPath = (change: string) => `${PATHS.done}#${change}`;
 
 export const sessionPath = (id: string) => `${PATHS.sessions}/${encodeURIComponent(id)}`;
@@ -400,8 +400,8 @@ export const NO_RESULTS: ReadonlySet<CodingAgentId> = new Set(['cursor']);
 /** What a session without a problem says about itself. */
 export function noProblemText({ agent }: CodingSession): string {
   return NO_RESULTS.has(agent)
-    ? `${AGENT_NAMES[agent]} keeps no results, so Continua cannot see what went wrong.`
-    : 'Continua saw no problem in this session.';
+    ? `${AGENT_NAMES[agent]} keeps no results, so Crossrig cannot see what went wrong.`
+    : 'Crossrig saw no problem in this session.';
 }
 
 /** How long the agent worked on a request. Cursor keeps no time of its steps, and then it is 0. */

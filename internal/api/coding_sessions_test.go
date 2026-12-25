@@ -13,13 +13,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/claudecode"
-	"github.com/continua-ai/continua/internal/agentlog/codex"
-	"github.com/continua-ai/continua/internal/agentlog/opencode"
-	"github.com/continua-ai/continua/internal/agentlog/price"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/claudecode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/codex"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/opencode"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/price"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // newCodingRouter returns a router whose file is in a new folder.
@@ -266,7 +266,7 @@ func TestCoding_ReadsTheHistory(t *testing.T) {
 	assert.Equal(t, 20, getCoding[CodingSessionList](t, router, "/api/coding/sessions").Total)
 }
 
-// A person who let Continua read one agent can add another one later.
+// A person who let Crossrig read one agent can add another one later.
 func TestCoding_ReadsCodexToo(t *testing.T) {
 	dir := t.TempDir()
 	for _, write := range []func(string, samplekit.Options) (*samplekit.Answers, error){samplekit.Write, samplekit.WriteCodex} {

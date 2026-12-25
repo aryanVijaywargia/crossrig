@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // Opened is a finished opening check.

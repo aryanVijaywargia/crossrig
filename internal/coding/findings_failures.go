@@ -5,7 +5,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // failures finds the commands that failed in several sessions: those that were not seen

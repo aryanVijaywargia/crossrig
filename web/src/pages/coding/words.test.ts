@@ -140,8 +140,8 @@ describe('the length of what an agent did', () => {
 describe('what the history of an agent leaves out', () => {
   it('is not called good or zero', () => {
     const of = (agent: string) => noProblemText({ agent } as CodingSession);
-    expect(of('codex')).toBe('Continua saw no problem in this session.');
-    expect(of('cursor')).toBe('Cursor keeps no results, so Continua cannot see what went wrong.');
+    expect(of('codex')).toBe('Crossrig saw no problem in this session.');
+    expect(of('cursor')).toBe('Cursor keeps no results, so Crossrig cannot see what went wrong.');
     expect(modelName('unknown')).toBe('Model not recorded');
   });
 });

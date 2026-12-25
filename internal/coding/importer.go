@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/folder"
+	"github.com/aryanvijaywargia/crossrig/db/gen/go/codingsqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/folder"
 )
 
 const (
@@ -70,7 +70,7 @@ type importer struct {
 	// round is the time between two looks at the live files.
 	round time.Duration
 
-	// counted is true once the totals are those of this version of Continua.
+	// counted is true once the totals are those of this version of Crossrig.
 	counted bool
 	// expiredAt is when the importer last removed the text that got too old.
 	expiredAt time.Time
@@ -352,7 +352,7 @@ func (im *importer) daily(ctx context.Context, allowed *Permission) error {
 }
 
 // oldFolders returns the folders whose path went away with their old text, by their id, as far as a
-// history file that the user lets Continua read still says it.
+// history file that the user lets Crossrig read still says it.
 func (im *importer) oldFolders(ctx context.Context, allowed *Permission) (map[string]string, error) {
 	if im.guest {
 		return nil, nil
@@ -406,7 +406,7 @@ func (im *importer) projectOf(history agentlog.History, file *agentlog.File) str
 	return im.projects[file.Source.Key]
 }
 
-// store is DB.Import for a file that the user still lets Continua read: they can take that back
+// store is DB.Import for a file that the user still lets Crossrig read: they can take that back
 // while the file is read, also in another process.
 func (im *importer) store(ctx context.Context, history agentlog.History, file *agentlog.File, fn func(*Update) error) error {
 	return im.db.Import(ctx, &file.Source, func(u *Update) error {
@@ -426,7 +426,7 @@ func (im *importer) store(ctx context.Context, history agentlog.History, file *a
 // waitForOther is how long ReadAllowed waits for another process that reads the same file.
 const waitForOther = 200 * time.Millisecond
 
-// ReadAllowed reads what is new in these histories, as far as the user lets Continua read them, for
+// ReadAllowed reads what is new in these histories, as far as the user lets Crossrig read them, for
 // about this long. It reports whether there is more: the next call goes on. A server that reads at
 // the same time does no harm. What cannot be listed is left out, because it can be of any project,
 // and so no error names a file. It fails with ErrNoConsent when the user allows nothing any more.
@@ -456,7 +456,7 @@ func (db *DB) ReadAllowed(ctx context.Context, atMost time.Duration, histories .
 	}
 }
 
-// ReadOnce reads what these histories have now, whether or not the user lets Continua read
+// ReadOnce reads what these histories have now, whether or not the user lets Crossrig read
 // the agent. It is for made-up histories.
 func (db *DB) ReadOnce(ctx context.Context, histories ...agentlog.History) (Progress, error) {
 	im := newImporter(db, histories)

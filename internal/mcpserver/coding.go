@@ -13,10 +13,10 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 // Coding is what the tools about the sessions of coding agents read.
@@ -55,7 +55,7 @@ type question struct {
 	// folder is where the agent works, and places where the setup of the user is.
 	folder string
 	places *agentsetup.Places
-	// data is the folder of Continua.
+	// data is the folder of Crossrig.
 	data  string
 	now   time.Time
 	limit int
@@ -169,9 +169,9 @@ func codingResult(a answer, limit int, err error) *mcp.CallToolResult {
 	}
 	switch {
 	case errors.Is(err, coding.ErrOutdated):
-		err = errors.New("an older Continua stored the sessions: ask the user to start continua serve one time, which brings the file up to date, or to wait when it is starting now. A large file takes some minutes. Then ask again")
+		err = errors.New("an older Crossrig stored the sessions: ask the user to start crossrig serve one time, which brings the file up to date, or to wait when it is starting now. A large file takes some minutes. Then ask again")
 	case errors.Is(err, coding.ErrTooNew):
-		err = errors.New("a newer Continua stored the sessions: ask the user to update the continua program that this MCP server runs")
+		err = errors.New("a newer Crossrig stored the sessions: ask the user to update the crossrig program that this MCP server runs")
 	}
 	if err != nil {
 		result.SetError(err)
@@ -183,7 +183,7 @@ func codingResult(a answer, limit int, err error) *mcp.CallToolResult {
 
 // says is an answer without numbers.
 type says struct {
-	// FirstUse is true when Continua has not read this project yet.
+	// FirstUse is true when Crossrig has not read this project yet.
 	FirstUse bool   `json:"first_use,omitempty"`
 	Says     string `json:"says"`
 	Next     string `json:"next"`
@@ -202,7 +202,7 @@ func (s *server) answerCoding(ctx context.Context, tool *codingTool, args json.R
 		}
 		return &says{
 			FirstUse: true,
-			Says:     "Continua has read no sessions, because the user has not allowed it yet.",
+			Says:     "Crossrig has read no sessions, because the user has not allowed it yet.",
 			Next:     firstUseNext,
 		}, tool.limit, nil
 	case err != nil:
@@ -215,7 +215,7 @@ func (s *server) answerCoding(ctx context.Context, tool *codingTool, args json.R
 	case errors.Is(err, coding.ErrNoProject):
 		return noProject(), tool.limit, nil
 	case errors.Is(err, coding.ErrNotFound):
-		return &says{FirstUse: true, Says: "Continua knows no session in this folder.", Next: firstUseNext}, tool.limit, nil
+		return &says{FirstUse: true, Says: "Crossrig knows no session in this folder.", Next: firstUseNext}, tool.limit, nil
 	case err != nil:
 		return nil, 0, err
 	}
@@ -241,7 +241,7 @@ func (s *server) setupOf(project *coding.Repository) *answers.SetupScope {
 
 func tookBack() answer {
 	return &says{
-		Says: "The user took back what Continua may read, so it answers nothing about past sessions.",
+		Says: "The user took back what Crossrig may read, so it answers nothing about past sessions.",
 		Next: "Go on with your task without it, and do not offer a check-up. When the user asks for one, coding_checkup asks them for permission.",
 	}
 }

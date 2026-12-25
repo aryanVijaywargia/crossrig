@@ -37,7 +37,7 @@ func (s *suite) plan() []spec {
 		}
 	}
 	arms := func(number int, isTask bool) []string {
-		return slices.DeleteFunc([]string{armNothing, armFiles, armContinua}, func(arm string) bool { return number > s.runsOf(arm, isTask) })
+		return slices.DeleteFunc([]string{armNothing, armFiles, armCrossrig}, func(arm string) bool { return number > s.runsOf(arm, isTask) })
 	}
 	for number := 1; number <= 3; number++ {
 		for i := range s.questions {
@@ -47,7 +47,7 @@ func (s *suite) plan() []spec {
 			add(number, i, s.tasks[i].name, arms(number, true)...)
 		}
 	}
-	first := []spec{{armContinua, s.questions[0].name, 1}, {armContinua, s.tasks[0].name, 1}}
+	first := []spec{{armCrossrig, s.questions[0].name, 1}, {armCrossrig, s.tasks[0].name, 1}}
 	all = slices.DeleteFunc(all, func(r spec) bool { return slices.Contains(first, r) })
 	return slices.Concat(first, all)
 }
@@ -137,8 +137,8 @@ func (r *runner) args(run spec, result string) []string {
 	if r.isTask(run.Case) {
 		more = append(more, "Write", "Edit")
 	}
-	if run.Arm == armContinua {
-		more = append(more, "mcp__plugin_continua_continua__*")
+	if run.Arm == armCrossrig {
+		more = append(more, "mcp__plugin_crossrig_crossrig__*")
 	}
 	return slices.Concat([]string{
 		"plugin", "eval", r.arm(run.Arm), "--case", run.Case, "--runs", "1", "--model", r.model,
@@ -165,7 +165,7 @@ func (r *runner) runOne(ctx context.Context, run spec) error {
 	raw := filepath.Join(dir, "eval.json")
 	cmd := exec.CommandContext(ctx, r.claude, r.args(run, raw)...)
 	home := filepath.Join(dir, "home")
-	if run.Arm == armContinua {
+	if run.Arm == armCrossrig {
 		if err := os.CopyFS(home, os.DirFS(r.home())); err != nil {
 			return err
 		}
@@ -224,8 +224,8 @@ func (r *runner) runOne(ctx context.Context, run spec) error {
 	if seen.outside != "" {
 		return fmt.Errorf("the run stopped for a reason outside the agent: %s (%s)", seen.outside, one.Error)
 	}
-	if run.Arm == armContinua && !seen.hasServer {
-		return errors.New("the MCP server of Continua did not start in the run")
+	if run.Arm == armCrossrig && !seen.hasServer {
+		return errors.New("the MCP server of Crossrig did not start in the run")
 	}
 	scored, err := r.score(ctx, run, seen)
 	if err != nil {
@@ -238,8 +238,8 @@ func (r *runner) runOne(ctx context.Context, run spec) error {
 	if err := writeJSON(filepath.Join(dir, "result.json"), scored); err != nil {
 		return err
 	}
-	fmt.Fprintf(r.out, "%-28s %-10s %7d tokens  $%.2f  %3.0f s  %d calls, %d of them to Continua%s\n",
-		run, scored.Result, scored.Tokens, scored.CostUSD, scored.Seconds, seen.count(""), scored.ContinuaCalls, cmp.Or(also(scored.Why), also(scored.Error)))
+	fmt.Fprintf(r.out, "%-28s %-10s %7d tokens  $%.2f  %3.0f s  %d calls, %d of them to Crossrig%s\n",
+		run, scored.Result, scored.Tokens, scored.CostUSD, scored.Seconds, seen.count(""), scored.CrossrigCalls, cmp.Or(also(scored.Why), also(scored.Error)))
 	return nil
 }
 

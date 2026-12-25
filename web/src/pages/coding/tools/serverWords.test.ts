@@ -49,7 +49,7 @@ const serverOf = (
 
 describe('the switch of a server that no session used', () => {
   it('says what changes, and in which file', () => {
-    const change = 'Continua switches it off in .claude/settings.local.json.';
+    const change = 'Crossrig switches it off in .claude/settings.local.json.';
     expect(serverOf([], [{ ...unused('claude_code'), change }]).off).toEqual({
       change,
       request: { action: 'switch_off', ids: ['claude_code'] },
@@ -109,7 +109,7 @@ describe('a server that is not used', () => {
 describe('what switches a server off', () => {
   const off = { change: 'It changes a file.', all_projects: false };
 
-  it('is there for the places where Continua can do it', () => {
+  it('is there for the places where Crossrig can do it', () => {
     const server = serverOf([claim('one', { switch_off: off }), claim('two')]);
     expect(server.off).toEqual({
       change: 'It changes a file.',
@@ -118,7 +118,7 @@ describe('what switches a server off', () => {
     expect(serverOf([claim('two')]).off).toBeUndefined();
   });
 
-  it('is there for one unused entry that Continua can change', () => {
+  it('is there for one unused entry that Crossrig can change', () => {
     const item = { ...unused('codex'), change: 'It changes a file.' };
     expect(serverOf([], [item]).off).toMatchObject({ change: item.change });
     expect(serverOf([], [unused('codex')]).off).toBeUndefined();

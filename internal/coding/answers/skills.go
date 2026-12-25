@@ -11,9 +11,9 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
 )
 
 // SkillGroup is what the user can do with a skill, as in the contract.
@@ -91,7 +91,7 @@ type SkillAdvice struct {
 	CleanUp bool
 	// OffFiles are those that SwitchOffSkills changes, for all agents and projects that have it.
 	OffFiles []string
-	// Tests has the names of its tests. CanTest is false when Continua can't test it yet, such as a skill of a plugin.
+	// Tests has the names of its tests. CanTest is false when Crossrig can't test it yet, such as a skill of a plugin.
 	Tests   []string
 	CanTest bool
 
@@ -376,7 +376,7 @@ func (a *adviser) nobodyHadIt() string {
 	case len(a.filter.Projects)+len(a.filter.Machines) > 0:
 		return "No session that you are looking at had it."
 	default:
-		return "No session that Continua knows had it."
+		return "No session that Crossrig knows had it."
 	}
 }
 

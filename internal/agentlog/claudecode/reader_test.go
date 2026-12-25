@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 var mainFile = &agentlog.Source{Agent: agentlog.ClaudeCode, Key: "k", MainKey: "k", SessionID: "s"}
@@ -409,7 +409,7 @@ func TestReader_TwoSkillsAreOneRequest(t *testing.T) {
 	}
 }
 
-// A fork can have the folder of the other session in what it copied. What the user let Continua
+// A fork can have the folder of the other session in what it copied. What the user let Crossrig
 // read goes by Where, so it has to say the same.
 func TestReader_FolderOfAFork(t *testing.T) {
 	t.Parallel()

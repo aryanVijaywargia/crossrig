@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-// standIn answers in place of the model, on this machine. In each run it asks Continua when it can,
+// standIn answers in place of the model, on this machine. In each run it asks Crossrig when it can,
 // calls the shell once and ends. It shows that the runner, the MCP server, the sandbox and the scorer
 // work together, and nothing about agents.
 type standIn struct{ *httptest.Server }
@@ -39,11 +39,11 @@ func newStandIn(s *suite) *standIn {
 			}
 			all += string(m.Content)
 		}
-		hasContinua := strings.Contains(all, "coding_overview")
+		hasCrossrig := strings.Contains(all, "coding_overview")
 		for _, tool := range request.Tools {
-			hasContinua = hasContinua || strings.HasSuffix(tool.Name, "__coding_overview")
+			hasCrossrig = hasCrossrig || strings.HasSuffix(tool.Name, "__coding_overview")
 		}
-		writeMessage(w, request.Stream, turns, s.script(turns, hasContinua, all))
+		writeMessage(w, request.Stream, turns, s.script(turns, hasCrossrig, all))
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "{}") })
 	return &standIn{httptest.NewServer(mux)}
@@ -58,15 +58,15 @@ func (m *standIn) env(s *suite) ([]string, error) {
 	}, os.MkdirAll(home, 0o755)
 }
 
-const overviewTool = "mcp__plugin_continua_continua__coding_overview"
+const overviewTool = "mcp__plugin_crossrig_crossrig__coding_overview"
 
 // script is what the stand-in does at a turn: one block of a message.
-func (s *suite) script(turn int, hasContinua bool, said string) map[string]any {
+func (s *suite) script(turn int, hasCrossrig bool, said string) map[string]any {
 	use := func(name string, input map[string]any) map[string]any {
 		return map[string]any{"type": "tool_use", "id": fmt.Sprintf("toolu_stand_in_%d", turn), "name": name, "input": input}
 	}
-	if !hasContinua {
-		turn++ // The first step is only for the arm with Continua.
+	if !hasCrossrig {
+		turn++ // The first step is only for the arm with Crossrig.
 	}
 	switch turn {
 	case 0:

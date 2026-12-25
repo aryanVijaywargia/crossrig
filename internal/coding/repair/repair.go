@@ -1,6 +1,6 @@
 // Package repair lets the user's own coding agent repair skills, or write a new one or a line for the instructions of a
 // project. It can also say which rules of two instruction files do not fit together.
-// The agent works in copies, in a folder of Continua that is gone afterwards. What it changed waits in the store until
+// The agent works in copies, in a folder of Crossrig that is gone afterwards. What it changed waits in the store until
 // the user saves it (coding.DB.SaveRepair), and a line until the user adds it like any other advice of the setup.
 package repair
 
@@ -17,9 +17,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/helper"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
 )
 
 var (
@@ -307,11 +307,11 @@ func (s *Service) run(ctx context.Context, folder string, job job) *coding.Repai
 		return &coding.Repair{State: coding.RepairFailed, Problem: "The agent is not signed in any more."}
 	case err != nil:
 		slog.Error("coding_repair_failed", "err", err)
-		return &coding.Repair{State: coding.RepairFailed, Problem: "Continua had an error during the work of the agent."}
+		return &coding.Repair{State: coding.RepairFailed, Problem: "Crossrig had an error during the work of the agent."}
 	case len(end.Files) == 0 && end.Line == "":
 		end.State = coding.RepairFailed
 		if isRefused {
-			end.Problem = "Claude Code was not allowed to write in the folder that Continua made for its work, so there is no result. Nothing is wrong with your project."
+			end.Problem = "Claude Code was not allowed to write in the folder that Crossrig made for its work, so there is no result. Nothing is wrong with your project."
 		}
 	default:
 		end.State = coding.RepairReady

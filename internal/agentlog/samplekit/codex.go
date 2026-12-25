@@ -142,7 +142,7 @@ func (t *thread) meta(about record) {
 	t.line("session_meta", payload)
 }
 
-// Texts in the files of Codex that Continua must not store.
+// Texts in the files of Codex that Crossrig must not store.
 const (
 	codexThought = "The person wants a small change, so I keep the plan short."
 	codexSealed  = "c2FtcGxla2l0LXNlYWxlZC1yZWFzb25pbmc="

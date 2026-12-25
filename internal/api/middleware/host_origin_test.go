@@ -31,8 +31,8 @@ func TestHostOriginGuard(t *testing.T) {
 		{name: "ipv4 loopback", method: http.MethodGet, path: "/api/coding/status", host: "127.0.0.1:8080", wantStatus: http.StatusNoContent},
 		{name: "ipv4 loopback without port", method: http.MethodGet, path: "/api/coding/status", host: "127.0.0.1", wantStatus: http.StatusNoContent},
 		{name: "ipv6 loopback", method: http.MethodGet, path: "/api/coding/status", host: "[::1]:8080", wantStatus: http.StatusNoContent},
-		{name: "configured host", method: http.MethodGet, path: "/api/coding/status", host: "continua.example.com", wantStatus: http.StatusNoContent},
-		{name: "configured host with port and case", method: http.MethodGet, path: "/api/coding/status", host: "Continua.Example.com:443", wantStatus: http.StatusNoContent},
+		{name: "configured host", method: http.MethodGet, path: "/api/coding/status", host: "crossrig.example.com", wantStatus: http.StatusNoContent},
+		{name: "configured host with port and case", method: http.MethodGet, path: "/api/coding/status", host: "Crossrig.Example.com:443", wantStatus: http.StatusNoContent},
 		{name: "configured ipv6 host", method: http.MethodGet, path: "/api/coding/status", host: "[fd00::5]:8080", wantStatus: http.StatusNoContent},
 		{name: "foreign host read", method: http.MethodGet, path: "/api/coding/status", host: "evil.example:8080", wantStatus: http.StatusForbidden, wantCode: "host_not_allowed"},
 		{name: "foreign host write", method: http.MethodPost, path: "/api/coding/consent", host: "evil.example", contentType: "application/json", body: `{"hide_text":true}`, wantStatus: http.StatusForbidden, wantCode: "host_not_allowed"},
@@ -47,7 +47,7 @@ func TestHostOriginGuard(t *testing.T) {
 		// Origin rule.
 		{name: "same origin ui write", method: http.MethodPost, path: "/api/coding/consent", host: "localhost:8080", origin: "http://localhost:8080", contentType: "application/json", body: `{}`, wantStatus: http.StatusNoContent},
 		{name: "vite dev server origin", method: http.MethodPost, path: "/api/coding/data", host: "127.0.0.1:8080", origin: "http://localhost:3000", wantStatus: http.StatusNoContent},
-		{name: "configured origin", method: http.MethodGet, path: "/api/coding/status", host: "continua.example.com", origin: "https://continua.example.com", wantStatus: http.StatusNoContent},
+		{name: "configured origin", method: http.MethodGet, path: "/api/coding/status", host: "crossrig.example.com", origin: "https://crossrig.example.com", wantStatus: http.StatusNoContent},
 		{name: "foreign origin read", method: http.MethodGet, path: "/api/coding/status", host: "localhost:8080", origin: "http://evil.example", wantStatus: http.StatusForbidden, wantCode: "origin_not_allowed"},
 		{name: "foreign origin write", method: http.MethodPost, path: "/api/coding/consent", host: "127.0.0.1:8080", origin: "http://evil.example", contentType: "application/json", body: `{"hide_text":true}`, wantStatus: http.StatusForbidden, wantCode: "origin_not_allowed"},
 		{name: "wildcard bind origin", method: http.MethodPost, path: "/api/coding/consent", host: "127.0.0.1:8080", origin: "http://0.0.0.0:8080", contentType: "application/json", body: `{}`, wantStatus: http.StatusForbidden, wantCode: "origin_not_allowed"},
@@ -64,7 +64,7 @@ func TestHostOriginGuard(t *testing.T) {
 	}
 
 	// "", 0.0.0.0 and :: stand for a HOST bind value that names no host.
-	guard := HostOriginGuard([]string{"continua.example.com", "[fd00::5]", "", "0.0.0.0", "::"})
+	guard := HostOriginGuard([]string{"crossrig.example.com", "[fd00::5]", "", "0.0.0.0", "::"})
 	handler := guard(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))

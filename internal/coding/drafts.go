@@ -11,8 +11,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 // DraftKind is a kind of Draft, as in the contract.
@@ -27,7 +27,7 @@ const (
 // ErrTextMissing reports that a draft needs text that is hidden or deleted.
 var ErrTextMissing = errors.New("coding: the text of the sessions is not stored")
 
-// Draft is a skill or an eval made from a finding with a fixed template. Continua writes it
+// Draft is a skill or an eval made from a finding with a fixed template. Crossrig writes it
 // into no folder and runs no eval.
 type Draft struct {
 	Kind DraftKind

@@ -16,9 +16,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/agentlog/codex"
-	"github.com/continua-ai/continua/internal/agentlog/samplekit"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/codex"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog/samplekit"
 )
 
 // codexHistory writes the made-up sessions of Codex and returns their folder.
@@ -152,7 +152,7 @@ func stepFacts(t *testing.T, db *DB) (lines []string) {
 }
 
 // Without the text the numbers, the marks and the results of the checks are the same, also when
-// Continua reads each file in parts.
+// Crossrig reads each file in parts.
 func TestImporter_CodexWithHiddenText(t *testing.T) {
 	t.Parallel()
 	folder := codexHistory(t)
@@ -205,7 +205,7 @@ func codexLines(payloads ...string) []string {
 	return lines
 }
 
-// Continua looks every two seconds, so it reads the output of a long command in parts, and it
+// Crossrig looks every two seconds, so it reads the output of a long command in parts, and it
 // can start again between them. The rows are those of one read, also without the text.
 func TestImporter_PartsOfARunningCommand(t *testing.T) {
 	t.Parallel()

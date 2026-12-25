@@ -87,7 +87,7 @@ export const useDecidedClaims = () =>
 
 /**
  * What the person could do next, for the chosen projects and agent, the most useful first. It
- * looks at all the time that Continua knows, because what comes back does so over weeks.
+ * looks at all the time that Crossrig knows, because what comes back does so over weeks.
  */
 export function useSuggestions() {
   const scope = useAllTime();
@@ -134,7 +134,7 @@ export function useSuggestions() {
     outdated: Boolean(findingsQuery.data?.outdated || claimsQuery.data?.outdated),
     /** What the sessions show about the MCP servers that fail. */
     failingServers: withoutChange.filter(isServer),
-    /** What came back, and has no change that Continua can name. */
+    /** What came back, and has no change that Crossrig can name. */
     noted: withoutChange.filter((claim) => !isServer(claim)),
   };
 }

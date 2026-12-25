@@ -1,6 +1,6 @@
 // Package agentsetup reads what the user set up for their coding agents: skills, MCP servers and
 // the rules in the instruction files. It can switch one of them off, and on again. It is the only
-// code of Continua that writes in the files of an agent.
+// code of Crossrig that writes in the files of an agent.
 //
 // ReplaceAll writes the text of skills that the user's agent repaired, after the user has seen it.
 //
@@ -30,7 +30,7 @@ var (
 	// ErrLater reports that a later change of the same files has to be undone first.
 	ErrLater = errors.New("a later change has the same files")
 	// ErrUnknownForm reports a file that this package cannot change safely.
-	ErrUnknownForm = errors.New("the file has a form that Continua does not change")
+	ErrUnknownForm = errors.New("the file has a form that Crossrig does not change")
 	// ErrAlready reports that it is switched off already.
 	ErrAlready = errors.New("it is off already")
 	// ErrOutside reports a file of a project that is a link to another place.
@@ -71,7 +71,7 @@ type Edit struct {
 	// Value is what the entry gets, or the name of the server or the path of the skill.
 	Value any `json:"value,omitempty"`
 	// Lines is what goes away, and Before and After are the lines around it. For AddLines it is what
-	// comes in, and Before what Continua wrote above it.
+	// comes in, and Before what Crossrig wrote above it.
 	Lines  string `json:"lines,omitempty"`
 	Before string `json:"before,omitempty"`
 	After  string `json:"after,omitempty"`
@@ -643,7 +643,7 @@ func (e *Edit) rewrite(change func(data []byte, isNew bool) ([]byte, error)) err
 
 // replaceFile writes a new file and gives it the name of the old one, when that is still as it was.
 func replaceFile(target string, data []byte, mode fs.FileMode, isSame func() error) (err error) {
-	file, err := os.CreateTemp(filepath.Dir(target), ".continua-*")
+	file, err := os.CreateTemp(filepath.Dir(target), ".crossrig-*")
 	if err != nil {
 		return err
 	}

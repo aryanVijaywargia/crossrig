@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 // Pick is whose words stay of two rules about the same thing.
@@ -21,15 +21,15 @@ const (
 	PickBoth   Pick = "both"
 )
 
-// Choices are what the user decided about the rules. What is not in them stays as Continua suggests.
+// Choices are what the user decided about the rules. What is not in them stays as Crossrig suggests.
 type Choices struct {
 	// Places are by the id of the rule, and Picks by that of the pair.
 	Places map[string]Place
 	Picks  map[string]Pick
 }
 
-// ErrCantShare reports files that Continua does not change, see Instructions.Trouble.
-var ErrCantShare = errors.New("continua does not change these files")
+// ErrCantShare reports files that Crossrig does not change, see Instructions.Trouble.
+var ErrCantShare = errors.New("crossrig does not change these files")
 
 // SharePlan is what the files become.
 type SharePlan struct {
@@ -383,7 +383,7 @@ func below(text string, level int) string {
 	d := readDocument("", text)
 	least := 7
 	if n := len(d.titles); n > 0 && "## "+d.titles[n-1].text == AdviceHeading {
-		d.titles = d.titles[:n-1] // Continua finds this one again by its form.
+		d.titles = d.titles[:n-1] // Crossrig finds this one again by its form.
 	}
 	for i := range d.titles {
 		least = min(least, d.titles[i].level)

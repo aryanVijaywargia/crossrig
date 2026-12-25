@@ -14,9 +14,9 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
 )
 
 // claim is an answers.Claim in a tool's answer.
@@ -694,7 +694,7 @@ func suggestions(ctx context.Context, q *question, args json.RawMessage) (answer
 			continue
 		}
 		if c.Change == "" {
-			nothing = "Something came back, but Continua knows no change that helps. coding_overview shows it."
+			nothing = "Something came back, but Crossrig knows no change that helps. coding_overview shows it."
 			continue
 		}
 		result.Total++
@@ -733,7 +733,7 @@ type extension struct {
 	// failing has it.
 	LastError  string `json:"last_error,omitempty"`
 	LastFailed string `json:"last_failed,omitempty"`
-	// Claims has the ids of what Continua says about it.
+	// Claims has the ids of what Crossrig says about it.
 	Claims []string   `json:"claims,omitempty"`
 	Models []modelUse `json:"models,omitempty"`
 	Tools  []toolUse  `json:"tools,omitempty"`
@@ -796,7 +796,7 @@ func extensions(ctx context.Context, q *question, args json.RawMessage) (answer,
 	}
 	result := &extensionsAnswer{
 		Project: q.project.Name, Scope: in.Scope, Extensions: []extension{}, URL: q.agents, Trust: trust, rest: rest{offset: in.Offset},
-		Note: "Continua counts what the histories show, and reads no configuration.",
+		Note: "Crossrig counts what the histories show, and reads no configuration.",
 	}
 	shown := own
 	if in.Scope == "setup" {
@@ -988,7 +988,7 @@ func search(ctx context.Context, q *question, args json.RawMessage) (answer, err
 	result.whenMore = "Open a session or a step with coding_open. There are more sessions than this answer has: if none of these answers the question, search again with the words that tell the most." + again
 	switch {
 	case settings.HideText:
-		result.Next = "The user's settings store no text, so a search finds little or nothing. Say that Continua cannot know it."
+		result.Next = "The user's settings store no text, so a search finds little or nothing. Say that Crossrig cannot know it."
 	case page.Total > 0 && result.More:
 		result.Next = result.whenMore
 	case page.Total > 0 && anyWord:

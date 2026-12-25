@@ -1,4 +1,4 @@
-// Package keys stores the API keys that the user gave to Continua: in the OS keychain, or in a file
+// Package keys stores the API keys that the user gave to Crossrig: in the OS keychain, or in a file
 // that only they can read where there is no keychain.
 package keys
 
@@ -17,11 +17,11 @@ import (
 
 	"github.com/zalando/go-keyring"
 
-	"github.com/continua-ai/continua/internal/filelock"
+	"github.com/aryanvijaywargia/crossrig/internal/filelock"
 )
 
 // keyringService is the OS keychain service that holds the API keys, with one entry for each.
-const keyringService = "continua"
+const keyringService = "crossrig"
 
 // ErrKeychain is the error of a call that needs a key in an OS keychain that is locked or
 // refuses access.
@@ -38,7 +38,7 @@ type keyStore struct {
 	// file is the credentials file: a JSON object from entry to key. An empty key is a
 	// note that the keychain holds the key of the entry, so that delete can tell a locked
 	// keychain with the key from a computer without a keychain. The keychain also changes
-	// without Continua, so each read of a key there corrects its note. The notes are not in
+	// without Crossrig, so each read of a key there corrects its note. The notes are not in
 	// the database, which people move to machines with other keychains.
 	file string
 	mu   sync.Mutex

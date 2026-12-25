@@ -47,8 +47,8 @@ function keepView({
   advanced = true,
   ...scope
 }: Partial<{ advanced: boolean; agent: string; period: Period; projects: string[] }> = {}) {
-  localStorage.setItem('continua_coding_advanced', advanced ? '1' : '0');
-  sessionStorage.setItem('continua_coding_scope', JSON.stringify({ period: 'all', ...scope }));
+  localStorage.setItem('crossrig_coding_advanced', advanced ? '1' : '0');
+  sessionStorage.setItem('crossrig_coding_scope', JSON.stringify({ period: 'all', ...scope }));
 }
 beforeEach(() => {
   localStorage.clear();
@@ -262,7 +262,7 @@ describe('what is done', () => {
     const api = createSampleApi();
     api.listEffects = async () => ({ outdated: false, changes: [] });
     open(PATHS.done, api);
-    expect(await screen.findByText(/Continua knows of no change yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/Crossrig knows of no change yet/)).toBeInTheDocument();
   });
 
   it('can try again', async () => {
@@ -273,7 +273,7 @@ describe('what is done', () => {
       .mockResolvedValue({ outdated: false, changes: [] });
     const { user } = open(PATHS.done, api);
     await user.click(await screen.findByRole('button', { name: /try again/i }));
-    expect(await screen.findByText(/Continua knows of no change yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/Crossrig knows of no change yet/)).toBeInTheDocument();
   });
 });
 
@@ -384,7 +384,7 @@ describe('what can be switched off', () => {
         id,
         name: 'calendar',
         done: false,
-        problem: 'The file has other text there now, so Continua changed nothing.',
+        problem: 'The file has other text there now, so Crossrig changed nothing.',
       })),
     });
     const { user } = open(PATHS.switchOff, api);
@@ -442,7 +442,7 @@ describe('Home', () => {
     api.getStatus = never;
     open('/agents', api);
     expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('link', { name: 'Continua, home' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Crossrig, home' })).toBeInTheDocument();
   });
 
   it('says when the history of all time did not come, and asks again', async () => {
@@ -567,7 +567,7 @@ describe('Home', () => {
     await waitFor(() => expect(getOverview).toHaveBeenCalledTimes(asked + 2));
   });
 
-  it('says when Continua can read another agent that the person has', async () => {
+  it('says when Crossrig can read another agent that the person has', async () => {
     const api = createSampleApi();
     const getStatus = api.getStatus.bind(api);
     api.getStatus = async () => {
@@ -582,7 +582,7 @@ describe('Home', () => {
       };
     };
     const { router, user } = open('/agents', api);
-    await user.click(await screen.findByRole('link', { name: 'Continua can read Codex too' }));
+    await user.click(await screen.findByRole('link', { name: 'Crossrig can read Codex too' }));
     expect(router.state.location.pathname).toBe('/agents/settings');
     expect(screen.queryByText(/Gemini CLI too/)).not.toBeInTheDocument();
     const agents = await screen.findByRole('region', { name: 'Agents' });
@@ -591,11 +591,11 @@ describe('Home', () => {
     expect(names.at(-1)).toHaveTextContent('Claude Code');
   });
 
-  it('says that Continua reads only some projects', async () => {
+  it('says that Crossrig reads only some projects', async () => {
     open('/agents', createSampleApi({ onlyProjects: ['harbor-api'] }));
     expect(
       await screen.findByRole('link', {
-        name: 'Continua does not read all sessions of Claude Code, Codex, and Gemini CLI',
+        name: 'Crossrig does not read all sessions of Claude Code, Codex, and Gemini CLI',
       })
     ).toBeInTheDocument();
   });
@@ -781,7 +781,7 @@ describe('Home', () => {
     api.getCleanUp = async () => ({ items: [], done: [], reading: true });
     await act(() => client.invalidateQueries());
     expect(
-      await screen.findByText(/^Continua is still reading your sessions\. What/)
+      await screen.findByText(/^Crossrig is still reading your sessions\. What/)
     ).toBeVisible();
     expect(screen.queryByText(/Nothing to change right now/)).not.toBeInTheDocument();
   });
@@ -834,7 +834,7 @@ describe('the chosen projects, agent and time', () => {
   it('starts with everything when the browser holds something that it does not know', async () => {
     setClockToNoon();
     sessionStorage.setItem(
-      'continua_coding_scope',
+      'crossrig_coding_scope',
       JSON.stringify({ projects: 'harbor-api', period: 'century', agent: 'toString' })
     );
     open('/agents');
@@ -1394,7 +1394,7 @@ describe('the projects in the side menu', () => {
 describe('two folders of one project', () => {
   const OLD = 'r-e8d315';
   const NOW = 'r-91c2aa';
-  const kept = () => JSON.parse(sessionStorage.getItem('continua_coding_scope')!).projects;
+  const kept = () => JSON.parse(sessionStorage.getItem('crossrig_coding_scope')!).projects;
   const card = async () => within(await screen.findByRole('region', { name: 'Projects' }));
   const join = async (user: UserEvent) => {
     const projects = await card();
@@ -1587,7 +1587,7 @@ describe('the simple view', () => {
     await user.click(await screen.findByRole('button', { name: 'Show every step' }));
     expect(await screen.findByRole('navigation', { name: 'Requests' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Advanced view' })).toBeChecked();
-    expect(localStorage.getItem('continua_coding_advanced')).toBe('1');
+    expect(localStorage.getItem('crossrig_coding_advanced')).toBe('1');
   });
 
   it('has the list of sessions too', async () => {
@@ -2063,7 +2063,7 @@ describe('a session', () => {
   it('can be deleted after a second question', async () => {
     const api = createSampleApi();
     const { router, user } = open(`/agents/sessions/${await idOf(api, 'radar view')}`, api);
-    await user.click(await screen.findByRole('button', { name: 'Delete from Continua' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete from Crossrig' }));
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('The file of Claude Code stays as it is.');
     await user.click(within(dialog).getByRole('button', { name: 'Delete session' }));
@@ -2080,7 +2080,7 @@ describe('a session', () => {
     await within(await screen.findByRole('region', { name: 'Places with the text' })).findAllByText(
       'levels'
     );
-    await user.click(screen.getByRole('button', { name: 'Delete from Continua' }));
+    await user.click(screen.getByRole('button', { name: 'Delete from Crossrig' }));
     await user.click(screen.getByRole('button', { name: 'Delete session' }));
     await screen.findByText('43 sessions');
     const inMemory = client.getQueryCache().getAll();
@@ -2273,7 +2273,7 @@ describe('the suggestions', () => {
     expect(names).toHaveLength(2);
     for (const name of names) {
       await user.selectOptions(pick, name);
-      expect(item.getByRole('heading', { name: `What Continua saw in ${name}` })).toBeVisible();
+      expect(item.getByRole('heading', { name: `What Crossrig saw in ${name}` })).toBeVisible();
     }
   });
 
@@ -2336,7 +2336,7 @@ describe('the suggestions', () => {
       const title = screen.getByRole('article').getAttribute('aria-label')!;
       expect(second).toHaveTextContent(title);
       expect(screen.getByRole('heading', { level: 2, name: title })).toBeInTheDocument();
-      expect(screen.getAllByRole('heading', { name: /^What Continua saw/ })).toHaveLength(1);
+      expect(screen.getAllByRole('heading', { name: /^What Crossrig saw/ })).toHaveLength(1);
     }
   });
 
@@ -2646,7 +2646,7 @@ describe('the suggestions', () => {
     await user.click(save);
     expect(
       await screen.findByText(
-        'Saved. New sessions can use the skill. Continua changed ~/code/harbor-api/.agents/skills/start-local-setup/SKILL.md.'
+        'Saved. New sessions can use the skill. Crossrig changed ~/code/harbor-api/.agents/skills/start-local-setup/SKILL.md.'
       )
     ).toBeInTheDocument();
     const state = async () => (await api.getFinding(finding_id!)).finding.decision.state;
@@ -2664,7 +2664,7 @@ describe('the suggestions', () => {
     const write = { name: 'Let Claude Code write the line' };
     await user.click(await screen.findByRole('button', write));
     expect(
-      await screen.findByText(/Continua can’t show it here/, {}, { timeout: 5000 })
+      await screen.findByText(/Crossrig can’t show it here/, {}, { timeout: 5000 })
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Discard the line' }));
     expect(await screen.findByRole('button', write)).toBeInTheDocument();
@@ -2770,7 +2770,7 @@ describe('a finding', () => {
     const api = createSampleApi();
     const decide = vi.spyOn(api, 'decide');
     const { user } = open(`/agents/suggestions/${(await findingOf(api, 'quill-parser')).id}`, api);
-    const writes = () => screen.queryByText(/^Continua (writes into this|makes this new) file/);
+    const writes = () => screen.queryByText(/^Crossrig (writes into this|makes this new) file/);
     const notUseful = await screen.findByRole('button', { name: 'Not useful' });
     expect(writes()).toHaveTextContent(/CLAUDE\.md$/);
     await user.click(notUseful);
@@ -2898,7 +2898,7 @@ describe('a draft', () => {
     const prompt = files[0].text;
     expect(await screen.findByLabelText(/instruction\.md/)).toHaveValue(prompt);
     await router.navigate(`/agents/sessions/${cases[0].step.session_id}`);
-    await user.click(await screen.findByRole('button', { name: 'Delete from Continua' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete from Crossrig' }));
     await user.click(screen.getByRole('button', { name: 'Delete session' }));
     await screen.findByText('43 sessions');
     await router.navigate(`/agents/suggestions/${id}/eval`);
@@ -2955,7 +2955,7 @@ describe('a draft', () => {
     const { id } = await findingOf(api, 'quill-parser');
     await api.updateSettings({ hide_text: true });
     open(`/agents/suggestions/${id}`, api);
-    expect(await screen.findByText(/Continua keeps no text of your sessions/)).toBeInTheDocument();
+    expect(await screen.findByText(/Crossrig keeps no text of your sessions/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Create/ })).not.toBeInTheDocument();
   });
 });
@@ -3035,7 +3035,7 @@ describe('the other pages', () => {
 
   it('does not say that one project only uses a skill when others are left out', async () => {
     const projects = [REPOSITORIES.harbor.id, REPOSITORIES.quill.id];
-    sessionStorage.setItem('continua_coding_scope', JSON.stringify({ projects }));
+    sessionStorage.setItem('crossrig_coding_scope', JSON.stringify({ projects }));
     open(PATHS.skills);
     expect(await screen.findByRole('region', { name: 'What is broken?' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Which belong in one project?' })).toBeNull();
@@ -3266,8 +3266,8 @@ describe('the other pages', () => {
     [PATHS.tools, 'Do your agent’s tools work, and does it need them all?'],
     [PATHS.evals, 'Which skills make the work better?'],
     [PATHS.suggestions, 'What can you change, so that your agents work better?'],
-    [PATHS.connect, 'Let your agent ask Continua'],
-    [PATHS.settings, 'What may Continua read, keep and change?'],
+    [PATHS.connect, 'Let your agent ask Crossrig'],
+    [PATHS.settings, 'What may Crossrig read, keep and change?'],
   ])('says on %s what the page is for, before any number', async (path, purpose) => {
     open(path);
     // Two pages have another branch for the time before their list is there.
@@ -3481,7 +3481,7 @@ describe('the other pages', () => {
     );
     await act(() => router.navigate('/agents/skills/go-tests'));
     expect(await card('go-tests')).toHaveTextContent('13 of at most 29 runs are done');
-    expect(await card('go-tests')).toHaveTextContent('continua skills test go-tests');
+    expect(await card('go-tests')).toHaveTextContent('crossrig skills test go-tests');
   });
 
   it('has the results of all skills on the page of the evals', async () => {
@@ -3503,7 +3503,7 @@ describe('the other pages', () => {
 
   it('names a test that nobody started, or that can’t start, on the page of the evals', async () => {
     const api = createSampleApi();
-    const test = { command: 'continua skills test', results: [] };
+    const test = { command: 'crossrig skills test', results: [] };
     api.listSkillTests = async () => ({
       tests: [
         { ...test, name: 'notes', skill: 'release-notes', state: 'invalid', why: 'it has no task' },
@@ -3611,9 +3611,9 @@ describe('the other pages', () => {
     setMatchMediaMatches(false);
     const { router } = open('/agents/skills/release-notes', api);
     const card = () => screen.findByRole('region', { name: /^The skill / });
-    expect(await card()).toHaveTextContent('Write a Continua test for my skill release-notes.');
+    expect(await card()).toHaveTextContent('Write a Crossrig test for my skill release-notes.');
     await act(() => router.navigate('/agents/skills/design-kit%3Aicons'));
-    expect(await card()).toHaveTextContent('Continua can’t test it yet');
+    expect(await card()).toHaveTextContent('Crossrig can’t test it yet');
 
     api.listSkills = async () => ({ ...list, skills: [{ ...skills[0], tests: ['notes'] }] });
     api.listSkillTests = async () => ({
@@ -3622,7 +3622,7 @@ describe('the other pages', () => {
           name: 'notes',
           state: 'invalid',
           why: 'the project is gone',
-          command: 'continua skills check notes',
+          command: 'crossrig skills check notes',
           skill: 'release-notes',
           results: [],
         },
@@ -3631,7 +3631,7 @@ describe('the other pages', () => {
     cleanup();
     open('/agents/skills/release-notes', api);
     expect(await card()).toHaveTextContent('The test notes can’t start: the project is gone');
-    expect(await card()).toHaveTextContent('continua skills check notes');
+    expect(await card()).toHaveTextContent('crossrig skills check notes');
 
     // Its skill is switched off, so there is no advice for it.
     const tests = sampleSkillTests()
@@ -3955,7 +3955,7 @@ describe('the other pages', () => {
           says: '4 of 9 calls failed.',
           change: undefined,
           finding_id: undefined,
-          switch_off: { change: 'Continua switches it off in a file.', all_projects: false },
+          switch_off: { change: 'Crossrig switches it off in a file.', all_projects: false },
           extension: { kind: 'mcp_server' as const, name: 'tracker' },
           proof: [{ session_id: 'one', at: '2026-12-01T10:00:00Z' }],
         },
@@ -3986,7 +3986,7 @@ describe('the other pages', () => {
       'href',
       toDoPath('tools', FAILING_SERVERS)
     );
-    expect(server).toHaveTextContent('Continua switches it off in a file. And in another one.');
+    expect(server).toHaveTextContent('Crossrig switches it off in a file. And in another one.');
     await user.click(within(server).getByRole('button', { name: 'Switch it off' }));
     expect(change).toHaveBeenLastCalledWith({
       action: 'switch_off_servers',
@@ -4001,7 +4001,7 @@ describe('the other pages', () => {
     expect(within(todo).getByRole('link', { name: 'tracker' })).toBeInTheDocument();
     expect(within(todo).getByRole('button', { name: /^Copy repair prompt/ })).toBeVisible();
     expect(within(todo).getByRole('button', { name: /^Switch it off ?: tracker/ })).toBeVisible();
-    expect(todo).toHaveTextContent('Continua switches it off in a file. And in another one.');
+    expect(todo).toHaveTextContent('Crossrig switches it off in a file. And in another one.');
   });
 
   it('says for which projects it switches a server off', async () => {
@@ -4010,15 +4010,15 @@ describe('the other pages', () => {
     const row = box.closest('li')!;
     expect(row).toHaveTextContent('Your whole setup · Claude Code');
     await user.click(within(row).getByText('Details'));
-    expect(row).toHaveTextContent('Continua switches it off in ~/.claude/settings.json.');
+    expect(row).toHaveTextContent('Crossrig switches it off in ~/.claude/settings.json.');
     // Beside the button too, where nobody has to open something, and only for what is ticked.
-    const file = 'Continua writes into this file: ~/.claude/settings.json';
+    const file = 'Crossrig writes into this file: ~/.claude/settings.json';
     const says = screen.getByText(/^Nothing is deleted/).closest('div')!;
     expect(says).toHaveTextContent(file);
     for (const ticked of screen.getAllByRole('checkbox', { checked: true })) {
       await user.click(ticked);
     }
-    expect(says).not.toHaveTextContent('Continua writes');
+    expect(says).not.toHaveTextContent('Crossrig writes');
   });
 
   it('switches off a server that nobody used, and brings it back', async () => {
@@ -4027,7 +4027,7 @@ describe('the other pages', () => {
     await user.click(await within(server).findByRole('button', { name: 'Switch it off' }));
     expect(
       await screen.findByText(
-        /^calendar is switched off\. .+ Continua changed ~\/\.claude\/settings\.json\.$/
+        /^calendar is switched off\. .+ Crossrig changed ~\/\.claude\/settings\.json\.$/
       )
     ).toBeVisible();
     await waitFor(() =>
@@ -4037,16 +4037,16 @@ describe('the other pages', () => {
     expect(await within(server).findByRole('button', { name: 'Switch it off' })).toBeVisible();
   });
 
-  it('has the command for each agent, and says that Continua does not ask again', async () => {
+  it('has the command for each agent, and says that Crossrig does not ask again', async () => {
     const { user } = open(PATHS.connect);
     expect(await screen.findByText(/^claude mcp add --scope user/)).toHaveTextContent(
-      /-- continua mcp serve/
+      /-- crossrig mcp serve/
     );
-    expect(screen.getAllByText('/mcp__continua__check_up')).not.toHaveLength(0);
+    expect(screen.getAllByText('/mcp__crossrig__check_up')).not.toHaveLength(0);
     expect(await screen.findByText(/so it does not ask again/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Codex' }));
-    expect(screen.getByText(/^codex mcp add continua -- continua mcp serve/)).toBeInTheDocument();
-    expect(screen.queryByText(/mcp__continua__/)).not.toBeInTheDocument();
+    expect(screen.getByText(/^codex mcp add crossrig -- crossrig mcp serve/)).toBeInTheDocument();
+    expect(screen.queryByText(/mcp__crossrig__/)).not.toBeInTheDocument();
     // No number on this page depends on the filters.
     expect(screen.queryByRole('group', { name: 'Agent' })).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Period' })).not.toBeInTheDocument();
@@ -4062,7 +4062,7 @@ describe('the other pages', () => {
     expect(await navigator.clipboard.readText()).toBe('How did we solve this error before?');
   });
 
-  it('says which agents Continua reads already', async () => {
+  it('says which agents Crossrig reads already', async () => {
     const api = createSampleApi();
     await api.giveConsent({ agents: ['claude_code'] });
     const { user } = open(PATHS.connect, api);
@@ -4072,7 +4072,7 @@ describe('the other pages', () => {
     expect(screen.getByText(/It does not read those of Codex/)).toBeInTheDocument();
   });
 
-  it('says that Continua asks first, when it may read only some projects', async () => {
+  it('says that Crossrig asks first, when it may read only some projects', async () => {
     open(PATHS.connect, createSampleApi({ onlyProjects: ['harbor-api'] }));
     expect(await screen.findByRole('heading', { name: 'Say yes or no' })).toBeInTheDocument();
     expect(screen.getByText(/Without your yes it reads nothing/)).toBeInTheDocument();
@@ -4206,7 +4206,7 @@ describe('the buttons that do it here', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save the key' }));
     await waitFor(() =>
       expect(repairs).toHaveTextContent(
-        'It runs Sonnet and costs money with your API key. Continua stops it at $5'
+        'It runs Sonnet and costs money with your API key. Crossrig stops it at $5'
       )
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -4255,7 +4255,7 @@ describe('the buttons that do it here', () => {
     expect(action).toBe('save');
     expect(skills!.length).toBeLessThan((await api.getRepair(id)).skills.length);
     const notice = (
-      await screen.findByText(/^Saved\. New sessions use it\. Continua changed \d+ files\.$/)
+      await screen.findByText(/^Saved\. New sessions use it\. Crossrig changed \d+ files\.$/)
     ).parentElement!;
     await user.click(within(notice).getByRole('button', { name: 'Undo' }));
     expect(await screen.findByText('Undone. It is as it was before.')).toBeVisible();
@@ -4298,7 +4298,7 @@ describe('the buttons that do it here', () => {
     open('/agents/skills/release-notes', api);
     const card = await screen.findByRole('region', { name: 'The skill release-notes' });
     await waitFor(() =>
-      expect(card).toHaveTextContent('Continua could not find out if Git has the present text')
+      expect(card).toHaveTextContent('Crossrig could not find out if Git has the present text')
     );
     expect(within(card).getByRole('button', { name: 'Repair it' })).toBeVisible();
   });
@@ -4352,7 +4352,7 @@ describe('the buttons that do it here', () => {
     await user.click(screen.getByRole('button', { name: 'Switch it off' }));
     expect(
       await screen.findByText(
-        'review-diff is switched off. Continua changed ~/.claude/settings.json.'
+        'review-diff is switched off. Crossrig changed ~/.claude/settings.json.'
       )
     ).toBeVisible();
     expect(change).toHaveBeenLastCalledWith({ action: 'switch_off_skills', ids: ['review-diff'] });
@@ -4370,7 +4370,7 @@ describe('the buttons that do it here', () => {
       await user.click(row);
     }
     // Several copies of a project can have the same name, so the path is there before and after.
-    const says = screen.getByText(/^Continua (writes into this|makes this new) file:$/);
+    const says = screen.getByText(/^Crossrig (writes into this|makes this new) file:$/);
     const [, path] = says.textContent!.match(/file: (~\/projects\/.+\/(?:CLAUDE|AGENTS)\.md)$/)!;
     await user.click(adds()[0]);
     expect(await screen.findByText(`Added to ${path}.`)).toBeVisible();
@@ -4378,7 +4378,7 @@ describe('the buttons that do it here', () => {
     await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
     const added = await screen.findByRole('region', { name: 'Added to your instructions' });
     expect(within(added).getAllByRole('listitem')).toHaveLength(1);
-    expect(added).toHaveTextContent(`Continua added it to ${path}.`);
+    expect(added).toHaveTextContent(`Crossrig added it to ${path}.`);
     const text = within(added)
       .getByRole('button', { name: /^Undo: / })
       .ariaLabel!.slice(6);
@@ -4388,7 +4388,7 @@ describe('the buttons that do it here', () => {
     await waitFor(() => expect(added).not.toBeInTheDocument());
   });
 
-  /** An API where Continua added one line for an agent. */
+  /** An API where Crossrig added one line for an agent. */
   const withLine = async (agent: 'claude_code' | 'codex') => {
     const api = createSampleApi();
     const list = api.listClaims.bind(api);
@@ -4418,7 +4418,7 @@ describe('the buttons that do it here', () => {
     await user.click(await screen.findByRole('link', { name: 'Test it' }));
     const added = await screen.findByRole('region', { name: 'Added to your instructions' });
     expect(await within(added).findByText('8 runs, at most 24.')).toBeVisible();
-    expect(within(added).getByText('continua changes test change_12')).toBeVisible();
+    expect(within(added).getByText('crossrig changes test change_12')).toBeVisible();
     expect(added).toHaveTextContent('4 earlier tasks are done again in copies');
     expect(within(added).getAllByRole('link', { name: /^Your first request of / })).toHaveLength(2);
     expect(added).toHaveTextContent('Commit 91f2a3bc: Show the tax below the price');
@@ -4464,7 +4464,7 @@ describe('the buttons that do it here', () => {
     await user.click(await screen.findByRole('button', { name: /^What you decided/ }));
     await user.click(await screen.findByRole('button', { name: /^Test it/ }));
     expect(await screen.findByText(no_start)).toBeVisible();
-    expect(screen.getByText('continua changes test change_12')).toBeVisible();
+    expect(screen.getByText('crossrig changes test change_12')).toBeVisible();
   });
 
   it('says it for a second test too, and which tasks it would do', async () => {
@@ -4542,12 +4542,12 @@ describe('the buttons that do it here', () => {
     await user.click(screen.getByRole('button', { name: 'Delete all sessions' }));
     const dialog = screen.getByRole('dialog');
     await waitFor(() =>
-      expect(dialog).toHaveTextContent('What Continua repaired or added in your files stays')
+      expect(dialog).toHaveTextContent('What Crossrig repaired or added in your files stays')
     );
     expect(dialog).not.toHaveTextContent('You switched off');
   });
 
-  it('has only the text to copy where Continua can’t write it', async () => {
+  it('has only the text to copy where Crossrig can’t write it', async () => {
     const api = createSampleApi();
     const list = api.listClaims.bind(api);
     api.listClaims = async (query) => {
@@ -4573,7 +4573,7 @@ describe('the buttons that do it here', () => {
   it('says what a run costs', () => {
     const helper = { agent: 'claude_code', state: 'ready', model: 'Sonnet', max_usd: 5 } as const;
     expect(priceOf({ ...helper, pays: 'other', address: '127.0.0.1:8317' })).toBe(
-      'It runs Sonnet through 127.0.0.1:8317, the address that your Claude Code is set to. What that costs depends on it. Continua stops it at $5, counted at API prices.'
+      'It runs Sonnet through 127.0.0.1:8317, the address that your Claude Code is set to. What that costs depends on it. Crossrig stops it at $5, counted at API prices.'
     );
     expect(priceOf({ ...helper, pays: 'other' })).toContain('can’t see what your sign-in pays');
   });
@@ -4618,14 +4618,14 @@ describe('while an agent works', () => {
     expect(within(inspector).queryByText('still running')).not.toBeInTheDocument();
   });
 
-  it('says when Continua does not answer any more', async () => {
+  it('says when Crossrig does not answer any more', async () => {
     const api = createSampleApi();
     const { client } = open(PATHS.suggestions, api);
     await screen.findAllByRole('article');
     vi.spyOn(api, 'getStatus').mockRejectedValue(new TypeError('Failed to fetch'));
     await act(() => client.refetchQueries({ queryKey: ['coding', 'status'] }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      /Continua does not answer. What you see is from today/
+      /Crossrig does not answer. What you see is from today/
     );
     expect(await toDecide()).toHaveLength(FIRST);
   });

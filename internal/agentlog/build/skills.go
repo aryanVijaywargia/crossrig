@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/shell"
 )
 
 const skillFile = "SKILL.md"

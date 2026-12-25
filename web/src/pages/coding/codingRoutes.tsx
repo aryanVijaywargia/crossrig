@@ -38,7 +38,7 @@ export const codingRoutes = (
       path="*"
       element={
         <NotHere title="Page not found" linkLabel="Home" linkTo={PATHS.home}>
-          Continua has no page at this address.
+          Crossrig has no page at this address.
         </NotHere>
       }
     />

@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/coding/skilltest"
-	"github.com/continua-ai/continua/internal/coding/verdict"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
 )
 
 // easyFor is a writer that knows the form in some tasks without the skill too.
@@ -44,7 +44,7 @@ func TestPlay_Small(t *testing.T) {
 		return &tests[0]
 	}
 	k := know()
-	assert.Equal(t, []any{Ready, "continua skills test notes", Runs{Fewest: 8, Usual: 24, Most: 29}}, []any{k.State, k.Command(), k.Runs()})
+	assert.Equal(t, []any{Ready, "crossrig skills test notes", Runs{Fewest: 8, Usual: 24, Most: 29}}, []any{k.State, k.Command(), k.Runs()})
 	play := func(thorough bool, do Agent) *Report {
 		t.Helper()
 		test.Folder, test.Thorough, test.Do = root, thorough, do
@@ -78,11 +78,11 @@ func TestPlay_Small(t *testing.T) {
 	}
 	assert.NotContains(t, r.Text(), "%", "the runs say nothing about the size")
 	k = know()
-	assert.Equal(t, []any{Finished, "continua skills test notes --again"}, []any{k.State, k.Command()})
+	assert.Equal(t, []any{Finished, "crossrig skills test notes --again"}, []any{k.State, k.Command()})
 	require.Len(t, k.Results, 1)
 	assert.Equal(t, r.Text(), k.Results[0].Text())
-	assert.Equal(t, "continua skills test notes --model claude-opus-5-6 --again", k.Again(&k.Results[0]))
-	assert.Equal(t, "continua skills test notes --model claude-opus-5-6 --thorough", k.LongTest(&k.Results[0].Report))
+	assert.Equal(t, "crossrig skills test notes --model claude-opus-5-6 --again", k.Again(&k.Results[0]))
+	assert.Equal(t, "crossrig skills test notes --model claude-opus-5-6 --thorough", k.LongTest(&k.Results[0].Report))
 
 	// The long test is another one, and its result does not take the place of that of the small one.
 	runs := 0
@@ -99,7 +99,7 @@ func TestPlay_Small(t *testing.T) {
 	require.ErrorIs(t, err, skilltest.ErrPaused)
 	require.NoError(t, test.Close())
 	k = know()
-	assert.Equal(t, []any{Started, 2, "continua skills test notes --thorough", Runs{Fewest: 54, Most: 170}}, []any{k.State, k.Done, k.Command(), k.Runs()})
+	assert.Equal(t, []any{Started, 2, "crossrig skills test notes --thorough", Runs{Fewest: 54, Most: 170}}, []any{k.State, k.Done, k.Command(), k.Runs()})
 	test.AtOnce = 3
 	r = play(true, writer)
 	assert.Nil(t, r.Verdict.Small)
@@ -108,7 +108,7 @@ func TestPlay_Small(t *testing.T) {
 	k = know()
 	require.Len(t, k.Results, 2)
 	assert.Equal(t, []bool{false, true}, []bool{k.Results[0].IsSmall(), k.Results[1].IsSmall()})
-	assert.Equal(t, "continua skills test notes --model claude-opus-5-6 --thorough --again", k.Again(&k.Results[0]))
+	assert.Equal(t, "crossrig skills test notes --model claude-opus-5-6 --thorough --again", k.Again(&k.Results[0]))
 	assert.Empty(t, k.LongTest(&k.Results[1].Report), "the long test is done")
 }
 
@@ -151,7 +151,7 @@ func TestEnd_Older(t *testing.T) {
 	k := &Known{Name: "notes"}
 	assert.Empty(t, k.LongTest(r))
 	r.Verdict.Word = verdict.NotTested
-	assert.Equal(t, "continua skills test notes --model claude-opus-5-6 --thorough --again", k.Again(&Result{Report: *r}), "it stays a long test")
+	assert.Equal(t, "crossrig skills test notes --model claude-opus-5-6 --thorough --again", k.Again(&Result{Report: *r}), "it stays a long test")
 	r.Versions = []string{"2.1.356", "2.1.357"}
 	assert.Contains(t, r.Notes()[1], "changed its version during the test")
 }
@@ -279,7 +279,7 @@ func TestReport_SameCheckAndOthers(t *testing.T) {
 	r := &Report{Verdict: &Verdict{Word: verdict.CantTell, Tasks: s.countTasks(results), Small: &verdict.SmallCount{}}}
 	assert.Empty(t, r.othersText(), "an old report")
 	r.countOthers(nil)
-	assert.Equal(t, "Continua did not see the agent open another skill in these runs.", r.othersText())
+	assert.Equal(t, "Crossrig did not see the agent open another skill in these runs.", r.othersText())
 	r.countOthers(results)
 	assert.Equal(t, "The agent also opened other skills: style in 2 of 5 runs without this one and 1 of 4 runs with it, go in 1 of 5 runs without this one. What it did right can come from there.", r.othersText())
 	assert.Contains(t, r.Notes(), r.othersText())

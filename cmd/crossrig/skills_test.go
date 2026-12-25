@@ -26,9 +26,9 @@ func TestSkills(t *testing.T) {
 	home, err := os.MkdirTemp(here, "home")
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = os.RemoveAll(home) })
-	data, project := filepath.Join(home, ".continua"), filepath.Join(home, "shop")
+	data, project := filepath.Join(home, ".crossrig"), filepath.Join(home, "shop")
 	for name, value := range map[string]string{
-		"HOME": home, "CONTINUA_HOME": data, "CLAUDE_CONFIG_DIR": "", "XDG_CACHE_HOME": "",
+		"HOME": home, "CROSSRIG_HOME": data, "CLAUDE_CONFIG_DIR": "", "XDG_CACHE_HOME": "",
 		"PATH": filepath.Join(home, "bin") + string(filepath.ListSeparator) + os.Getenv("PATH"),
 	} {
 		t.Setenv(name, value)

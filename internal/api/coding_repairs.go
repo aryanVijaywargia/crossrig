@@ -7,12 +7,12 @@ import (
 	"slices"
 	"time"
 
-	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/coding/helper"
-	"github.com/continua-ai/continua/internal/coding/repair"
-	"github.com/continua-ai/continua/internal/keys"
+	"github.com/aryanvijaywargia/crossrig/internal/agentsetup"
+	"github.com/aryanvijaywargia/crossrig/internal/coding"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/answers"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/helper"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/repair"
+	"github.com/aryanvijaywargia/crossrig/internal/keys"
 )
 
 const (
@@ -27,7 +27,7 @@ type codingHelpers struct {
 	repairs *repair.Service
 }
 
-// useHelpers turns the work of agents on. Without it Continua knows no agent, and the pages offer only the text to copy.
+// useHelpers turns the work of agents on. Without it Crossrig knows no agent, and the pages offer only the text to copy.
 // keysFile is the file for API keys.
 func (s *Server) useHelpers(keysFile string) {
 	key := keys.New(keysFile, "claude_code")
@@ -96,7 +96,7 @@ func (s *Server) SetCodingHelperKey(w http.ResponseWriter, r *http.Request, agen
 		return
 	}
 	if agent != ClaudeCode || s.helpers == nil {
-		writeError(w, http.StatusBadRequest, "invalid_request", "Continua can give a key only to Claude Code.")
+		writeError(w, http.StatusBadRequest, "invalid_request", "Crossrig can give a key only to Claude Code.")
 		return
 	}
 	if len(body.ApiKey) > maxHelperKey {
@@ -117,7 +117,7 @@ func (s *Server) SetCodingHelperKey(w http.ResponseWriter, r *http.Request, agen
 // mayUseHelpers reports whether this client may start an agent and change its files, or writes why not.
 func (s *Server) mayUseHelpers(w http.ResponseWriter, r *http.Request) bool {
 	if s.authToken == "" && !fromLoopback(r) {
-		writeError(w, http.StatusForbidden, "remote_change", "Only this machine can start an agent or change its files, or a client with CONTINUA_AUTH_TOKEN.")
+		writeError(w, http.StatusForbidden, "remote_change", "Only this machine can start an agent or change its files, or a client with CROSSRIG_AUTH_TOKEN.")
 		return false
 	}
 	return true
@@ -356,17 +356,17 @@ func writeRepairError(w http.ResponseWriter, err error) {
 	case errors.Is(err, repair.ErrNothing):
 		conflict("coding_nothing_to_repair", "There is nothing to repair any more. Load the page again.")
 	case errors.Is(err, answers.ErrLinked):
-		conflict("coding_nothing_to_repair", "The file of this skill is a link to a place outside its project, so Continua does not change it. Copy the prompt for your agent.")
+		conflict("coding_nothing_to_repair", "The file of this skill is a link to a place outside its project, so Crossrig does not change it. Copy the prompt for your agent.")
 	case errors.Is(err, helper.ErrNotReady):
 		conflict("coding_no_helper", "No agent on this computer is ready. Sign in to Claude Code, or give it an API key.")
 	case errors.Is(err, coding.ErrNoRepairsFolder):
-		conflict("coding_no_helper", "Claude Code can't write files where Continua keeps its data, below a folder such as .claude or .git. Move the data of Continua, or copy the prompt for your agent.")
+		conflict("coding_no_helper", "Claude Code can't write files where Crossrig keeps its data, below a folder such as .claude or .git. Move the data of Crossrig, or copy the prompt for your agent.")
 	case errors.Is(err, coding.ErrRepairState):
 		conflict("coding_repair_state", "This repair is not in that state any more. Load the page again.")
 	case errors.Is(err, agentsetup.ErrChanged):
-		conflict("coding_file_changed", "One of the files has another text now, so Continua changed nothing.")
+		conflict("coding_file_changed", "One of the files has another text now, so Crossrig changed nothing.")
 	case errors.Is(err, agentsetup.ErrOutside), errors.Is(err, agentsetup.ErrUnknownForm):
-		conflict("coding_file_changed", "One of the files is no plain file in its project any more, so Continua changed nothing.")
+		conflict("coding_file_changed", "One of the files is no plain file in its project any more, so Crossrig changed nothing.")
 	case errors.Is(err, coding.ErrNotFound):
 		writeError(w, http.StatusNotFound, "not_found", "There is no such repair.")
 	default:

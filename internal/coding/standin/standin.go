@@ -1,5 +1,5 @@
 // Package standin is a model with a script, which runs on this machine: Claude Code asks it in place of a real one, and it
-// needs no account. It is for the tests of Continua, and to try the check of a project behind the lock of a run.
+// needs no account. It is for the tests of Crossrig, and to try the check of a project behind the lock of a run.
 package standin
 
 import (

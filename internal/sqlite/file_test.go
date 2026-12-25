@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/sqlite"
+	"github.com/aryanvijaywargia/crossrig/internal/sqlite"
 )
 
 // notes is a component for the tests, with two migrations.
@@ -61,7 +61,7 @@ func dirNames(t *testing.T, dir string) []string {
 func TestOpenFileCreatesTheDirectory(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(t.TempDir(), "home", "nested")
-	openNotes(t, filepath.Join(dir, "continua.db"))
+	openNotes(t, filepath.Join(dir, "crossrig.db"))
 	info, err := os.Stat(dir)
 	require.NoError(t, err)
 	assert.True(t, info.IsDir())
@@ -80,7 +80,7 @@ func TestOpenFileCreatesTheFilesForTheOwnerOnly(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	require.NoError(t, os.Chmod(dir, 0o755))
-	path := filepath.Join(dir, "continua.db")
+	path := filepath.Join(dir, "crossrig.db")
 	addNote(t, openNotes(t, path)) // a write, so the WAL holds a commit
 
 	for _, file := range []string{path, path + "-wal", path + "-shm"} {
@@ -111,7 +111,7 @@ func TestOpenFileReadOnly(t *testing.T) {
 	require.ErrorIs(t, err, os.ErrNotExist)
 	assert.NoFileExists(t, missing)
 
-	path := filepath.Join(dir, "continua.db")
+	path := filepath.Join(dir, "crossrig.db")
 	server := openNotes(t, path)
 	addNote(t, server)
 
@@ -147,7 +147,7 @@ func TestOpenFileReadOnly_InAReadOnlyDirectory(t *testing.T) {
 	}
 	t.Parallel()
 	dir := t.TempDir()
-	path := filepath.Join(dir, "continua.db")
+	path := filepath.Join(dir, "crossrig.db")
 	server, err := sqlite.OpenFile(context.Background(), path, notes)
 	require.NoError(t, err)
 	require.NoError(t, server.Close())
@@ -171,7 +171,7 @@ func TestOpenFileReadOnly_InAReadOnlyDirectory(t *testing.T) {
 func TestWritersOfTwoFilesTakeTurns(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	path := filepath.Join(dir, "continua.db")
+	path := filepath.Join(dir, "crossrig.db")
 	first := openNotes(t, path)
 	link := filepath.Join(dir, "link.db")
 	if err := os.Symlink(path, link); err != nil {

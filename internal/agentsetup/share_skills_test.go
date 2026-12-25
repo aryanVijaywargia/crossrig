@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/agentlog"
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 )
 
 func skillText(name, more string) string {
@@ -96,7 +96,7 @@ func TestShareSkills(t *testing.T) {
 	assert.Equal(t, map[string]SkillState{
 		"check": SkillAlone, "deploy": SkillAlone, "notes": SkillAlone, "same": SkillCopied, "other": SkillDiffers, "left-alone": SkillAlone, "picture": SkillDiffers,
 	}, states)
-	assert.False(t, skillNamed(t, all, "picture").CanTake(PickShared), "Continua could not bring the picture back")
+	assert.False(t, skillNamed(t, all, "picture").CanTake(PickShared), "Crossrig could not bring the picture back")
 
 	names := []string{"check", "deploy", "notes", "same", "other", "picture"}
 	_, err := all.Share(names, nil)
@@ -122,7 +122,7 @@ func TestShareSkills(t *testing.T) {
 	assert.Contains(t, after[".claude/skills/deploy/agents/openai.yaml"], "allow_implicit_invocation: false")
 	assert.True(t, onlyUserStarts(filepath.Join(project, ".agents/skills/deploy")))
 	for path := range after {
-		assert.NotContains(t, path, ".continua")
+		assert.NotContains(t, path, ".crossrig")
 	}
 	again := ReadProjectSkills(&Places{}, project, twoAgents)
 	for _, name := range names {
@@ -333,7 +333,7 @@ func TestShareSkills_Changed(t *testing.T) {
 	before = treeOf(t, project)
 	require.ErrorIs(t, edit.Undo(), ErrChanged)
 	assert.Equal(t, before, treeOf(t, project))
-	assert.False(t, edit.IsUndone(), "only Continua has the files")
+	assert.False(t, edit.IsUndone(), "only Crossrig has the files")
 }
 
 func TestShareSkills_Empty(t *testing.T) {
@@ -436,7 +436,7 @@ func TestShareSkills_UndoAgain(t *testing.T) {
 	assert.Equal(t, before, treeOf(t, project))
 	assert.True(t, edit.IsUndone())
 
-	// The user took the link away. Only Continua has the files that stood there.
+	// The user took the link away. Only Crossrig has the files that stood there.
 	require.NoError(t, edit.Apply())
 	require.NoError(t, os.Remove(edit.Links[0].Path))
 	require.NoError(t, os.Remove(edit.Links[1].Path))
@@ -445,7 +445,7 @@ func TestShareSkills_UndoAgain(t *testing.T) {
 	assert.Equal(t, before, treeOf(t, project))
 }
 
-// What Continua could not bring back, or what is a part of the other folder, never goes.
+// What Crossrig could not bring back, or what is a part of the other folder, never goes.
 func TestShareSkills_CantGo(t *testing.T) {
 	for name, tt := range map[string]struct {
 		file, text string

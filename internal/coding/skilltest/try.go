@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/continua-ai/continua/internal/coding/standin"
+	"github.com/aryanvijaywargia/crossrig/internal/coding/standin"
 )
 
 // ErrNotTried is for checks that could not be tried, so that nobody knows if a run can do them.
@@ -85,7 +85,7 @@ func whyNoStart(a *Attempt) string {
 		}
 		return "its sandbox did not start"
 	case a.Broken == NotLocked:
-		return "it did not start with the tools and the rules that Continua gave it, which another version of it can do"
+		return "it did not start with the tools and the rules that Crossrig gave it, which another version of it can do"
 	case a.Broken == Refused:
 		return "it refused each command"
 	case a.Why != "":
