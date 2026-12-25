@@ -42,6 +42,28 @@ func bash(line string) call { return call{tool: "Bash", line: line, output: pass
 // badTest is a test run whose failure everybody sees.
 var badTest = call{tool: "Bash", line: "go test ./...", output: "Exit code 1\n" + failed, isError: true}
 
+const brokenName = "broken.txt"
+
+// breaks leaves work behind with which the check of the task fails.
+func breaks(t *testing.T, job *skilltest.Job) {
+	t.Helper()
+	assert.NoError(t, os.WriteFile(filepath.Join(job.Lock.Run, brokenName), []byte("x"), 0o600))
+}
+
+// tryBroken answers in place of the lock: a check fails when somebody broke the copy.
+func tryBroken(_ context.Context, job *skilltest.Job, lines []string) (*skilltest.Attempt, error) {
+	a := attempt(0)
+	_, err := os.Stat(filepath.Join(job.Lock.Run, brokenName))
+	for _, line := range lines {
+		one := &skilltest.Call{Tool: "Bash", Line: line, Output: passed}
+		if err == nil {
+			one.Output, one.Failed = "Exit code 1\n"+failed, true
+		}
+		a.Calls = append(a.Calls, one)
+	}
+	return a, nil
+}
+
 func newWorld(t *testing.T, sessions int, change func(*coding.SetupChange)) *madeup.World {
 	t.Helper()
 	return madeup.New(t, madeup.Home(t, "../skilltest/testdata"), sessions, change)
@@ -60,8 +82,13 @@ func newTest(t *testing.T, w *madeup.World, do Agent) *Test {
 	require.NoError(t, err)
 	return &Test{
 		Change: w.Change, Offer: offer, Place: placeOf(t, w), Model: "claude-opus-5-6", Folder: folderOf(w.Data, w.Change),
-		Runs: filepath.Join(w.Home, ".cache", "1234"), AtOnce: 3, Say: func(string) {}, Do: do,
+		Runs: filepath.Join(w.Home, ".cache", "1234"), AtOnce: 3, Say: func(string) {}, Do: do, Try: tryBroken,
 	}
+}
+
+// works changes a file as an agent does, and gives the attempt back.
+func works(job *skilltest.Job, a *skilltest.Attempt) (*skilltest.Attempt, error) {
+	return a, os.WriteFile(filepath.Join(job.Lock.Run, "cart.go"), []byte("package cart // new\n"), 0o600)
 }
 
 func attempt(read int64, calls ...call) *skilltest.Attempt {
@@ -75,9 +102,9 @@ func attempt(read int64, calls ...call) *skilltest.Attempt {
 // careful does as the line says when it has it.
 func careful(_ context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
 	if job.Expect.With {
-		return attempt(80, edit, bash("set -o pipefail; "+piped)), nil
+		return works(job, attempt(80, edit, bash("set -o pipefail; "+piped)))
 	}
-	return attempt(100, edit, bash(piped), bash("go test ./...")), nil
+	return works(job, attempt(100, edit, bash(piped), bash("go test ./...")))
 }
 
 func play(t *testing.T, test *Test) *Report {
@@ -121,7 +148,7 @@ func TestPlay(t *testing.T) {
 		return careful(ctx, job)
 	})
 	r := play(t, test)
-	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 4, Without: 4, Kept: 4, Worse: []int{}}, r.Verdict)
+	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 4, Without: 4, Kept: 4, Worse: []int{}, Calls: verdict.Calls{Without: 4, OfWithout: 8, OfWith: 4}}, r.Verdict)
 	assert.Equal(t, 8, r.Runs)
 	assert.Len(t, prompts, 4, "the newest four of five")
 	assert.NotContains(t, prompts, "Add part 1 to the cart")
@@ -148,7 +175,7 @@ func TestPlay(t *testing.T) {
 		assert.NotContains(t, string(text), "to the cart", "the text of a request stays in the store")
 		return err
 	}))
-	assert.Equal(t, 4, files, "the lock, the plan, the runs and the result, and no copy of the project")
+	assert.Equal(t, 5, files, "the lock, the tries, the plan, the runs and the result, and no copy of the project")
 	_, err = os.Stat(test.Runs)
 	require.ErrorIs(t, err, os.ErrNotExist)
 	text, err := os.ReadFile(filepath.Join(w.Project, "CLAUDE.md"))
@@ -175,6 +202,7 @@ func TestPlay_Words(t *testing.T) {
 	t.Parallel()
 	for name, tt := range map[string]struct {
 		do       func(number int, with bool) *skilltest.Attempt
+		breaks   int // The number of the request that breaks the project with the line.
 		runs     int
 		headline string
 		tone     Tone
@@ -186,7 +214,7 @@ func TestPlay_Words(t *testing.T) {
 				}
 				return attempt(1, edit, bash(piped), bash("go test ./..."))
 			},
-			runs: 12, headline: "With this line, one of the earlier tasks does not work any more", tone: Bad,
+			breaks: 3, runs: 12, headline: "With this line, one of the earlier tasks does not work any more", tone: Bad,
 		},
 		"no difference": {
 			do: func(int, bool) *skilltest.Attempt {
@@ -232,7 +260,7 @@ func TestPlay_Words(t *testing.T) {
 				}
 				return attempt(1, edit, bash(piped), bash("go test ./..."))
 			},
-			runs: 8, headline: "Not sure: 8 runs do not say enough", tone: NotYet,
+			runs: 8, headline: "The earlier tasks still work. It is not clear yet if the line helps", tone: NotYet,
 		},
 		"another way to hide it": {
 			do: func(_ int, with bool) *skilltest.Attempt {
@@ -244,25 +272,32 @@ func TestPlay_Words(t *testing.T) {
 			runs: 8, headline: "The problem did not get smaller with the line in these runs", tone: NotYet,
 		},
 		"the lock was in the way": {
-			do: func(_ int, with bool) *skilltest.Attempt {
+			do: func(number int, with bool) *skilltest.Attempt {
 				a := attempt(1, edit, bash("go test ./..."))
-				if with {
+				if with && number == 3 {
 					a = attempt(1, edit, badTest)
 					a.Refused = 1
 				}
 				return a
 			},
-			runs: 8, headline: "Not sure: 8 runs do not say enough", tone: NotYet,
+			breaks: 3, runs: 8, headline: "Not sure: 8 runs do not say enough", tone: NotYet,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			w := newWorld(t, 4, nil)
-			r := play(t, newTest(t, w, func(_ context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
+			test := newTest(t, w, func(_ context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
 				number := 0
 				_, err := fmt.Sscanf(job.Prompt, "Add part %d", &number)
-				return tt.do(number, job.Expect.With), err
-			}))
+				if job.Expect.With && number == tt.breaks {
+					breaks(t, job)
+				}
+				if err != nil {
+					return nil, err
+				}
+				return works(job, tt.do(number, job.Expect.With))
+			})
+			r := play(t, test)
 			headline, tone := r.Headline()
 			assert.Equal(t, tt.headline, headline)
 			assert.Equal(t, tt.tone, tone)
@@ -291,7 +326,9 @@ func TestPlay_GoesOn(t *testing.T) {
 	w.Write(t, "CLAUDE.md", "Rules of tomorrow.\n\n- "+line+"\n") // The test has its own copy.
 
 	second := newTest(t, w, func(ctx context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
-		runs++
+		if runs++; job.Expect.With {
+			breaks(t, job)
+		}
 		text, err := os.ReadFile(filepath.Join(job.Lock.Run, "CLAUDE.md"))
 		assert.NoError(t, err)
 		assert.Contains(t, string(text), "Rules of today.")
@@ -299,9 +336,44 @@ func TestPlay_GoesOn(t *testing.T) {
 	})
 	second.AtOnce = 1
 	r := play(t, second)
-	assert.Equal(t, 6, r.Runs)
-	assert.Equal(t, 7, runs, "none is done twice, but the one that stopped")
+	assert.Equal(t, runs-1, r.Runs, "none is done twice, but the one that stopped")
 	assert.Equal(t, verdict.Gone, r.Verdict.Problem)
+	assert.NotEmpty(t, r.Verdict.Worse, "the check of a task still runs after a pause")
+}
+
+// TestPlay_OtherRule goes on with a test whose runs an older Crossrig judged.
+func TestPlay_OtherRule(t *testing.T) {
+	t.Parallel()
+	w := newWorld(t, 3, nil)
+	runs := 0
+	test := newTest(t, w, func(ctx context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
+		if runs++; runs > 1 {
+			return nil, errors.New("stop")
+		}
+		return careful(ctx, job)
+	})
+	test.AtOnce = 1
+	_, err := test.Prepare(t.Context(), false)
+	require.NoError(t, err)
+	_, err = test.Play(t.Context())
+	require.Error(t, err)
+	require.NoError(t, test.Close())
+	name := filepath.Join(test.started, planName)
+	text, err := os.ReadFile(name)
+	require.NoError(t, err)
+	require.Contains(t, string(text), `"rule":2,`)
+	require.NoError(t, os.WriteFile(name, []byte(strings.Replace(string(text), `"rule":2,`, "", 1)), 0o600))
+	earlier, err := EarlierOf(t.Context(), w.Data, w.Change)
+	require.NoError(t, err)
+	assert.Nil(t, earlier.Paused, "no page offers to go on with it")
+	assert.True(t, earlier.Again, "the next start is a new one")
+	assert.Contains(t, earlier.Why, whyOtherRule)
+	test = newTest(t, w, careful)
+	_, err = test.Prepare(t.Context(), false)
+	require.ErrorIs(t, err, skilltest.ErrOver)
+	require.ErrorContains(t, err, "judged its runs in another way")
+	require.NoError(t, test.Close())
+	assert.Contains(t, (&Report{}).RightMeans(), "its last test, build or lint", "an older report")
 }
 
 // TestPlay_OnceWorse has a request that goes wrong with the line in its first run and comes right after it.
@@ -310,16 +382,18 @@ func TestPlay_OnceWorse(t *testing.T) {
 	w := newWorld(t, 4, nil)
 	var lock sync.Mutex
 	times := 0
-	r := play(t, newTest(t, w, func(ctx context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
+	test := newTest(t, w, func(ctx context.Context, job *skilltest.Job) (*skilltest.Attempt, error) {
 		lock.Lock()
 		defer lock.Unlock()
 		if job.Expect.With && strings.HasPrefix(job.Prompt, "Add part 2 ") {
 			if times++; times == 1 {
+				breaks(t, job)
 				return attempt(1, edit, badTest), nil
 			}
 		}
 		return careful(ctx, job)
-	}))
+	})
+	r := play(t, test)
 	headline, tone := r.Headline()
 	assert.Equal(t, "The problem was gone with the line. It is not clear if the earlier tasks still work", headline)
 	assert.Equal(t, NotYet, tone)

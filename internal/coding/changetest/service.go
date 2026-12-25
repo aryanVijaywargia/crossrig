@@ -279,7 +279,7 @@ func (s *Service) run(ctx context.Context, is *Working, t *Test, isNew bool) (wh
 		})
 		return why
 	}
-	if errors.Is(err, ErrNoTest) || errors.Is(err, skilltest.ErrOver) {
+	if errors.Is(err, ErrNoTest) && !errors.Is(err, errNoJudge) || errors.Is(err, skilltest.ErrOver) {
 		if earlier, err := EarlierOf(ctx, t.Data, t.Change); err == nil && earlier.Why != "" {
 			return ""
 		}

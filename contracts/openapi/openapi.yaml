@@ -1023,8 +1023,8 @@ paths:
       description: |
         `start` does the test in the background, or goes on with one that has runs already. First it
         tries the check of each task in a closed copy, which asks no model. Then the runs use a part of the
-        limit of the user's plan, or cost money with an API key. When the tasks that are left will
-        most likely not show the problem, and the user was not told so before, the test waits with the phase
+        limit of the user's plan, or cost money with an API key. When the runs will most likely not
+        show the problem, or can't say if the tasks still work, and the user was not told so before, the test waits with the phase
         `asking` for `go_on`. `stop` ends it and keeps the runs that are done. One test runs at a
         time.
       tags: [Coding agents]
@@ -3965,11 +3965,12 @@ components:
           type: integer
         shows_problem:
           type: boolean
-          description: True when the runs can show if the problem that the line is for is gone
+          description: True when the runs can show if the problem that the line is for is gone, and `unseen` is not there
         unseen:
           type: string
           description: |
-            Why the runs will most likely not show the problem, and what they say instead. Only with a
+            Why the runs will most likely not show the problem, or can't say if the tasks still work, and
+            what they say instead. Only with a
             `command` or `working`, when `shows_problem` is false
         no_result:
           type: string
@@ -3993,7 +3994,7 @@ components:
           type: string
           description: |
             - `checking`: it tries the checks of the tasks, without a model
-            - `asking`: it waits for `go_on`, because the runs will most likely not show the problem
+            - `asking`: it waits for `go_on`, because the runs can say less than the user was told
             - `running`: the runs
             - `stopping`: it takes its copies away
           enum: [checking, asking, running, stopping]
@@ -4026,7 +4027,7 @@ components:
           type: boolean
           description: |
             `shows_problem` as the user saw it, or true when it is left out. With false, `start` does not ask again when the runs
-            will most likely not show the problem
+            will most likely not show the problem, or can't say if the tasks still work
         again:
           type: boolean
           description: Start a new test after the one whose `result` the user saw

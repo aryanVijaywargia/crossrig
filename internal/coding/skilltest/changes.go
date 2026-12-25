@@ -95,6 +95,19 @@ func ChangeText(ctx context.Context, project, id string) string {
 	return changeText(string(text))
 }
 
+// ChangeFiles are SmallChange.Files of one commit, or none when it is not there any more.
+func ChangeFiles(ctx context.Context, project, id string) []string {
+	if !commitID.MatchString(id) {
+		return nil
+	}
+	numbers, err := git(ctx, project, "log", "-1", "--no-renames", "--no-ext-diff", "--no-textconv", "--no-show-signature", "--no-color", "--numstat", "--format=", id, "--")
+	if err != nil {
+		return nil
+	}
+	files, _ := smallFiles(string(numbers))
+	return files
+}
+
 // IsCommit reports whether an id, or the start of one, is that of a commit in the project.
 func IsCommit(ctx context.Context, project, id string) bool {
 	if !shortID.MatchString(id) {

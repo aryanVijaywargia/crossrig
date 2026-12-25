@@ -57,7 +57,7 @@ func TestRealClaude(t *testing.T) {
 	test.Say = func(line string) { t.Log(line) }
 	r := play(t, test)
 	t.Log(r.Text())
-	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}}, r.Verdict)
+	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}, Calls: verdict.Calls{Without: 3, OfWithout: 3, OfWith: 3}}, r.Verdict)
 	assert.Equal(t, 6, r.Runs)
 	require.Len(t, r.LeftOut, 1)
 	assert.Equal(t, "Add the rate of the tax", skilltest.ChangeText(t.Context(), w.Project, r.LeftOut[0].Change))
@@ -88,7 +88,7 @@ func TestRealClaude_Service(t *testing.T) {
 	r, err := Last(w.Data, w.Change)
 	require.NoError(t, err)
 	require.NotNil(t, r)
-	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}}, r.Verdict)
+	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}, Calls: verdict.Calls{Without: 3, OfWithout: 3, OfWith: 3}}, r.Verdict)
 }
 
 // TestRealClaude_DataInProject has the data of Crossrig in the project, where a person who works on Crossrig can have it. No

@@ -113,6 +113,24 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 	}
 	n := len(t.Requests)
 	t.Unseen = t.unseen(t.past) // A request with the problem can be gone.
+	judged := 0
+	for i := range t.Requests {
+		if t.Requests[i].Passed || t.Requests[i].needsWork {
+			judged++
+		}
+	}
+	if t.Try != nil && n >= verdict.FewestRequests && judged < verdict.FewestRequests {
+		const why = "the check of only %d of %d tasks can run in a closed copy, so these runs can't say if earlier work still succeeds with the line"
+		if t.Unseen != "" {
+			reason := ""
+			if t.untried != nil {
+				reason = " (" + strings.TrimPrefix(t.untried.Error(), skilltest.ErrNotTried.Error()+": ") + ")"
+			}
+			err := fmt.Errorf("%w: "+why+", and they will most likely not show the problem either%s", errNoJudge, judged, n, reason)
+			return errors.Join(err, t.noteStart(false, false)) // Else the files say why another start came to nothing.
+		}
+		t.Unseen = strings.ToUpper(why[:1]) + fmt.Sprintf(why[1:], judged, n) + ". They only say if the problem came up less often."
+	}
 	if t.Try != nil {
 		if err := t.noteStart(n < verdict.FewestRequests, len(next) > 0); err != nil {
 			return err
@@ -131,10 +149,18 @@ func (t *Test) choose(ctx context.Context, isAgain bool) error {
 	return nil
 }
 
+// errNeedsWork is for the check of a request that can need a test or a folder that its work made.
+var errNeedsWork = errors.New("its check needs the work of the task")
+
+// errNoJudge is ErrNoTest for a test whose runs could answer neither question.
+var errNoJudge = fmt.Errorf("%w", ErrNoTest)
+
 // failure is why a check did not pass.
 type failure struct {
 	text string
 	why  Why
+	// isByLock is true when the output names something that the lock does not allow.
+	isByLock bool
 }
 
 // tryCopies makes the copies for the tasks whose check it has to try, and keeps the tasks that can stay, as many as the test
@@ -165,6 +191,7 @@ func (t *Test) tryCopies(ctx context.Context, some []Request, known *tries, firs
 	for _, second := range []bool{false, true} { // A commit that nobody could try is the second choice.
 		for i := range some {
 			if whys[i] == nil && len(t.Requests) < verdict.MostRequests && (untried[i] && some[i].Change != "") == second {
+				some[i].Passed = t.Try != nil && !untried[i]
 				t.Requests, keeps[i] = append(t.Requests, some[i]), true
 			}
 		}
@@ -292,6 +319,11 @@ func (t *Test) try(ctx context.Context, request *Request) (*failure, error) {
 	if err != nil {
 		return nil, err
 	}
+	return t.check(ctx, request, job)
+}
+
+// check runs the check of a task in the copy of the job, before the work or after it. It returns nil when the check passed.
+func (t *Test) check(ctx context.Context, request *Request, job *skilltest.Job) (*failure, error) {
 	lines := skilltest.ChecksOf(job.Lock.Run, request.files)
 	if request.check != "" {
 		line, isInside := movedTo(request.check, t.Change.Project, job.Lock.Run, t.Home)
@@ -332,11 +364,11 @@ func (t *Test) try(ctx context.Context, request *Request) (*failure, error) {
 			}
 			return &failure{text: text, why: Lacks}, nil
 		}
-		if request.check != "" && !byLock.MatchString(output) {
-			// It passed after the work of the request, and can need a test or a folder that this work made.
-			return nil, fmt.Errorf("%w: its check needs the work of the task (%s)%s", skilltest.ErrNotTried, short(call.Line), short(reason(output)))
+		if request.check != "" && !request.Passed && !byLock.MatchString(output) {
+			// It passed after the work of the request.
+			return nil, fmt.Errorf("%w: %w (%s)%s", skilltest.ErrNotTried, errNeedsWork, short(call.Line), short(reason(output)))
 		}
-		return &failure{text: fmt.Sprintf("its check does not pass in a closed copy, even before a change (%s)%s", short(call.Line), short(reason(output))), why: Fails}, nil
+		return &failure{text: fmt.Sprintf("its check does not pass in a closed copy, even before a change (%s)%s", short(call.Line), short(reason(output))), why: Fails, isByLock: byLock.MatchString(output)}, nil
 	}
 	return nil, nil //nolint:nilnil // It passed.
 }
@@ -356,7 +388,7 @@ func movedTo(line, project, run, home string) (_ string, isInside bool) {
 }
 
 // byLock is in the output of a command that needs what the lock of the runs does not allow, or a package that is not there.
-var byLock = regexp.MustCompile(`(?im)^deny \S+|not permitted|missing go\.sum|not on the allow|network allowlist|no such host|network is unreachable`)
+var byLock = regexp.MustCompile(`(?im)^deny \S+|not permitted|missing go\.sum|not on the allow|network allowlist|no such host|network is unreachable|read-only file system|failure in name resolution`)
 
 // says are the words in the line of an output that most likely says why a check failed, the best first.
 // Claude Code adds the ones with "deny" for what its sandbox did not allow.

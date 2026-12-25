@@ -280,3 +280,20 @@ func TestEarlierOf_TriedAll(t *testing.T) {
 	assert.Equal(t, &Earlier{Why: "The last test can't go on: its copies of the project are gone.", Again: true}, e)
 	assert.Equal(t, "The test stopped: the disk is full.", problemOf(errors.New("the disk is full")))
 }
+
+// TestService_NoJudge has checks that nobody can run, after a start that came to nothing for another reason.
+func TestService_NoJudge(t *testing.T) {
+	w := newWorld(t, 3, nil)
+	id := w.Change.ID()
+	folder := filepath.Join(folderOf(w.Data, w.Change), "1")
+	require.NoError(t, os.MkdirAll(folder, 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(folder, overName), []byte("an old reason"), 0o600))
+	s := newService(t, w, func(test *Test) {
+		test.Do, test.Faults = careful, nil
+		test.Try = func(context.Context, *skilltest.Job, []string) (*skilltest.Attempt, error) {
+			return nil, fmt.Errorf("%w: another server", skilltest.ErrNotTried)
+		}
+	})
+	require.NoError(t, s.Start(t.Context(), id, agreedTo(24)))
+	assert.Equal(t, "The check of only 0 of 3 tasks can run in a closed copy, so these runs can't say if earlier work still succeeds with the line, and they will most likely not show the problem either (another server).", ended(t, s, id))
+}

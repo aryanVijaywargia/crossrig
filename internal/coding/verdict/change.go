@@ -28,10 +28,12 @@ type ChangeRun struct {
 	Right, Wrong bool
 	// Problems has what the run says of each thing that the change is for, in the same order in all runs.
 	Problems []Shown
+	// CouldShow counts the calls in which a problem could come up, and CameUp those in which one did.
+	CouldShow, CameUp int
 }
 
-// CameUp is true when one of the problems did.
-func (r ChangeRun) CameUp() bool { return slices.Contains(r.Problems, Present) }
+// HadProblem is true when one of the problems came up.
+func (r ChangeRun) HadProblem() bool { return slices.Contains(r.Problems, Present) }
 
 // Shown is what a run says of a problem.
 type Shown string
@@ -65,7 +67,7 @@ type ProblemWord string
 const (
 	// Gone: it came up in at least 3 requests without the change, and in none with it.
 	Gone ProblemWord = "gone"
-	// Fewer: it came up less often with it, which can be chance.
+	// Fewer: it came up in fewer requests with it, or in clearly fewer of the calls, which can be chance.
 	Fewer ProblemWord = "fewer"
 	// NoFewer: it came up as often with it, or more often.
 	NoFewer ProblemWord = "no_fewer"
@@ -91,6 +93,26 @@ type ChangeVerdict struct {
 	OnceWorse int `json:"once_worse"`
 	// Better went wrong without the change and came right with it, in the first run. It can be chance.
 	Better int `json:"better"`
+	// Calls are for the first runs of the requests in Seen: one slip in a run is not the same as each time.
+	Calls Calls `json:"calls"`
+}
+
+// Calls counts the calls in which the problem could come up, and those in which it did.
+type Calls struct {
+	Without   int `json:"without"`
+	OfWithout int `json:"of_without"`
+	With      int `json:"with"`
+	OfWith    int `json:"of_with"`
+}
+
+// fewestCalls is how many calls each side needs before their share says anything.
+const fewestCalls = 10
+
+// clearlyFewer is true when the share with the change is at most three quarters of the one without it. It only keeps a
+// result from the word NoFewer, and Fewer already says that it can be chance: TestCalls_ErrorRate computes how often. No
+// count of calls leads to Gone, because the calls of one run are not independent.
+func (c Calls) clearlyFewer() bool {
+	return min(c.OfWithout, c.OfWith) >= fewestCalls && c.Without > 0 && 4*c.With*c.OfWithout <= 3*c.Without*c.OfWith
 }
 
 // Change looks at the runs of a test. next has the runs that are missing, and the verdict counts only without any.
@@ -126,8 +148,14 @@ func Change(pairs []ChangePair, canCount bool) (v *ChangeVerdict, next []Next) {
 		without, with := pair.Without[0], pair.With[0]
 		seen, cameUp := together(without, with)
 		v.Seen += one(seen)
+		if seen {
+			v.Calls.Without += without.CameUp
+			v.Calls.OfWithout += without.CouldShow
+			v.Calls.With += with.CameUp
+			v.Calls.OfWith += with.CouldShow
+		}
 		v.Without += one(cameUp)
-		v.With += one(with.CameUp())
+		v.With += one(with.HadProblem())
 		v.Kept += one(without.Right && with.Right)
 		v.Better += one(without.Wrong && with.Right)
 	}
@@ -136,6 +164,9 @@ func Change(pairs []ChangePair, canCount bool) (v *ChangeVerdict, next []Next) {
 		v.Problem = NotSeen
 	case canCount:
 		v.Problem = problemOf(v.Without, v.With)
+		if v.Problem == NoFewer && v.With == v.Without && v.Calls.clearlyFewer() {
+			v.Problem = Fewer
+		}
 	}
 	return v, next
 }

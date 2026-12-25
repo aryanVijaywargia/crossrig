@@ -54,7 +54,7 @@ func TestLook_Commits(t *testing.T) {
 	one := &offer.Requests[2]
 	assert.Empty(t, one.Session)
 	assert.Equal(t, one.Change[:8], one.ID())
-	assert.Equal(t, "Make this change in the project, and check it the way this project is checked:\n\nTest the end of the cart", one.prompt())
+	assert.Equal(t, "Make this change in the project, and check the parts that you changed with the tests, the build or the lint of this project:\n\nTest the end of the cart", one.prompt())
 	assert.NotEmpty(t, offer.Faults)
 	assert.Equal(t, "Too few earlier sessions tell how often the problem comes up, so these runs may not show it. They say if earlier work still succeeds with the line."+
 		" If the line helps, only your next sessions can show, and that takes no extra runs.", offer.Unseen)

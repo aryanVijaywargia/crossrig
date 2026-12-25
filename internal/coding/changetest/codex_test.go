@@ -43,7 +43,7 @@ func openCodex(t *testing.T, w *madeup.World) *Test {
 	offer, err := Look(t.Context(), w.DB, place, w.Change)
 	require.NoError(t, err)
 	test := Open(place, w.Change, offer)
-	test.Runs = filepath.Join(w.Home, ".cache", "1234")
+	test.Runs, test.Try = filepath.Join(w.Home, ".cache", "1234"), tryBroken
 	return test
 }
 
@@ -60,7 +60,7 @@ func carefulCodex(_ context.Context, job *skilltest.Job) (*skilltest.Attempt, er
 	} else {
 		a.Calls = append(a.Calls, command(piped, failed, 0), command("go test ./...", passed, 0))
 	}
-	return a, nil
+	return works(job, a)
 }
 
 func TestPlay_Codex(t *testing.T) {
@@ -82,7 +82,7 @@ func TestPlay_Codex(t *testing.T) {
 		return carefulCodex(ctx, job)
 	}
 	r := play(t, test)
-	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 4, Without: 4, Kept: 4, Worse: []int{}}, r.Verdict)
+	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 4, Without: 4, Kept: 4, Worse: []int{}, Calls: verdict.Calls{Without: 4, OfWithout: 8, OfWith: 8}}, r.Verdict)
 	assert.Contains(t, r.Text(), "Right means: Codex came to its end")
 	assert.Contains(t, r.Text(), "8 runs with "+madeup.CodexModel)
 	last, err := Last(w.Data, w.Change)
@@ -150,7 +150,7 @@ func TestRealCodex(t *testing.T) {
 	test.Say = func(line string) { t.Log(line) }
 	r := play(t, test)
 	t.Log(r.Text())
-	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}}, r.Verdict)
+	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}, Calls: verdict.Calls{Without: 3, OfWithout: 3, OfWith: 3}}, r.Verdict)
 	assert.Equal(t, 6, r.Runs)
 	text, err := os.ReadFile(filepath.Join(w.Project, "cart.go"))
 	require.NoError(t, err)
@@ -171,7 +171,7 @@ func TestRealCodex_Service(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, r)
 	t.Log(r.Text())
-	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}}, r.Verdict)
+	assert.Equal(t, &verdict.ChangeVerdict{Problem: verdict.Gone, Seen: 3, Without: 3, Kept: 3, Worse: []int{}, Calls: verdict.Calls{Without: 3, OfWithout: 3, OfWith: 3}}, r.Verdict)
 }
 
 // scriptedCodex is a made-up home folder whose Codex asks a scripted model.

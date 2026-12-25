@@ -45,8 +45,13 @@ func EarlierOf(ctx context.Context, data string, change *coding.SetupChange) (*E
 		return nil, err
 	}
 	if started != "" {
-		if e.Paused = pausedOf(ctx, started, change); e.Paused != nil {
+		var isOther bool
+		if e.Paused, isOther = pausedOf(ctx, started, change); e.Paused != nil {
 			e.Paused.Done = done
+			return e, nil
+		}
+		if isOther {
+			e.Why, e.Again = "The last test can't go on: "+whyOtherRule+".", true
 			return e, nil
 		}
 	}
@@ -69,19 +74,22 @@ func EarlierOf(ctx context.Context, data string, change *coding.SetupChange) (*E
 	return e, nil
 }
 
-// pausedOf is nil for a test that Prepare would not go on with.
-func pausedOf(ctx context.Context, started string, change *coding.SetupChange) *Paused {
+// pausedOf is nil for a test that Prepare would not go on with. isOther is true when another rule judged its runs.
+func pausedOf(ctx context.Context, started string, change *coding.SetupChange) (_ *Paused, isOther bool) {
 	data, err := os.ReadFile(filepath.Join(started, planName)) //nolint:gosec // G304: in the folder of Crossrig.
 	var was plan
 	if err != nil || json.Unmarshal(data, &was) != nil || was.Line != lineOf(change) {
-		return nil
+		return nil, false
+	}
+	if was.Rule != rule {
+		return nil, true
 	}
 	for i := range was.Requests {
 		if r := &was.Requests[i]; r.Change != "" {
 			r.text = skilltest.ChangeText(ctx, change.Project, r.Change)
 		}
 	}
-	return &Paused{Model: was.Model, Requests: was.Requests}
+	return &Paused{Model: was.Model, Requests: was.Requests}, false
 }
 
 // Command starts the test in a terminal, goes on with it, or starts a new one.
