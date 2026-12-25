@@ -288,3 +288,66 @@ func TestStart_CodexLimit(t *testing.T) {
 		})
 	}
 }
+
+// TestCodex_RulesWithLinks has links in the home folder that lead to what is closed, and private places outside of it.
+func TestCodex_RulesWithLinks(t *testing.T) {
+	t.Parallel()
+	home, outside := newHome(t), newHome(t)
+	put(t, outside, "ships/skills/ropes/SKILL.md", "Tie it.")
+	put(t, outside, "aws/credentials", "x")
+	put(t, outside, "free/a.txt", "x")
+	put(t, home, ".codex/auth.json", "{}")
+	link := func(to, name string) {
+		require.NoError(t, os.MkdirAll(filepath.Dir(filepath.Join(home, name)), 0o700))
+		require.NoError(t, os.Symlink(to, filepath.Join(home, name)))
+	}
+	link(outside+"/ships/skills", ".agents/skills")
+	link(outside+"/aws", ".aws")
+	link(home+"/.agents/skills", ".codex/skills")
+	link(outside, "packages")
+	link(outside+"/free", "more")
+	c, err := ReadCodex([]string{"CODEX_HOME=" + home + "/.codex/"}, home)
+	require.NoError(t, err)
+	filesOf := func() map[string]any {
+		rules, err := c.rules(&Lock{
+			Run: home + "/runs/1/copy", Home: home, Person: c.Person, Closed: []string{outside + "/ships"},
+			Supplies: &Supplies{Open: []string{home + "/packages", home + "/more"}},
+		}, "/tmp/c-1")
+		require.NoError(t, err)
+		return rules["permissions"].(map[string]any)[codexRules].(map[string]any)["filesystem"].(map[string]any) //nolint:errcheck,forcetypeassert // A test.
+	}
+	files := filesOf()
+	for _, shut := range []string{home + "/.agents/skills", home + "/.codex/skills", home + "/packages", outside + "/ships", outside + "/aws", outside} {
+		assert.NotEqual(t, "read", files[shut], shut)
+	}
+	assert.Equal(t, "read", files[home+"/more"])
+	if runtime.GOOS == "darwin" {
+		assert.Equal(t, "deny", files[outside+"/aws"])
+	}
+
+	require.NoError(t, os.Remove(filepath.Join(home, ".agents/skills")))
+	put(t, home, ".agents/skills/ropes/SKILL.md", "Tie it.")
+	files = filesOf()
+	assert.Equal(t, "read", files[home+"/.agents/skills"])
+	assert.Equal(t, "read", files[home+"/.codex/skills"], "a link to the other folder with skills")
+
+	require.NoError(t, os.Remove(filepath.Join(home, ".codex/skills")))
+	require.NoError(t, os.MkdirAll(filepath.Join(home, ".codex/sessions"), 0o700))
+	link("sessions", ".codex/skills")
+	assert.NotContains(t, filesOf(), home+"/.codex/skills")
+}
+
+func TestCodexReads_Many(t *testing.T) {
+	t.Parallel()
+	folder := newHome(t)
+	for i := range mostBeside + 1 {
+		put(t, folder, fmt.Sprintf("many/%d/a.txt", i), "")
+	}
+	put(t, folder, "few/1/a.txt", "")
+	put(t, folder, "few/2/a.txt", "")
+	files := codexReads("linux", []string{folder + "/many/7", folder + "/few/1"})
+	assert.Equal(t, "read", files[folder+"/few/2"])
+	for path := range files {
+		assert.False(t, isIn(folder+"/many", path), "a folder with very many others stays closed")
+	}
+}

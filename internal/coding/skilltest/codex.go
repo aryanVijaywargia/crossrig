@@ -84,7 +84,8 @@ func ReadCodex(environment []string, home string) (*Codex, error) {
 	c := &Codex{Home: filepath.Join(home, ".codex"), Person: &Person{Config: filepath.Join(home, ".claude")}, asks: map[string]any{}, others: map[string]any{}}
 	values := c.Person.readEnvironment(environment)
 	c.Home = cmp.Or(values["CODEX_HOME"], c.Home)
-	c.Person.Config = cmp.Or(values["CLAUDE_CONFIG_DIR"], c.Person.Config) // It is closed too, with the sign-in in it.
+	c.Person.Config = cmp.Or(values["CLAUDE_CONFIG_DIR"], c.Person.Config)            // It is closed too, with the sign-in in it.
+	c.Home, c.Person.Config = filepath.Clean(c.Home), filepath.Clean(c.Person.Config) // A rule needs it like that.
 	c.hidden = slices.Concat(signIn, codexSignIn)
 	for _, name := range codexSignIn {
 		if values[name] != "" {
@@ -153,7 +154,7 @@ var (
 	codexProvider = []string{
 		"name", "base_url", "env_key", "wire_api", "env_http_headers", "request_max_retries", "stream_max_retries", "stream_idle_timeout_ms",
 		"websocket_connect_timeout_ms", "requires_openai_auth", "supports_websockets", "supports_standalone_web_search", "include_internal_metadata",
-		"project_id", "location", "credential_file", "query_params", "auth", "aws",
+		"project_id", "location", "credential_file", "query_params", "auth", "aws", "capabilities",
 	}
 	codexSecrets   = []string{"experimental_bearer_token", "http_headers"}
 	codexNotNeeded = []string{"usage_url", "env_key_instructions"}
@@ -280,14 +281,18 @@ func (c *Codex) rules(l *Lock, temp string) (map[string]any, error) {
 	if !isIn(l.Home, l.Run) || l.Run == l.Home {
 		return nil, fmt.Errorf("%w: %s is not in the home folder, which is closed for a run", ErrLock, l.Run)
 	}
+	private := append(l.closed(), l.Person.Config, filepath.Join(c.Home, "auth.json"))
 	shut := slices.Concat([]string{l.Home, c.Home, l.Person.Config}, l.Closed, l.temps())
-	for _, path := range shut {
+	for _, path := range slices.Concat(shut, private) { // What is closed can be a link that leads out of the home folder.
 		if place, err := filepath.EvalSymlinks(path); err == nil && place != path {
-			shut = append(shut, place)
+			private = append(private, place)
+			if slices.Contains(shut, path) || !isIn(l.Home, place) {
+				shut = append(shut, place)
+			}
 		}
 	}
 	files := codexReads(runtime.GOOS, shut)
-	for _, path := range slices.Concat(l.open(append(l.closed(), c.Home)), c.skills(l.Home), c.parts()) {
+	for _, path := range slices.Concat(withoutLinksTo(private, l.open(append(l.closed(), c.Home))), withoutLinksTo(private, c.skills(l.Home)), c.parts()) {
 		files[path] = "read"
 	}
 	files[l.Run], files[temp] = "write", "write"
@@ -314,6 +319,23 @@ func (c *Codex) rules(l *Lock, temp string) (map[string]any, error) {
 	}, nil
 }
 
+// withoutLinksTo leaves out the folders that lead to a private place by a link, or to one that has it inside. A link from one
+// of the folders to another one of them is fine.
+func withoutLinksTo(private, folders []string) []string {
+	return slices.DeleteFunc(slices.Clone(folders), func(folder string) bool {
+		place, err := filepath.EvalSymlinks(folder)
+		if err != nil {
+			return true
+		}
+		leads := func(shut string) bool { return isIn(shut, place) || isIn(place, shut) }
+		return place != folder && !slices.Contains(folders, place) && slices.ContainsFunc(private, leads)
+	})
+}
+
+// mostBeside is how many rules a folder gets that has a closed one in it. Each command starts with all rules, and thousands
+// of them are too many.
+const mostBeside = 200
+
 // codexReads are the rules for what a run reads outside of the home folder. On macOS that is all but the closed folders, and a
 // rule for a place in one of them wins there. The sandbox of Linux opens nothing in a closed folder again but what a run
 // writes, so there the rules name what is open, and the rest is not even seen.
@@ -327,14 +349,14 @@ func codexReads(system string, shut []string) map[string]any {
 	}
 	files := map[string]any{":minimal": "read"} // Such as /usr and /etc, also when /bin is a link.
 	for _, path := range shut {
-		if slices.ContainsFunc([]string{"/usr", "/etc", "/nix"}, func(open string) bool { return isIn(open, path) }) && isFolder(path) {
+		if slices.ContainsFunc([]string{"/usr", "/etc", "/nix"}, func(open string) bool { return isIn(open, path) }) && !isLink(path) && isFolder(path) {
 			files[path] = "deny"
 		}
 	}
 	var open func(folder string)
 	open = func(folder string) {
 		entries, err := os.ReadDir(folder)
-		if err != nil {
+		if err != nil || len(entries) > mostBeside { // Then all of it stays closed.
 			return
 		}
 		for _, entry := range entries {
@@ -379,6 +401,11 @@ func (c *Codex) parts() []string {
 		return []string{folder}
 	}
 	return []string{program}
+}
+
+func isLink(name string) bool {
+	info, err := os.Lstat(name)
+	return err == nil && info.Mode()&os.ModeSymlink != 0
 }
 
 func isFolder(name string) bool {
