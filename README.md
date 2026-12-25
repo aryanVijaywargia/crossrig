@@ -28,12 +28,16 @@ If you work with coding agents every day, some of this will sound familiar:
 1. **You work as usual.** Your agents already keep a history of their sessions on your computer. You add nothing to your code.
 2. **You choose what Crossrig may read.** The first page lists the agents it found. Crossrig opens no session before you say yes.
 3. **It shows you what to fix.** The page **Suggestions** has one list of things to do. Each one says what happened, how often, and what to change.
-4. **You decide.** Press the button and Crossrig makes the change, or copy it and do it yourself. It names the file before it writes, and you can undo each change that it made.
+4. **You decide.** Where Crossrig can make the change itself, there's a button for it. Otherwise you copy the change and do it yourself. Crossrig names the file before it writes, and keeps what it needs to undo the change. A file that it repaired or merged can be undone as long as nobody has edited it since.
 5. **You see if it helped.** The tab **Done** compares your sessions before and after the change.
 
 Here is an example. An agent ran `go test` in a way that hid the error, so it carried on as if the tests had passed. Crossrig suggests one line for CLAUDE.md:
 
 <p align="center"><img src="./docs/suggestion.png" width="800" alt="A suggestion in Crossrig with made-up sessions: A check fails, but your agent sees no error. go test failed 7 times, and the agent got no error for 5 of them. Below is a line to add to CLAUDE.md, with buttons to copy the change, to say that you did it, or to dismiss it." /></p>
+
+These sessions are made up. In a project of your own, there's also a button that adds the line for you.
+
+Some buttons start your own Claude Code, for example to repair a skill. That uses part of your plan's limit, or costs money if you use an API key, and the page says so before you click.
 
 A few words you'll see: a **skill** is a file of instructions that an agent opens when a task needs it. An **MCP server** gives an agent more tools. **CLAUDE.md** and **AGENTS.md** are the files with your rules for a project.
 
@@ -76,7 +80,7 @@ crossrig demo
 crossrig --open
 ```
 
-Your browser opens the Home page. Click the entry under **Do next** to see a suggestion and its proof.
+Your browser opens the Home page. Click the entry under **Do next** to see a suggestion and its proof. The sessions are made up, but the **Skills** page also lists the skills that you really have installed.
 
 ### Use it with your own sessions
 
@@ -103,7 +107,7 @@ codex mcp add crossrig -- crossrig mcp serve
 
 Then start your agent again in the folder of a project and ask for a check-up. In Claude Code, type `/mcp__crossrig__check_up`. In Codex, write "Do a Crossrig check-up of this project."
 
-If Crossrig may not read this project yet, it asks you first, and only you can answer, not the agent. After the check-up, you can ask things like:
+If Crossrig may not read this project yet, it asks you first, and only you can answer, not the agent. If your agent can't show the question, it sends you to Crossrig's settings. After the check-up, you can ask things like:
 
 - "What went wrong in this project lately?"
 - "How did we solve this error before?"
@@ -113,16 +117,18 @@ If Crossrig runs on another port than 8080, take the command from the page **Con
 
 ## Test a skill or a rule
 
-A skill can help, or it can only cost you tokens. To find out, Crossrig gives your own Claude Code the same tasks with the skill and without it.
+A skill can help, or it can only cost you tokens. To find out, Crossrig gives your own Claude Code the same tasks with the skill and without it. You need Claude Code, signed in or with an API key. On Linux, its sandbox also needs the packages `bubblewrap` and `socat`.
 
 1. Ask your agent to run `crossrig skills guide` and to write a test for your skill.
 2. Run `crossrig skills check my-skill`. It proves that the test can tell a right answer from a wrong one, and it uses no model.
 3. Run `crossrig skills test my-skill`. At the end it says whether to keep the skill, to try to work without it, or that it's not sure yet.
 
+This small test sees only a large difference. Add `--thorough` to find smaller ones, and harm, with many more runs.
+
 You can also test a line that Crossrig added to a project's CLAUDE.md. It does a few earlier tasks of that project again, with the line and without it. The tab **Done** in Suggestions shows the command for each line that can be tested, such as `crossrig changes test change_12`.
 
 > [!IMPORTANT]
-> A test uses part of your Claude plan's limit, or costs money if you use an API key. It takes about 8 to 24 runs, and Crossrig tells you how many before it asks you to start. The runs work in copies, so they don't change your project. Test only skills that you trust.
+> A test uses part of your Claude plan's limit, or costs money if you use an API key. The usual test takes about 6 to 24 runs, a thorough one 32 to 128, and Crossrig tells you how many before it asks you to start. The runs work in copies, so they don't change your project. Test only skills that you trust.
 
 ## Everyday commands
 
@@ -133,25 +139,25 @@ You can also test a line that Crossrig added to a project's CLAUDE.md. It does a
 | `crossrig doctor` | Checks the version, the data file and the port. `--report` prints only counts, for a bug report |
 | `crossrig skills test <name>` | Tests whether a skill helps |
 | `crossrig changes test <id>` | Tests a line that Crossrig added to a CLAUDE.md |
-| `crossrig reset` | Deletes what Crossrig stored. It asks first |
+| `crossrig reset` | Deletes the sessions and test results that Crossrig stored. It asks first |
 
 `crossrig <command> --help` explains each one.
 
 ## Your data
 
-**Where is it?** In one SQLite file on your computer, `~/.crossrig/coding.db`, with the files of your tests and repairs beside it. Set `CROSSRIG_HOME` to use another folder.
+**Where is it?** In one SQLite file on your computer, `~/.crossrig/coding.db`, with the files of your tests and repairs beside it. Set `CROSSRIG_HOME` to use another folder. Your agent needs to know that folder too: the page **Connect an agent** shows how.
 
-**What leaves my computer?** Crossrig itself sends your sessions nowhere. Two things go through your own agent to its model provider: what Crossrig answers when the agent asks it, and the text that a repair or a test needs when you start one.
+**What leaves my computer?** Crossrig itself sends nothing anywhere. Text reaches a model provider only through your own agent: what Crossrig answers when the agent asks it, and what Claude Code reads when you start a test, or press a button that lets it repair, compare or write something. That can include files of your project.
 
-**Are secrets hidden?** Crossrig masks passwords, tokens and keys before it stores any text. It can't know every form of a secret, so read a session before you share it. If you'd rather keep no text at all, choose **Store no text** on the first page or in Settings.
+**Are secrets hidden?** Crossrig masks the passwords, tokens and keys that it recognises before it stores text from a session. It can't know every form of a secret, so read a session before you share it. If you'd rather keep no text of your sessions, choose **Store no text** on the first page or in Settings. When Crossrig changes one of your files, it keeps the old text of that part or file, so that you can undo it.
 
-**How long does it keep them?** It deletes the text of your sessions after 90 days, and you can change that in Settings. The numbers stay until you delete them.
+**How long does it keep them?** It deletes the text of your sessions after 90 days, and you can change that in Settings. The numbers and the names of your projects stay until you delete them.
 
-**What does it change on my computer?** Outside its own folder, only what you agree to, such as a line in CLAUDE.md or a skill that you switch off. It never changes the session histories of your agents, and it never opens their sign-in files.
+**What does it change on my computer?** In your projects and the settings of your agents, only what you agree to, such as a line in CLAUDE.md or a skill that you switch off. Tests and repairs also put copies of what they work on in your cache folder. Crossrig never changes the session histories of your agents, and never reads their sign-ins.
 
-**Who can open the pages?** Only your own computer. To open them to your network, set `HOST` and `CROSSRIG_AUTH_TOKEN`. Anyone with that token can do everything that you can do on the pages, so keep it safe.
+**Who can open the pages?** They open only on your own computer. To open them to your network, set `HOST` to the address of your computer and `CROSSRIG_AUTH_TOKEN` to a long secret. The connection isn't encrypted, so do this only in a network that you trust. Anyone with the token can do everything that you can do on the pages.
 
-**How do I remove Crossrig?** First undo the changes that you don't want to keep, because Crossrig can't undo them after a reset. Then stop Crossrig, run `crossrig reset`, take the MCP server out of your agents with `claude mcp remove --scope user crossrig` or `codex mcp remove crossrig`, and delete the program.
+**How do I remove Crossrig?** First undo the changes that you don't want to keep, because Crossrig can't undo them after a reset. If you gave Crossrig an API key, delete it in Settings. Then stop Crossrig, run `crossrig reset`, take the MCP server out of your agents with `claude mcp remove --scope user crossrig` or `codex mcp remove crossrig`, and delete the program and the folder `~/.crossrig`.
 
 <details>
 <summary>All settings</summary>
@@ -162,8 +168,8 @@ You can also test a line that Crossrig added to a project's CLAUDE.md. It does a
 | `PORT` | The port. Without it, Crossrig takes 8080 or the next free one |
 | `HOST` | The address to listen on. The default is `127.0.0.1` |
 | `CROSSRIG_AUTH_TOKEN` | The token that every request then needs. Required when `HOST` is not this computer |
-| `CROSSRIG_ALLOWED_HOSTS` | More host names under which Crossrig answers, with commas between them |
-| `CROSSRIG_AI_DISABLED=1` | Crossrig starts no agent, and answers none |
+| `CROSSRIG_ALLOWED_HOSTS` | More names or addresses under which Crossrig answers, with commas between them. You need it with `HOST=0.0.0.0` |
+| `CROSSRIG_AI_DISABLED=1` | Turns off the buttons that start Claude Code, and the MCP server. The test commands still work |
 
 </details>
 
