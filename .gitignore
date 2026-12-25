@@ -39,5 +39,6 @@ __pycache__/
 tmp/
 .cache/
 
-# The homes of tests that were killed.
+# The homes of tests, which stay when a test is killed.
 internal/coding/skilltest/testdata/home*/
+internal/api/home[0-9]*/

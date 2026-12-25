@@ -1,171 +1,119 @@
-# Continua
+# Crossrig
 
-See what your AI agent actually did, on your own machine.
+Set your coding agents up properly, whichever ones you use.
 
-[![release](https://img.shields.io/github/v/release/aryanVijaywargia/Continua)](https://github.com/aryanVijaywargia/Continua/releases) [![pypi](https://img.shields.io/pypi/v/continua-sdk?label=pypi)](https://pypi.org/project/continua-sdk/) [![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)](#install) [![license](https://img.shields.io/github/license/aryanVijaywargia/Continua)](LICENSE)
+[Why](#why) • [Install](#install) • [Connect an agent](#connect-an-agent) • [Test a skill or a rule](#test-a-skill-or-a-rule) • [Your data](#your-data) • [Commands](#commands)
 
-[Why Continua](#why-continua) • [How it works](#how-it-works) • [Install](#install) • [Trace your agent](#trace-your-agent) • [Commands](#everyday-commands) • [Your data](#your-data) • [Docs](https://www.continua.in/docs)
+<p align="center"><img src="./docs/home.png" width="800" alt="The start page with made-up sessions: 10 of 39 sessions had a problem, one thing to do next, and numbers for sessions, problems, cost and tokens." /></p>
 
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/aryanVijaywargia/Continua@main/assets/continua-intro.mp4"><img src="./assets/continua-intro.webp" width="640" title="Watch with sound" alt="Animation in one continuous shot. The Continua logo opens into the tree of an agent run: plan, then search_docs, search_web and read_file at the same time. search_web fails and runs again, then write_answer ends the run. The lines fall into the trace view, and the failed step opens to show its input and a TimeoutError after 1,300 ms. The view moves back over many runs, and the filter Only traces with failed steps finds the runs that had a failure. Two runs are compared: 4.20s and 3.25s. The faster run plays again with no failure and closes into the logo, with the line: Know what your agent actually did." /></a></p>
+You use Claude Code for one thing, Codex for another, and maybe Cursor or OpenCode on the side. Each has its own
+rules, skills and MCP servers. Crossrig reads the past sessions that these agents already keep on your computer, shows
+what goes wrong again and again, and helps you to repair the setup behind it.
 
-Continua is a free, open-source tool that records what your AI agent does and shows it to you step by step. Each run becomes a trace: the model calls and tool calls it made, with their inputs, outputs, errors and timing. You install one program, it stores everything in one file on your computer, and there's no account to make.
+## Why
 
-## Why Continua
+- **Your agent makes the same mistake every week.** Crossrig finds what came back: checks that hide their error,
+  commands that keep failing, tests that were "all green" and never ran. Each suggestion shows the sessions that
+  prove it.
+- **You have thirty skills and don't know which ones help.** You see who opened each one, what fails in it, and what
+  nobody has used. Crossrig can also test a skill: the same tasks with it and without it.
+- **CLAUDE.md and AGENTS.md say different things.** Crossrig compares the two, lets you choose where they disagree,
+  and writes one set of rules for all agents of the project.
+- **You changed something and can't tell if it helped.** Crossrig compares the sessions before and after, and says so
+  when nobody can know.
+- **You want to see what an agent did yesterday.** All sessions of all agents are in one place, by project, with
+  what they cost.
 
-If you build agents, some of this will sound familiar:
+Crossrig changes nothing before you say yes. Every change can be undone, and it names the file before it writes.
 
-- **The answer is wrong and the logs don't say why.** The cause is often five steps earlier, in a tool that returned nothing or a prompt that lost half its context. Continua keeps the input and output of each step you record, so you can read back to the point where things went wrong.
-- **A step failed and the agent carried on.** The run looks fine from the outside. Continua marks the failed step in red and counts it in the run's header, even when the run itself completed. If the whole run failed, it opens right at the failed step, with the error message next to it.
-- **You changed a prompt and can't tell what else changed.** Put both runs in the same session and compare them side by side. You see the steps of both runs next to each other, with the difference in time, tokens and cost.
-- **You have hundreds of runs and need the broken ones.** Filter for traces with failed steps, or search by name, user or session. The filters are part of the page address, so you can bookmark a view.
-- **You don't want to set up a tracing stack to debug a script.** Continua is a single program. It needs no database server, no API key and no cloud service.
-
-<p align="center">
-  <img src="./assets/screenshots/debugger-hero.png" alt="A failed run in Continua. The trace opens at the failed step, dependency_health_probe, with a waterfall of the steps on the left and the error of the step on the right." />
-</p>
-
-## How it works
-
-1. **You start Continua.** Run `continua` in a terminal. It serves the app on your machine, at `http://127.0.0.1:8080`, and waits for data.
-2. **Your agent sends its steps.** Add a few lines with the Python SDK, or point an app that already uses OpenTelemetry at Continua.
-3. **You open the run.** The app shows each step on a timeline. Click one to read its input, its output and its error. A run that's still going updates while you watch.
-4. **You fix it and compare.** Run the agent again in the same session, then compare the old run with the new one.
-
-A few words you'll see in the app: a **trace** is one run of your agent, a **span** is one step in that run, and a **session** groups runs that belong together, such as one conversation. A **project** keeps the traces of one app apart from the others.
+It reads Claude Code, Codex, OpenCode, Antigravity, Pi, Grok and Cursor. Cursor's files have no results and no tokens,
+so there it can say less.
 
 ## Install
 
-On macOS or Linux:
+There is no release yet, so you build it. You need Go 1.25, Node 20 and pnpm 9.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/aryanVijaywargia/Continua/main/install.sh | sh
+git clone https://github.com/aryanVijaywargia/crossrig.git
+cd crossrig
+make setup
+make build
+./bin/crossrig --open
 ```
 
-The script downloads the latest release, checks its checksum and puts `continua` in `~/.local/bin`. It doesn't use sudo. If that folder isn't on your `PATH`, the script prints the line to add.
-
-You can also get it in one of these ways:
-
-- **With pip.** `pip install continua-sdk` gives you the `continua` command and the Python SDK together. It works on macOS, Linux and Windows, and needs Python 3.10 or later.
-- **With Homebrew.** Run `brew update` first, because this needs Homebrew 7.0.11 or later:
-
-  ```bash
-  brew tap aryanvijaywargia/continua https://github.com/aryanVijaywargia/Continua
-  brew install aryanvijaywargia/continua/continua
-  ```
-
-- **As a download.** The [releases page](https://github.com/aryanVijaywargia/Continua/releases) has archives for macOS, Linux and Windows.
-
-Now load three sample runs and start Continua:
+The page asks what Crossrig may read, before it reads anything. To look around with made-up sessions first, use a
+data folder of its own:
 
 ```bash
-continua demo
-continua --open
+CROSSRIG_HOME=/tmp/crossrig-demo ./bin/crossrig demo
+CROSSRIG_HOME=/tmp/crossrig-demo ./bin/crossrig --open
 ```
 
-Your browser opens the traces page. Click `incident_triage_agent`, the one that failed, to see what a broken run looks like.
+## Connect an agent
 
-## Trace your agent
-
-### With Python
-
-Install the SDK in your project with `pip install continua-sdk`, if you haven't already. Then mark the function that runs your agent with `@trace`, and wrap each step in a `span`:
-
-```python
-from continua import Continua, span, trace
-
-Continua.init()
-
-
-@trace(name="support-agent")
-def answer(question: str) -> str:
-    with span("search_docs", kind="tool") as s:
-        s.set_input({"query": question})
-        docs = ["Open Settings and choose Reset password."]  # your search goes here
-        s.set_output({"docs": docs})
-
-    with span("write_answer", kind="llm") as s:
-        s.set_input({"question": question, "docs": docs})
-        reply = docs[0]  # your model call goes here
-        s.set_output({"answer": reply})
-        return reply
-
-
-answer("How do I reset my password?")
-```
-
-Run it while Continua is running, and `support-agent` shows up in the `default` project. If you don't see it, pick `default` in the project menu at the top left.
-
-To compare two runs later, give them the same session. Replace the last line of the script with this, and run it twice:
-
-```python
-from continua import session
-
-with session("password-reset-test"):
-    answer("How do I reset my password?")
-```
-
-The [Python SDK guide](https://www.continua.in/docs/sdk/python/overview) covers sessions, token counts, cost and events.
-
-### With OpenTelemetry
-
-If your app already sends OpenTelemetry traces, you don't need the SDK. Set two variables and restart the app:
+Your agent can ask Crossrig itself: how a command went before, what usually goes wrong here, where something was solved.
 
 ```bash
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:8080
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+claude mcp add --scope user --transport stdio crossrig -- crossrig mcp serve
+codex mcp add crossrig -- crossrig mcp serve
 ```
 
-Many OpenTelemetry libraries leave out prompts and outputs by default. If your steps look empty, turn that on in the library's settings.
+Then type `/mcp__crossrig__check_up` in Claude Code, or ask Codex for a Crossrig check-up of this project. The agent
+shows you a question, and only your own answer lets Crossrig read the sessions of that project. The page **Connect an
+agent** has these commands ready to copy.
 
-This is also the way to trace an agent in TypeScript or another language, because the only SDK today is the Python one. The [OpenTelemetry guide](https://www.continua.in/docs/guides/opentelemetry) has examples for Python and Node.js.
+## Test a skill or a rule
 
-> [!TIP]
-> Continua uses port 8080. If another program has that port, Continua takes the next free one and prints its address. Send your traces to that address: set `CONTINUA_ENDPOINT` for the Python SDK, or `OTEL_EXPORTER_OTLP_ENDPOINT` for OpenTelemetry.
+Does a skill help, or does it only cost tokens? Ask your agent to run `crossrig skills guide` and to write a test.
+Then start the runs yourself:
 
-## Everyday commands
+```bash
+crossrig skills test my-skill
+```
 
-| Command | What it does |
-|---|---|
-| `continua` | Starts Continua. Add `--open` to open it in your browser |
-| `continua demo` | Loads three sample runs into the `demo` project |
-| `continua doctor` | Checks the version, the data file and the port |
-| `continua export <trace>` | Writes one trace to a file that you can send to a teammate. `<trace>` is the ID in the trace's page address |
-| `continua reset` | Deletes all your traces. It asks first |
+A line that Crossrig added to your CLAUDE.md can be tested on earlier work of the same project. The page shows the
+command after you added the line:
 
-To open an exported trace, your teammate needs only `continua` and the file. [Share a trace file](https://www.continua.in/docs/guides/share-a-trace) shows how.
+```bash
+crossrig changes test change_12
+```
+
+Both say how many runs they need and ask before they start. The runs use your own Claude Code, so they use a part of
+your plan's limit, or cost money with a paid API key. They work in closed copies of the project, never in the project.
 
 ## Your data
 
-**Where is it?** In one SQLite file on your machine, `~/.continua/continua.db`. Set `CONTINUA_HOME` to keep it in another folder. If you'd rather use Postgres, set `DATABASE_URL`.
+Everything stays on your computer. Crossrig keeps what it read in one file, `~/.crossrig/coding.db`, with secrets
+masked, and deletes the text after 90 days. In **Settings** you can change that, store no text at all, or delete
+everything. It never writes into the session files of your agents, and never opens their sign-in files.
 
-**Who can read it?** By default Continua listens only on your own machine, so other computers can't reach it. If you set `HOST` to open it to your network, you must also set `CONTINUA_AUTH_TOKEN`. Continua doesn't start without it, and then every request for data needs that token.
+The server listens only on this computer. For another address set `HOST` and `CROSSRIG_AUTH_TOKEN`. Who has that token
+can do all that you can do on the pages, also start an agent.
 
-**Are prompts and outputs hidden?** No. Continua stores what your agent sends as plain text and doesn't mask secrets or personal data, so read a trace before you share it.
+| Variable | What it does |
+| --- | --- |
+| `CROSSRIG_HOME` | The data folder. The default is `~/.crossrig` |
+| `PORT` | The port. Without it, Crossrig takes 8080 or the next free one |
+| `HOST` | The address to listen on. The default is `127.0.0.1` |
+| `CROSSRIG_AUTH_TOKEN` | The token that every request then needs. Required when `HOST` is not this computer |
+| `CROSSRIG_ALLOWED_HOSTS` | More host names under which the server answers |
+| `CROSSRIG_AI_DISABLED=1` | Crossrig starts no agent, and answers none |
 
-**Is there a size limit?** Continua cuts any single input or output at 64 KB, and the app tells you when it did.
+## Commands
 
-## Durable workflows (preview)
+| Command | What it does |
+| --- | --- |
+| `crossrig` or `crossrig serve` | Starts the server. `--open` opens the page |
+| `crossrig demo` | Loads made-up sessions |
+| `crossrig mcp serve` | Answers a coding agent over MCP |
+| `crossrig skills guide`, `check`, `test` | Writes, checks and runs the test of a skill |
+| `crossrig changes test` | Tests a line that Crossrig added to a CLAUDE.md |
+| `crossrig doctor` | Shows the version, the data and the port. `--report` has only counts, so you can share it |
+| `crossrig reset` | Deletes the data file and the results of tests |
 
-Continua also has an engine that runs workflows written in Go. It saves each step, so after a crash or a restart a workflow continues from where it stopped. It has retries, timers, signals and child workflows, and its runs show up in the same app.
+## Work on Crossrig
 
-The engine is a preview, and its API can still change. It also needs Postgres, while everything above works without it. If you want to try it, start with [Run your own workflows](https://www.continua.in/docs/guides/run-your-own-workflows).
+`make help` lists what there is. `make lint test build` is what the checks on GitHub do. [AGENTS.md](AGENTS.md) has the
+rules, and [docs/code.md](docs/code.md) how each part works.
 
-## Project status
-
-Continua is in alpha. Tracing, the app, run comparison and the Python SDK work today. There is no TypeScript SDK yet, and you can't re-run a recorded trace against new code or a new model. The [roadmap](https://www.continua.in/docs/roadmap) lists what is ready, what is a preview and what comes next.
-
-## Learn more
-
-- The [quickstart](https://www.continua.in/docs/guides/quickstart) takes you from the install to your first trace.
-- The [installation guide](https://www.continua.in/docs/guides/installation) lists every setting, and shows how to build Continua from source.
-- The [tour of the debugger](https://www.continua.in/docs/debugger/overview) explains each page of the app.
-- The [architecture overview](https://www.continua.in/docs/concepts/overview) shows how Continua is built and stores data.
-- [`contracts/openapi/openapi.yaml`](contracts/openapi/openapi.yaml) describes the REST API.
-- [`engine/README.md`](engine/README.md) lists the commands of the workflow engine.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) covers building, testing and releasing Continua.
-
-Found a bug or missing something? [Open an issue](https://github.com/aryanVijaywargia/Continua/issues).
-
-## License
-
-Continua is free and open source under the [MIT license](LICENSE).
+Crossrig was a part of [Continua](https://github.com/aryanVijaywargia/Continua) until December 2026.
