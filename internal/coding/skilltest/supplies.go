@@ -41,8 +41,8 @@ type Supplies struct {
 	Variables []string
 	// Packages are folders in the project that Git ignores, such as web/node_modules. Fill puts them into a copy.
 	Packages []string
-	// Sums are the go.work.sum files that Git ignores, as many projects have it, by their names in the project. Go builds
-	// nothing without them.
+	// Sums are the go.work.sum files that Git ignores, as many projects have it, and those that lack lines, by their names
+	// in the project. Go builds nothing without them.
 	Sums map[string][]byte
 	// About says in words what the runs get, for the person.
 	About []string
@@ -248,19 +248,26 @@ func (s *Supplies) addGo(ctx context.Context, home, copied string, has map[strin
 }
 
 // findSums takes each go.work.sum that Git ignores from the project, and lets Go add the lines that the copy needs: it can
-// be of another commit, whose go.sum files have other modules. For one line that is missing Go would go to the network.
+// be of another commit, whose go.sum files have other modules. One that Git has can lack lines too, because Go adds them
+// at each build and nobody has to commit that. For one line that is missing Go would go to the network.
 func (s *Supplies) findSums(ctx context.Context, copied, modules, root string, has map[string][]string) error {
 	for _, work := range has["go.work"] {
-		if slices.Contains(has["go.work.sum"], work+".sum") {
-			continue
-		}
 		name, err := filepath.Rel(copied, work+".sum")
 		if err != nil {
 			return err
 		}
+		from, isOfGit := s.project, slices.Contains(has["go.work.sum"], work+".sum")
+		if isOfGit {
+			from = copied
+		}
 		var text []byte
-		if info, err := os.Lstat(filepath.Join(s.project, name)); err == nil && info.Mode().IsRegular() {
-			if text, err = os.ReadFile(filepath.Join(s.project, name)); err != nil { //nolint:gosec // G304: of the project.
+		info, err := os.Lstat(filepath.Join(from, name))
+		// Tests of the project read what is in testdata, and through a link another file would change.
+		if isOfGit && (err != nil || !info.Mode().IsRegular() || slices.Contains(strings.Split(filepath.ToSlash(name), "/"), "testdata")) {
+			continue
+		}
+		if err == nil && info.Mode().IsRegular() {
+			if text, err = os.ReadFile(filepath.Join(from, name)); err != nil { //nolint:gosec // G304: of the project.
 				return err
 			}
 		}
@@ -272,7 +279,7 @@ func (s *Supplies) findSums(ctx context.Context, copied, modules, root string, h
 			s.Missing = append(s.Missing, fmt.Sprintf("lines of %s that this state of the project can need: %v", filepath.ToSlash(name), err))
 			whole = text
 		}
-		if len(whole) > 0 {
+		if len(whole) > 0 && (!isOfGit || !bytes.Equal(whole, text)) {
 			s.Sums[filepath.ToSlash(name)] = whole
 		}
 	}
@@ -1368,13 +1375,55 @@ func (s *Supplies) at(folder string) string {
 	return filepath.Join(s.folder, "packages", filepath.FromSlash(folder))
 }
 
+// Complete puts the files of Sums that Git has into a copy of the project, as part of the commit that it begins with. So
+// nobody takes them for a change of the agent. Fill does it too: this is for a copy that a run is compared with.
+func (s *Supplies) Complete(ctx context.Context, folder string) error {
+	ofGit, err := s.sumsOfGit(ctx, folder)
+	if err != nil || len(ofGit) == 0 {
+		return err
+	}
+	for _, name := range ofGit {
+		if err := os.WriteFile(filepath.Join(folder, filepath.FromSlash(name)), s.Sums[name], 0o600); err != nil {
+			return err
+		}
+	}
+	for _, args := range [][]string{append([]string{"--literal-pathspecs", "add", "--"}, ofGit...), {"commit", "-q", "--amend", "--no-edit", "--allow-empty"}} {
+		if _, err := git(ctx, folder, args...); err != nil {
+			return fmt.Errorf("add the lines of go.work.sum to the copy: %w", err)
+		}
+	}
+	return nil
+}
+
+func (s *Supplies) sumsOfGit(ctx context.Context, folder string) ([]string, error) {
+	if len(s.Sums) == 0 {
+		return nil, nil
+	}
+	names, err := git(ctx, folder, "ls-files", "-z")
+	if err != nil {
+		return nil, err
+	}
+	all := strings.Split(string(names), "\x00")
+	return slices.DeleteFunc(slices.Sorted(maps.Keys(s.Sums)), func(name string) bool { return !slices.Contains(all, name) }), nil
+}
+
 // Fill puts the packages of the project into a copy of it. Git ignores them there, as in the project.
 func (s *Supplies) Fill(ctx context.Context, folder string) error {
 	if len(s.Packages)+len(s.Sums) == 0 {
 		return nil
 	}
+	ofGit, err := s.sumsOfGit(ctx, folder)
+	if err != nil {
+		return err
+	}
+	if err := s.Complete(ctx, folder); err != nil {
+		return err
+	}
 	rules := ""
 	for _, name := range slices.Sorted(maps.Keys(s.Sums)) {
+		if slices.Contains(ofGit, name) {
+			continue
+		}
 		if err := os.WriteFile(filepath.Join(folder, filepath.FromSlash(name)), s.Sums[name], 0o600); err != nil {
 			return err
 		}
