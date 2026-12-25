@@ -123,6 +123,8 @@ type Call struct {
 	// Output is what the agent got.
 	Output string
 	Failed bool
+	// ExitCode is that of a command when the agent says it apart from the output, as Codex does.
+	ExitCode *int
 
 	id     string
 	isBack bool

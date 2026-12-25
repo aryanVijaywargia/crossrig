@@ -1,6 +1,7 @@
 package changetest
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aryanvijaywargia/crossrig/internal/agentlog"
 	"github.com/aryanvijaywargia/crossrig/internal/coding"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/skilltest"
 	"github.com/aryanvijaywargia/crossrig/internal/coding/verdict"
@@ -17,10 +19,12 @@ import (
 // Report is what a test came to. It is a file, with the ids of the sessions and commits and none of their text.
 type Report struct {
 	// Line is the one of the change, whose id can come back for another one after the user deleted all.
-	Line       string    `json:"line"`
-	Model      string    `json:"model"`
-	Versions   []string  `json:"versions"`
-	FinishedAt time.Time `json:"finished_at"`
+	Line string `json:"line"`
+	// Agent did the runs. An older report has none, and they are all of Claude Code.
+	Agent      agentlog.Agent `json:"agent,omitempty"`
+	Model      string         `json:"model"`
+	Versions   []string       `json:"versions"`
+	FinishedAt time.Time      `json:"finished_at"`
 
 	Verdict *verdict.ChangeVerdict `json:"verdict"`
 	// Kinds are what the runs were searched for.
@@ -87,7 +91,7 @@ func wentOf(runs []verdict.ChangeRun) Went {
 }
 
 func (t *Test) report(results []skilltest.Result) *Report {
-	r := &Report{Line: t.line(), Model: t.Model, FinishedAt: time.Now().UTC(), Runs: len(results), Versions: []string{}, Kinds: []string{}, LeftOut: t.leftOut}
+	r := &Report{Line: t.line(), Agent: t.Change.Agent, Model: t.Model, FinishedAt: time.Now().UTC(), Runs: len(results), Versions: []string{}, Kinds: []string{}, LeftOut: t.leftOut}
 	for i := range results {
 		one := &results[i]
 		r.Dollars += one.Dollars
@@ -219,7 +223,9 @@ func (r *Report) Says() []string {
 }
 
 // RightMeans says how the runs are judged.
-const RightMeans = "Right means: Claude Code came to its end, changed files, and its last test, build or lint after that passed. Whether the result is what you wanted, nobody looked at."
+func (r *Report) RightMeans() string {
+	return "Right means: " + cmp.Or(r.Agent, agentlog.ClaudeCode).Name() + " came to its end, changed files, and its last test, build or lint after that passed. Whether the result is what you wanted, nobody looked at."
+}
 
 // Text is the whole result for a terminal.
 func (r *Report) Text() string {
@@ -234,7 +240,7 @@ func (r *Report) Text() string {
 		one := &r.Requests[i]
 		fmt.Fprintf(&text, "  %-15s %-13s %-18s %s\n", one.Name(), one.At.Local().Format("2 Jan 2006"), one.Without.Word, one.With.Word)
 	}
-	fmt.Fprintf(&text, "\n%s\n%d runs with %s.\n", RightMeans, r.Runs, r.Model)
+	fmt.Fprintf(&text, "\n%s\n%d runs with %s.\n", r.RightMeans(), r.Runs, r.Model)
 	return text.String()
 }
 

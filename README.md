@@ -71,15 +71,15 @@ Then start the runs yourself:
 crossrig skills test my-skill
 ```
 
-A line that Crossrig added to your CLAUDE.md can be tested on earlier work of the same project. The page shows the
-command after you added the line:
+A line that Crossrig added to your CLAUDE.md, or to your AGENTS.md for Codex, can be tested on earlier work of the same
+project. The page shows the command after you added the line:
 
 ```bash
 crossrig changes test change_12
 ```
 
-Both say how many runs they need and ask before they start. The runs use your own Claude Code, so they use a part of
-your plan's limit, or cost money with a paid API key. They work in closed copies of the project, never in the project.
+Both say how many runs they need and ask before they start. The runs use your own Claude Code, or your own Codex
+for a line in an AGENTS.md, so they use a part of your plan's limit, or cost money with a paid API key. They work in closed copies of the project, never in the project.
 
 ## Your data
 

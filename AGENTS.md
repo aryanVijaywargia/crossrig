@@ -90,7 +90,8 @@ make build && CROSSRIG_HOME=$(mktemp -d) ./bin/crossrig demo
 - The Go tests need no network and no account. Those of `changetest`, `skillsuite` and `skilltest` take minutes: run
   the packages at the same time, and only the tests that failed while you repair.
 - After a change of the lock or with a new Claude Code: `CROSSRIG_TEST_CLAUDE=$(which claude) go test -run TestRealClaude
-  ./internal/coding/...`. It is the real program with a scripted model.
+  ./internal/coding/...`. It is the real program with a scripted model. For Codex: `CROSSRIG_TEST_CODEX=$(which codex)` and
+  `TestRealCodex`, in `skilltest` and `changetest`.
 - Never run `git add -A` while a test runs: some make a home folder inside the repository.
 - Never skip or delete a test to get green.
 

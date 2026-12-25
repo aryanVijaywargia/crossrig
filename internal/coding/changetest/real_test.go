@@ -53,7 +53,7 @@ func TestRealClaude(t *testing.T) {
 	test.Person, err = skilltest.ReadPerson(os.Environ(), w.Home)
 	require.NoError(t, err)
 	test.Try = skilltest.Try
-	test.Claude, test.Runs = program, skillsuite.RunsIn(w.Home, test.Folder)
+	test.Program, test.Runs = program, skillsuite.RunsIn(w.Home, test.Folder)
 	test.Say = func(line string) { t.Log(line) }
 	r := play(t, test)
 	t.Log(r.Text())
@@ -92,7 +92,8 @@ func TestRealClaude_DataInProject(t *testing.T) {
 	offer, err := Look(t.Context(), w.DB, place, w.Change)
 	require.NoError(t, err)
 	test := Open(place, w.Change, offer)
-	test.Claude, test.Do, test.Try = program, skillsuite.Claude, skilltest.Try
+	test.Use(program)
+	test.Works = nil
 	_, err = test.Prepare(t.Context(), false)
 	require.NoError(t, err)
 	t.Cleanup(func() { assert.NoError(t, test.Close()) })

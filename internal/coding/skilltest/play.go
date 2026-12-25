@@ -87,6 +87,8 @@ type Plan struct {
 	AtOnce int
 	// Log is the file with the results. A test that stopped goes on after the last one in it.
 	Log string
+	// Agent is the name of the one that does the runs. Without it, it is Claude Code.
+	Agent string
 	// Look is verdict.First, or verdict.Confirm for the round after it. PlaySmall has its own rule.
 	Look func(*verdict.Test) (*verdict.Verdict, error)
 	// Looks are after how many runs of a task on each side Look can have a word: 2, 3 and 4, or fewer of them.
@@ -98,6 +100,8 @@ type Plan struct {
 	// come now.
 	Step func(is *verdict.SmallCount, next []verdict.Next)
 }
+
+func (p *Plan) agent() string { return cmp.Or(p.Agent, "Claude Code") }
 
 // next is the number of runs of a task on each side at the next look, when this one is about to run.
 func (p *Plan) next(number int) int {
@@ -409,7 +413,7 @@ func (g *game) run(ctx context.Context, spec Spec) error {
 		return nil
 	}
 	if g.isHopeless(spec) {
-		return fmt.Errorf("%w: Claude Code stopped in the middle of task %s each time, and other runs worked", ErrOver, spec.Task)
+		return fmt.Errorf("%w: %s stopped in the middle of task %s each time, and other runs worked", ErrOver, g.plan.agent(), spec.Task)
 	}
 	failed := 0
 	for spec.Try = g.tries(spec) + 1; spec.Try <= mostTries; {
@@ -434,7 +438,7 @@ func (g *game) run(ctx context.Context, spec Spec) error {
 			}
 			failed++
 			if g.noteFailed(true) >= mostFailed || failed >= mostFailed {
-				return fmt.Errorf("%w: Claude Code can't go on: %s", ErrPaused, cmp.Or(r.Why, "it stopped in the middle of its runs"))
+				return fmt.Errorf("%w: %s can't go on: %s", ErrPaused, g.plan.agent(), cmp.Or(r.Why, "it stopped in the middle of its runs"))
 			}
 			continue
 		}

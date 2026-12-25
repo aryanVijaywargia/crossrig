@@ -56,7 +56,7 @@ import {
   SESSION_PLANS,
 } from './plans';
 import { findInInput, findPlace } from '../session/findPlace';
-import { problemOf } from '../words';
+import { AGENT_NAMES, problemOf } from '../words';
 import { countHours, drawActivity } from './activity';
 import { writeDraft } from './drafts';
 import { SampleSetup } from './cleanUp';
@@ -800,10 +800,10 @@ class SampleApi implements CodingApi {
         name: claim?.change ?? change?.text ?? '',
         says: `Crossrig added it to \`${claim?.file ?? change?.file ?? '~/.claude/CLAUDE.md'}\`.`,
         answers: body.ids.map((id) => id.replace(/^claim_/, '')),
-        ...(claim && claim.agent !== 'claude_code'
+        ...(claim && claim.agent !== 'claude_code' && claim.agent !== 'codex'
           ? {
               no_test:
-                'This line is for Codex, and Crossrig can run only Claude Code in a test so far.',
+                `This line is for ${AGENT_NAMES[claim.agent]}, and Crossrig can run only Claude Code and Codex in a test so far.`,
             }
           : {}),
         state: 'off',

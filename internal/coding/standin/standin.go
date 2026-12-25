@@ -1,5 +1,5 @@
-// Package standin is a model with a script, which runs on this machine: Claude Code asks it in place of a real one, and it
-// needs no account. It is for the tests of Crossrig, and to try the check of a project behind the lock of a run.
+// Package standin is a model with a script, which runs on this machine: Claude Code or Codex asks it in place of a real
+// one, and it needs no account. It is for the tests of Crossrig, and to try the check of a project behind the lock of a run.
 package standin
 
 import (
@@ -22,6 +22,8 @@ const Key = "stand-in-key-4711"
 type Step struct {
 	Tool  string
 	Input map[string]any
+	// Text is the input of a tool that takes a text, such as apply_patch of Codex.
+	Text string
 	// Next makes the input from the answer to the step before, when it is set.
 	Next func(before string) map[string]any
 }
@@ -46,6 +48,7 @@ func Start(steps ...Step) (*Script, error) {
 	s := &Script{steps: steps, Answers: map[string]string{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/messages", s.answer)
+	mux.HandleFunc("POST /v1/responses", s.answerCodex)
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "{}") })
 	listener, err := net.Listen("tcp", "127.0.0.1:0") //nolint:noctx // It takes no time.
 	if err != nil {

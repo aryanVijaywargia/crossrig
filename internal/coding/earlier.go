@@ -51,11 +51,14 @@ const fileTool = "Read "
 
 // CanCount reports whether a run in a copy of the project can show the problem. It has no MCP servers there, no internet
 // and no hooks. folder is that of the project.
-func (p *Fault) CanCount(folder string) bool {
+func (p *Fault) CanCount(agent agentlog.Agent, folder string) bool {
 	switch p.Kind {
 	case string(FindingUnmarked), string(FindingWorkedInstead):
 		return p.Key != ""
 	case string(HabitLargeOutput):
+		if agent == agentlog.Codex { // A run tells what a command printed, and not how much of it Codex gave to the model.
+			return false
+		}
 		if name, isFile := strings.CutPrefix(p.Key, fileTool); isFile {
 			return nameIn(folder, name) != ""
 		}
@@ -146,6 +149,8 @@ type Past struct {
 	With []SessionTime
 	// Prompts are the first requests of the sessions before the change whose text is stored, by their session.
 	Prompts map[string]string
+	// Model did most of the work in the last session of the project before the change, or "".
+	Model string
 
 	// in are the first requests in which the problem came up, by their source.
 	in map[int64]bool
@@ -170,7 +175,7 @@ func (db *DB) past(ctx context.Context, change *SetupChange) (*Past, error) {
 				past.in[r.source] = true
 			}
 		}
-		if !fault.CanCount(change.Project) {
+		if !fault.CanCount(change.Agent, change.Project) {
 			return
 		}
 		for _, s := range among {
@@ -244,8 +249,10 @@ var (
 	ofCopy = []string{
 		"Agent", "Bash", "BashOutput", "Edit", "ExitPlanMode", "EnterPlanMode", "Glob", "Grep", "KillShell", "LS", "MultiEdit", "NotebookEdit", "Read",
 		"Skill", "Task", "TaskCreate", "TaskGet", "TaskList", "TaskOutput", "TaskStop", "TaskUpdate", "TodoWrite", "ToolSearch", "Write",
+		// Those of Codex.
+		"apply_patch", "container.exec", "exec", "exec_command", "local_shell", "shell", "shell_command", "update_plan", "view_image", "wait", "write_stdin",
 	}
-	mayChange = []string{"Edit", "MultiEdit", "NotebookEdit", "Write"}
+	mayChange = []string{"apply_patch", "Edit", "MultiEdit", "NotebookEdit", "Write"}
 	// outside are programs that need the network or something else that is not in the copy.
 	outside = []string{
 		"aws", "az", "curl", "docker", "docker-compose", "fly", "gcloud", "gh", "glab", "heroku", "helm", "kubectl", "open", "osascript", "podman", "psql",
@@ -325,6 +332,9 @@ func (db *DB) EarlierRequests(ctx context.Context, change *SetupChange, take fun
 	if err != nil {
 		return nil, err
 	}
+	if past.Model, err = db.lastModel(ctx, sessions); err != nil {
+		return nil, err
+	}
 	rows, err := inParts(ctx, "first requests", ids, db.q.ListFirstRequests)
 	if err != nil {
 		return nil, err
@@ -360,6 +370,21 @@ func (db *DB) EarlierRequests(ctx context.Context, change *SetupChange, take fun
 		}
 	}
 	return past, nil
+}
+
+// lastModel is the model that wrote the most in the newest of the sessions whose model is known.
+func (db *DB) lastModel(ctx context.Context, sessions map[int64]*Session) (model string, err error) {
+	rows, err := db.q.ListModelOutput(ctx)
+	if err != nil {
+		return "", fmt.Errorf("read the models of the sessions: %w", err)
+	}
+	var last time.Time
+	for id, row := range mainModels(rows) {
+		if s := sessions[id]; s != nil && s.StartedAt.After(last) {
+			last, model = s.StartedAt, row.Model
+		}
+	}
+	return model, nil
 }
 
 // startedAtTop is false for a session that began in a folder inside of the project, because a run begins at its top.

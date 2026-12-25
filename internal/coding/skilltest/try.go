@@ -15,13 +15,16 @@ import (
 // ErrNotTried is for checks that could not be tried, so that nobody knows if a run can do them.
 var ErrNotTried = errors.New("the checks could not be tried")
 
-// ErrNoStart is ErrNotTried when Claude Code ran none of the checks. When it does that for each task, it can't do the runs either.
-var ErrNoStart = errors.New("Claude Code did not work") //nolint:staticcheck // ST1005: a name.
+// ErrNoStart is ErrNotTried when the agent ran none of the checks. When it does that for each task, it can't do the runs either.
+var ErrNoStart = errors.New("the agent did not work")
 
 // Try runs commands as an agent in this run would, behind the same lock, and asks no model: Claude Code gets its orders
 // from a script on this machine. It does not know the sign-in of the person, so it could not ask one either.
 // The calls of the attempt are the commands. When its End is EndTime they took too long, and the last one says nothing.
 func Try(ctx context.Context, job *Job, lines []string) (*Attempt, error) {
+	if job.Codex != nil {
+		return tryCodex(ctx, job, lines)
+	}
 	if job.Lock.Person.server != "" {
 		return nil, fmt.Errorf("%w: %s says which server Claude Code asks", ErrNotTried, job.Lock.Person.server)
 	}
@@ -67,8 +70,11 @@ func Try(ctx context.Context, job *Job, lines []string) (*Attempt, error) {
 	return a, nil
 }
 
-// Works is ErrNoStart when Claude Code can't run even the smallest command behind the lock of the job. It asks no model.
+// Works is ErrNoStart when the agent can't run even the smallest command behind the lock of the job. It asks no model.
 func Works(ctx context.Context, job *Job) error {
+	if job.Codex != nil {
+		return job.proveCodex(ctx)
+	}
 	_, err := Try(ctx, job, []string{"echo ready"})
 	if errors.Is(err, ErrNotTried) && !errors.Is(err, ErrNoStart) {
 		return nil // Such as settings of the person that name a server. The try of a check says it.
