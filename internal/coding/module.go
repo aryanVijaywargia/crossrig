@@ -10,13 +10,13 @@ import (
 	"github.com/continua-ai/continua/internal/config"
 )
 
-// Module provides the section of a server that keeps its data in SQLite, and runs it.
+// Module provides the sessions of a server and what follows from them, and keeps them up to date.
 var Module = fx.Module("coding", fx.Provide(newModuleService), fx.Invoke(func(*Service) {}))
 
-// newModuleService opens the file at once and not in the start hook, as the platform's store does:
+// newModuleService opens the file at once and not in the start hook:
 // Fx gives all start hooks 15 s, and a migration of a large file takes longer.
 func newModuleService(lc fx.Lifecycle, cfg *config.Config) *Service {
-	s := NewService(cfg.Database.CodingFile(), LocalHistories()...)
+	s := NewService(cfg.DataFile(), LocalHistories()...)
 	if places, err := agentsetup.DefaultPlaces(); err != nil {
 		slog.Warn("coding_no_setup", "err", err)
 	} else {

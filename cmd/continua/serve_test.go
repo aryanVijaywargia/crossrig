@@ -3,9 +3,15 @@ package main
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
+	"log"
+	"log/slog"
 	"net"
 	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -19,6 +25,46 @@ import (
 
 	"github.com/continua-ai/continua/internal/config"
 )
+
+// TestMain points CONTINUA_HOME at a temp dir, so that no test writes to the real
+// ~/.continua. The tests set their own home. In a process that startMCP started, it runs
+// continua in place of the tests.
+func TestMain(m *testing.M) {
+	if os.Getenv(testProgramEnv) != "" {
+		main()
+		return
+	}
+	home, err := os.MkdirTemp("", "continua-cmd-test-")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if err := os.Setenv("CONTINUA_HOME", home); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	code := m.Run()
+	_ = os.RemoveAll(home)
+	os.Exit(code)
+}
+
+// testProgramEnv makes the test binary run continua.
+const testProgramEnv = "CONTINUA_TEST_PROGRAM"
+
+// setTestEnv points the server at a free loopback port, and returns the CONTINUA_HOME it sets,
+// which does not exist yet.
+func setTestEnv(t *testing.T) string {
+	t.Helper()
+	// Some commands set the level of the default log.
+	t.Cleanup(func() { slog.SetLogLoggerLevel(slog.LevelInfo) })
+	home := filepath.Join(t.TempDir(), "home")
+	for name, value := range map[string]string{
+		"CONTINUA_HOME": home, "HOST": "127.0.0.1", "PORT": "0", "CONTINUA_AUTH_TOKEN": "", "CONTINUA_AI_DISABLED": "", "LOG_LEVEL": "",
+	} {
+		t.Setenv(name, value)
+	}
+	return home
+}
 
 // startServer starts the server with serve and returns its handler, and stop, which
 // stops it. The server stops when the test ends.
@@ -65,7 +111,7 @@ func requireRunningAt(t *testing.T, out string) (url string, port int) {
 // --open opens the console at the URL that the server listens on, once it listens
 // (#467).
 func TestServeOpensTheBrowserAtTheRealURL(t *testing.T) {
-	setSQLiteServeTestEnv(t)
+	setTestEnv(t)
 	var out bytes.Buffer
 	var opened []string
 	startServer(t, serveOptions{out: &out, openBrowser: func(url string) error {
@@ -87,7 +133,7 @@ func TestServeOpensTheBrowserAtTheRealURL(t *testing.T) {
 // With 8080 taken and PORT not set, the server takes the next free port and prints its
 // URL. With PORT set to a port that is taken, it fails (#467).
 func TestServeTakesTheNextPortWhen8080IsTaken(t *testing.T) {
-	setSQLiteServeTestEnv(t)
+	setTestEnv(t)
 	t.Setenv("PORT", "")
 	// A program other than this test may hold 8080: then it is taken too.
 	if taken, err := net.Listen("tcp", "127.0.0.1:8080"); err == nil {
@@ -101,8 +147,7 @@ func TestServeTakesTheNextPortWhen8080IsTaken(t *testing.T) {
 	url, port := requireRunningAt(t, out.String())
 	assert.Greater(t, port, 8080)
 	assert.LessOrEqual(t, port, 8080+portFallbacks)
-	assert.Regexp(t, `Port 8080 is not available \([^)]+\), so Continua listens on port `+strconv.Itoa(port)+
-		`\. Point the SDK at it with CONTINUA_ENDPOINT=`+regexp.QuoteMeta(url)+`\.\n`, out.String())
+	assert.Regexp(t, `Port 8080 is not available \([^)]+\), so Continua listens on port `+strconv.Itoa(port)+`\.\n`, out.String())
 	// Another Continua server on this machine may answer on 8080 or a port after it: doctor
 	// lists each one, and does not claim that any uses this data folder (#665).
 	doctorOut, err := runCommand(t, nil, "doctor")
@@ -144,7 +189,7 @@ func TestServeRefusesArguments(t *testing.T) {
 		{args: []string{"--open", "extra"}, want: `unknown command "extra" for "continua"`},
 	} {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
-			home := setSQLiteServeTestEnv(t)
+			home := setTestEnv(t)
 			done := make(chan error, 1)
 			go func() {
 				_, err := runCommand(t, nil, tc.args...)
@@ -174,4 +219,43 @@ func TestVersionFlagPrintsTheVersionLine(t *testing.T) {
 	}
 	_, err := runCommand(t, nil, "version", "extra")
 	require.EqualError(t, err, `unknown command "extra" for "continua version"`)
+}
+
+// GET /api/health reports the version that the release build sets with -X main.version, which
+// `continua version` prints too.
+func TestHealthReportsBuildVersion(t *testing.T) {
+	setTestEnv(t)
+	built := version
+	version = "1.2.3-test"
+	t.Cleanup(func() { version = built })
+
+	handler, _ := startServer(t, serveOptions{out: io.Discard})
+	req := httptest.NewRequest(http.MethodGet, "/api/health", http.NoBody)
+	req.Host = "127.0.0.1"
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	assert.JSONEq(t, `{"status":"ok","version":"1.2.3-test"}`, rec.Body.String())
+}
+
+// serve --help, and continua --help, say where the data goes, and the start line does too.
+func TestServeNamesTheDataFile(t *testing.T) {
+	home := setTestEnv(t)
+	for _, args := range [][]string{{"serve", "--help"}, {"--help"}} {
+		help, err := runCommand(t, nil, args...)
+		require.NoError(t, err)
+		assert.Contains(t, help, "$CONTINUA_HOME/coding.db", strings.Join(args, " "))
+	}
+	var out bytes.Buffer
+	_, stop := startServer(t, serveOptions{out: &out})
+	assert.Contains(t, out.String(), "Data: "+filepath.Join(home, "coding.db")+"\n")
+	stop()
+	assert.NoFileExists(t, filepath.Join(home, "coding.db"), "nothing is written before the user allows it")
+}
+
+func captureDefaultLog(t *testing.T) *bytes.Buffer {
+	t.Helper()
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	return &buf
 }

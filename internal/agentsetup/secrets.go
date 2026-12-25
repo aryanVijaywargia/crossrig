@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/continua-ai/continua/internal/ai/redact"
+	"github.com/continua-ai/continua/internal/redact"
 )
 
 // SecretText stands in the place of a key or a password that only its place gives away.
@@ -36,14 +36,14 @@ const (
 // WithoutSecrets masks the keys and passwords of an instruction file, also those that only Markdown shows as one: in a
 // table, after a bold name, or below a heading.
 func WithoutSecrets(text string) string {
-	return redact.NewSecrets().Redact(maskValues(text))
+	text = redact.NewSecrets().Redact(maskValues(text))
+	for _, at := range slices.Backward(loginsIn(text)) { // Those that Redact left.
+		text = text[:at[0]] + SecretText + text[at[1]:]
+	}
+	return text
 }
 
 func maskValues(text string) string {
-	places := loginsIn(text)
-	for _, at := range slices.Backward(places) {
-		text = text[:at[0]] + SecretText + text[at[1]:]
-	}
 	lines := strings.SplitAfter(text, "\n")
 	for i, value := range secretValues(lines) {
 		lines[i] = strings.ReplaceAll(lines[i], value, SecretText)

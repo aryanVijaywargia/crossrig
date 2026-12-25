@@ -4,7 +4,6 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"net/http"
-	"slices"
 	"strings"
 )
 
@@ -51,14 +50,10 @@ func isHealthProbe(r *http.Request) bool {
 	return isRead(r) && r.URL.Path == "/api/health"
 }
 
-// isPageRead reports a GET or HEAD outside the /api/, /v1/ and /mcp/ namespaces.
-// Every API route lives in those namespaces (/mcp/ is the MCP front of engine v2,
-// #585), so only the embedded console answers such a request (internal/web.Handler,
-// which serves no data).
+// isPageRead reports a GET or HEAD outside /api/. Every API route lives there, so only the
+// embedded console answers such a request (internal/web.Handler, which serves no data).
 func isPageRead(r *http.Request) bool {
-	return isRead(r) && !slices.ContainsFunc([]string{"/api/", "/v1/", "/mcp/"}, func(namespace string) bool {
-		return strings.HasPrefix(r.URL.Path, namespace)
-	})
+	return isRead(r) && !strings.HasPrefix(r.URL.Path, "/api/")
 }
 
 func isRead(r *http.Request) bool {

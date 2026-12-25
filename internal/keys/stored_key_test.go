@@ -1,4 +1,4 @@
-package ai
+package keys
 
 import (
 	"path/filepath"
@@ -13,9 +13,9 @@ func TestStoredKey(t *testing.T) {
 	keyring.MockInit()
 	t.Setenv("ANTHROPIC_API_KEY", "sk-of-the-environment")
 	ctx, file := t.Context(), filepath.Join(t.TempDir(), "credentials.json")
-	key := NewStoredKey(file, "claude_code")
+	key := New(file, "claude_code")
 	get := func() string {
-		got, err := NewStoredKey(file, "claude_code").Get(ctx)
+		got, err := New(file, "claude_code").Get(ctx)
 		require.NoError(t, err)
 		return got
 	}
@@ -25,7 +25,7 @@ func TestStoredKey(t *testing.T) {
 	last, err := key.Last4(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, "5678", last)
-	other, err := NewStoredKey(file, "codex").Get(ctx)
+	other, err := New(file, "codex").Get(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, other)
 	require.NoError(t, key.Set(ctx, ""))

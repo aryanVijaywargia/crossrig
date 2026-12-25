@@ -2,7 +2,6 @@ package api
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,14 +11,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/google/uuid"
-
-	enginedb "github.com/continua-ai/continua/engine/db/gen/go"
-	"github.com/continua-ai/continua/internal/api/middleware"
-	"github.com/continua-ai/continua/internal/enginecontrol"
-	"github.com/continua-ai/continua/internal/ingest"
-	"github.com/continua-ai/continua/internal/store"
 )
 
 // writeJSON encodes v before it writes the status, so a value that cannot be encoded
@@ -56,26 +47,6 @@ func writeError(w http.ResponseWriter, status int, code, message string) {
 	writeJSON(w, status, resp)
 }
 
-func writeEngineError(w http.ResponseWriter, err error, fallbackMessage string) {
-	var apiErr *engineAPIError
-	if errors.As(err, &apiErr) {
-		writeError(w, apiErr.HTTPStatus, apiErr.Code, apiErr.Message)
-		return
-	}
-	var sharedErr *enginecontrol.APIError
-	if errors.As(err, &sharedErr) {
-		writeError(w, sharedErr.HTTPStatus, sharedErr.Code, sharedErr.Message)
-		return
-	}
-
-	writeError(w, http.StatusInternalServerError, "internal_error", fallbackMessage)
-}
-
-func notifyEngineChannel(ctx context.Context, db enginedb.DBTX, channel string) error {
-	_, err := db.Exec(ctx, "SELECT pg_notify($1, '')", channel)
-	return err
-}
-
 func decodeJSONRequest(w http.ResponseWriter, r *http.Request, dest any) bool {
 	if err := json.NewDecoder(r.Body).Decode(dest); isMaxBytesError(err) {
 		writeError(w, http.StatusRequestEntityTooLarge, "body_too_large", "The request body is too large")
@@ -105,17 +76,6 @@ func decodeOptionalJSONRequest(w http.ResponseWriter, r *http.Request, dest any)
 	return true
 }
 
-// write413Error writes a 413 error response in the spec-compliant format.
-// Per spec: {"error": "batch exceeds 5MB limit"}
-func write413Error(w http.ResponseWriter, message string) {
-	resp := struct {
-		Error string `json:"error"`
-	}{
-		Error: message,
-	}
-	writeJSON(w, http.StatusRequestEntityTooLarge, resp)
-}
-
 // isMaxBytesError checks if the error is from MaxBytesReader exceeding the limit.
 func isMaxBytesError(err error) bool {
 	if err == nil {
@@ -126,20 +86,6 @@ func isMaxBytesError(err error) bool {
 		return true
 	}
 	return strings.Contains(err.Error(), "request body too large")
-}
-
-func normalizePagination(limitParam, offsetParam *int) (limit, offset int32) {
-	limit = normalizeLimit(limitParam, defaultPageLimit, maxPageLimit)
-	offset = 0
-
-	if offsetParam != nil {
-		offset = int32(*offsetParam)
-	}
-	if offset < 0 {
-		offset = 0
-	}
-
-	return limit, offset
 }
 
 func normalizeLimit(limitParam *int, defaultLimit, maxLimit int32) int32 {
@@ -154,28 +100,6 @@ func normalizeLimit(limitParam *int, defaultLimit, maxLimit int32) int32 {
 		limit = maxLimit
 	}
 	return limit
-}
-
-// requestProjectID returns the project middleware.ResolveProject stored for the
-// request. The router runs ResolveProject before every handler that calls this,
-// so a missing project is a server bug and answers 500.
-func requestProjectID(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
-	projectID, ok := middleware.GetProjectID(r.Context())
-	if !ok {
-		slog.ErrorContext(r.Context(), "handler reached without a resolved project", "path", r.URL.Path)
-		writeError(w, http.StatusInternalServerError, "internal_error", "Missing project context")
-		return uuid.Nil, false
-	}
-	return projectID, true
-}
-
-// scopeFromRequest returns the read scope of the request's project.
-func scopeFromRequest(w http.ResponseWriter, r *http.Request) (store.Scope, bool) {
-	projectID, ok := requestProjectID(w, r)
-	if !ok {
-		return store.Scope{}, false
-	}
-	return store.BoundScope(projectID), true
 }
 
 // enumParamError reports a query parameter that holds a value the contract's enum does
@@ -197,185 +121,4 @@ func enumParamError[T ~string](name string, value *T, allowed ...T) error {
 // body (#382).
 func writeParamError(w http.ResponseWriter, _ *http.Request, err error) {
 	writeError(w, http.StatusBadRequest, "invalid_request", err.Error())
-}
-
-func traceSortDirectionFromParams(params *ListTracesParams) store.SortDirection {
-	if params.SortDir != nil && *params.SortDir == ListTracesParamsSortDirAsc {
-		return store.SortDirectionAsc
-	}
-	return store.SortDirectionDesc
-}
-
-func traceFilterFromParams(scope store.Scope, params *ListTracesParams, limit, offset int32) store.TraceFilter {
-	filter := store.TraceFilter{
-		Scope:   scope,
-		SortDir: traceSortDirectionFromParams(params),
-		Limit:   limit,
-		Offset:  offset,
-	}
-
-	if params.Q != nil {
-		filter.Query = strings.TrimSpace(*params.Q)
-	}
-	if params.Status != nil {
-		filter.Status = string(*params.Status)
-	}
-	if params.StartTimeFrom != nil {
-		filter.StartTimeFrom = params.StartTimeFrom
-	}
-	if params.StartTimeTo != nil {
-		filter.StartTimeTo = params.StartTimeTo
-	}
-	if params.UserId != nil {
-		filter.UserID = *params.UserId
-	}
-	if params.EngineInstanceKey != nil {
-		filter.EngineInstanceKey = *params.EngineInstanceKey
-	}
-	if params.EngineRunId != nil {
-		id := *params.EngineRunId
-		filter.EngineRunID = &id
-	}
-	if params.EngineDefinitionName != nil {
-		filter.EngineDefinitionName = *params.EngineDefinitionName
-	}
-	if params.EngineDefinitionVersion != nil {
-		filter.EngineDefinitionVersion = *params.EngineDefinitionVersion
-	}
-	if params.EngineRunStatus != nil {
-		filter.EngineRunStatus = string(*params.EngineRunStatus)
-	}
-	if params.EngineParentRunId != nil {
-		id := *params.EngineParentRunId
-		filter.EngineParentRunID = &id
-	}
-	if params.EngineRootRunId != nil {
-		id := *params.EngineRootRunId
-		filter.EngineRootRunID = &id
-	}
-	if params.EngineChildKey != nil {
-		filter.EngineChildKey = *params.EngineChildKey
-	}
-	if params.EngineChildDepth != nil {
-		depth := int32(*params.EngineChildDepth)
-		filter.EngineChildDepth = &depth
-	}
-	if params.EngineProjectionState != nil {
-		filter.EngineProjectionState = string(*params.EngineProjectionState)
-	}
-	if params.EngineOnly != nil {
-		filter.EngineOnly = *params.EngineOnly
-	}
-	if params.SessionId != nil {
-		id := *params.SessionId
-		filter.SessionID = &id
-	}
-	if params.HasErrors != nil {
-		filter.HasErrors = params.HasErrors
-	}
-	if params.MinDurationMs != nil {
-		filter.MinDurationMs = params.MinDurationMs
-	}
-
-	return filter
-}
-
-func traceHasSearchQuery(filter *store.TraceFilter) bool {
-	return strings.TrimSpace(filter.Query) != ""
-}
-
-func traceNeedsDynamicQuery(filter *store.TraceFilter) bool {
-	return traceHasSearchQuery(filter) ||
-		filter.Status != "" ||
-		filter.StartTimeFrom != nil ||
-		filter.StartTimeTo != nil ||
-		filter.UserID != "" ||
-		filter.EngineInstanceKey != "" ||
-		filter.EngineRunID != nil ||
-		filter.EngineDefinitionName != "" ||
-		filter.EngineDefinitionVersion != "" ||
-		filter.EngineRunStatus != "" ||
-		filter.EngineParentRunID != nil ||
-		filter.EngineRootRunID != nil ||
-		filter.EngineChildKey != "" ||
-		filter.EngineChildDepth != nil ||
-		filter.EngineProjectionState != "" ||
-		filter.EngineOnly ||
-		filter.HasErrors != nil ||
-		filter.MinDurationMs != nil
-}
-
-func sessionSortFromParams(params *ListSessionsParams) (store.SessionSortBy, store.SortDirection) {
-	sortBy := store.SessionSortByCreatedAt
-	if params.SortBy != nil && *params.SortBy == TraceCount {
-		sortBy = store.SessionSortByTraceCount
-	}
-	if params.SortDir != nil && *params.SortDir == ListSessionsParamsSortDirAsc {
-		return sortBy, store.SortDirectionAsc
-	}
-	return sortBy, store.SortDirectionDesc
-}
-
-func sessionFilterFromParams(scope store.Scope, params *ListSessionsParams, limit, offset int32) store.SessionFilter {
-	sortBy, sortDir := sessionSortFromParams(params)
-	filter := store.SessionFilter{
-		Scope:   scope,
-		SortBy:  sortBy,
-		SortDir: sortDir,
-		Limit:   limit,
-		Offset:  offset,
-	}
-
-	if params.Q != nil {
-		filter.Query = *params.Q
-	}
-	if params.UserId != nil {
-		filter.UserID = *params.UserId
-	}
-
-	return filter
-}
-
-func sessionNeedsDynamicQuery(filter *store.SessionFilter) bool {
-	return strings.TrimSpace(filter.Query) != "" ||
-		filter.UserID != "" ||
-		filter.SortBy != store.SessionSortByCreatedAt ||
-		filter.SortDir != store.SortDirectionDesc
-}
-
-func apiIngestResponse(result *ingest.IngestResponse) IngestResponse {
-	resp := IngestResponse{
-		Status:        IngestResponseStatus(result.Status),
-		BatchKey:      result.BatchKey,
-		BatchId:       &result.BatchID,
-		TraceCount:    &result.TraceCount,
-		SpanCount:     &result.SpanCount,
-		EventCount:    &result.EventCount,
-		AcceptedCount: &result.AcceptedCount,
-		RejectedCount: &result.RejectedCount,
-	}
-	if len(result.Errors) > 0 {
-		resp.Errors = &result.Errors
-	}
-
-	return resp
-}
-
-func (s *Server) getScopedTrace(
-	ctx context.Context,
-	w http.ResponseWriter,
-	scope store.Scope,
-	traceID uuid.UUID,
-) (store.TraceRead, bool) {
-	trace, err := s.store.GetTrace(ctx, scope, traceID)
-	if errors.Is(err, store.ErrNotFound) {
-		writeError(w, http.StatusNotFound, "not_found", "Trace not found")
-		return store.TraceRead{}, false
-	}
-	if err != nil {
-		writeError(w, http.StatusInternalServerError, "internal_error", "Failed to get trace")
-		return store.TraceRead{}, false
-	}
-
-	return trace, true
 }

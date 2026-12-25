@@ -17,7 +17,6 @@ import (
 	"github.com/continua-ai/continua/internal/agentlog"
 	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/tools"
 )
 
 // claim is an answers.Claim in a tool's answer.
@@ -241,11 +240,11 @@ func checkCommand(ctx context.Context, q *question, args json.RawMessage) (answe
 		return nil, err
 	}
 	if strings.TrimSpace(in.Command) == "" {
-		return nil, fmt.Errorf("%w: command is missing", tools.ErrInvalidArguments)
+		return nil, fmt.Errorf("%w: command is missing", ErrInvalidArguments)
 	}
 	line := coding.ParseCommand(in.Command)
 	if line.Main() == nil {
-		return nil, fmt.Errorf("%w: command must be a complete shell command line", tools.ErrInvalidArguments)
+		return nil, fmt.Errorf("%w: command must be a complete shell command line", ErrInvalidArguments)
 	}
 	var claims []answers.Claim
 	var history *coding.CommandHistory
@@ -863,7 +862,7 @@ func extensions(ctx context.Context, q *question, args json.RawMessage) (answer,
 	result.Total = len(result.Extensions)
 	result.Extensions = result.Extensions[min(in.Offset, result.Total):]
 	if in.Name != "" && result.Total == 0 {
-		return nil, fmt.Errorf("%w: no session of this project had %q. Call coding_extensions without name for the list", tools.ErrInvalidArguments, cut(in.Name, 80))
+		return nil, fmt.Errorf("%w: no session of this project had %q. Call coding_extensions without name for the list", ErrInvalidArguments, cut(in.Name, 80))
 	}
 	return result, nil
 }
@@ -949,7 +948,7 @@ func search(ctx context.Context, q *question, args json.RawMessage) (answer, err
 		}
 	}
 	if len(words) == 0 || len(words) > coding.MaxWords || len(in.Query) > 200 {
-		return nil, fmt.Errorf("%w: query needs one to %d words", tools.ErrInvalidArguments, coding.MaxWords)
+		return nil, fmt.Errorf("%w: query needs one to %d words", ErrInvalidArguments, coding.MaxWords)
 	}
 	anyWord := in.Match == "any"
 	page, err := q.db.SearchWords(ctx, &coding.WordQuery{

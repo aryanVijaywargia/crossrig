@@ -17,20 +17,17 @@ import (
 	"github.com/continua-ai/continua/internal/coding/changetest"
 	"github.com/continua-ai/continua/internal/coding/madeup"
 	"github.com/continua-ai/continua/internal/coding/verdict"
-	"github.com/continua-ai/continua/internal/testutil"
 )
 
 func TestCodingChangeTest(t *testing.T) {
 	w := madeup.New(t, madeup.Home(t, "../coding/skilltest/testdata"), 4, nil)
 	w.Close(t)
 	t.Setenv("HOME", w.Home)
-	platformStore := testutil.NewStore(t)
-	server := NewServer(platformStore, nil)
-	server.coding = coding.NewService(filepath.Join(w.Data, "coding.db"))
+	server := NewServer(coding.NewService(filepath.Join(w.Data, "coding.db")))
 	server.coding.Start(t.Context())
 	server.coding.SetPlaces(&agentsetup.Places{ClaudeFolder: filepath.Join(w.Home, ".claude"), ClaudeState: filepath.Join(w.Home, ".claude.json")})
 	t.Cleanup(func() { assert.NoError(t, server.coding.Close()) })
-	router := newProjectRouter(server, platformStore)
+	router := newTestRouter(server)
 
 	const cleanUp = "/api/coding/clean-up"
 	target := "/api/coding/changes/" + w.Change.ID() + "/test"
@@ -98,13 +95,11 @@ func TestCodingChangeTest_Commits(t *testing.T) {
 	}
 	w.Close(t)
 	t.Setenv("HOME", w.Home)
-	platformStore := testutil.NewStore(t)
-	server := NewServer(platformStore, nil)
-	server.coding = coding.NewService(filepath.Join(w.Data, "coding.db"))
+	server := NewServer(coding.NewService(filepath.Join(w.Data, "coding.db")))
 	server.coding.Start(t.Context())
 	server.coding.SetPlaces(&agentsetup.Places{ClaudeFolder: filepath.Join(w.Home, ".claude"), ClaudeState: filepath.Join(w.Home, ".claude.json")})
 	t.Cleanup(func() { assert.NoError(t, server.coding.Close()) })
-	router := newProjectRouter(server, platformStore)
+	router := newTestRouter(server)
 
 	test := getCoding[CodingChangeTest](t, router, "/api/coding/changes/"+w.Change.ID()+"/test")
 	require.Len(t, test.Requests, 4)

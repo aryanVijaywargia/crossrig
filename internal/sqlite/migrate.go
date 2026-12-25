@@ -17,8 +17,8 @@ var ErrSchemaTooNew = errors.New("database schema is newer than this binary")
 
 // Migrate applies the migrations in fsys that the file behind db does not have yet,
 // in one transaction. fsys holds files named NNNN_<name>.sql, numbered from 0001
-// without gaps, such as schema.Platform. The table schema_versions keeps one version
-// per component, so the platform and the engine (#457) share a file and migrate apart.
+// without gaps. The table schema_versions keeps one version
+// per component, so two components can share a file and migrate apart.
 // A second run applies nothing and writes nothing. A file with a newer version than
 // fsys knows fails with ErrSchemaTooNew and stays as it is.
 //
@@ -38,16 +38,6 @@ func Migrate(ctx context.Context, db *sql.DB, component string, fsys fs.FS) (err
 		}
 	}()
 	return migrateConn(ctx, conn, component, fsys)
-}
-
-// MigrateComponent applies the migrations of component in fsys, as Migrate does, on the
-// store's write connection under the write gate. The engine journal (#457) creates its
-// tables with it on the first engine write, while the server runs. As WithTx does, it
-// fails with a *store.ConflictError after waiting past busy_timeout for another writer.
-func (s *Store) MigrateComponent(ctx context.Context, component string, fsys fs.FS) error {
-	return s.withWriteConn(ctx, func(conn *sql.Conn) error {
-		return conflictOrErr(migrateConn(ctx, conn, component, fsys))
-	})
 }
 
 // migrateConn is Migrate on one connection.

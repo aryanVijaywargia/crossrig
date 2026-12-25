@@ -20,7 +20,6 @@ import (
 	"github.com/continua-ai/continua/internal/agentsetup"
 	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/coding/madeup"
-	"github.com/continua-ai/continua/internal/testutil"
 )
 
 func TestCodingCompareRules(t *testing.T) {
@@ -41,16 +40,14 @@ echo '{"type":"result","subtype":"success","result":"One pair."}'
 	require.NoError(t, os.Mkdir(bin, 0o700))
 	require.NoError(t, os.WriteFile(filepath.Join(bin, "claude"), []byte(agent), 0o700)) //nolint:gosec // G306: a program.
 	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
-	platformStore := testutil.NewStore(t)
-	server := NewServer(platformStore, nil)
-	server.coding = coding.NewService(filepath.Join(home, ".continua", "coding.db"))
+	server := NewServer(coding.NewService(filepath.Join(home, ".continua", "coding.db")))
 	server.coding.SetPlaces(&agentsetup.Places{Home: home, ClaudeFolder: filepath.Join(home, ".claude"), ClaudeState: filepath.Join(home, ".claude.json"), CodexFolder: filepath.Join(home, ".codex")})
-	server.useHelpers("")
+	server.useHelpers(filepath.Join(home, ".continua", "credentials.json"))
 	t.Cleanup(func() {
 		server.helpers.repairs.Close()
 		assert.NoError(t, server.coding.Close())
 	})
-	router := newProjectRouter(server, platformStore)
+	router := newTestRouter(server)
 	require.NoError(t, server.coding.Consent(t.Context(), []agentlog.Agent{agentlog.ClaudeCode, agentlog.Codex}, coding.SettingsChange{}))
 	project := filepath.Join(home, "shop")
 	require.NoError(t, exec.CommandContext(t.Context(), "git", "init", "-q", project).Run())

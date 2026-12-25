@@ -20,17 +20,14 @@ import (
 	"github.com/continua-ai/continua/internal/agentlog/price"
 	"github.com/continua-ai/continua/internal/agentlog/samplekit"
 	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/testutil"
 )
 
 // newCodingRouter returns a router with the section, whose file is in a new folder.
 func newCodingRouter(t *testing.T, histories ...agentlog.History) (http.Handler, *coding.Service) {
 	t.Helper()
-	platformStore := testutil.NewStore(t)
-	server := NewServer(platformStore, nil)
-	server.coding = coding.NewService(filepath.Join(t.TempDir(), "coding.db"), histories...)
+	server := NewServer(coding.NewService(filepath.Join(t.TempDir(), "coding.db"), histories...))
 	t.Cleanup(func() { assert.NoError(t, server.coding.Close()) })
-	return newProjectRouter(server, platformStore), server.coding
+	return newTestRouter(server), server.coding
 }
 
 // codingStart is when the stored sessions start: not long ago, because old text is not stored. It is an hour more than

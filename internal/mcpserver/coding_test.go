@@ -72,8 +72,7 @@ func newCodingClient(t *testing.T, path, folder string) *codingClient {
 	require.NoError(t, os.MkdirAll(skill, 0o700))
 	require.NoError(t, os.WriteFile(filepath.Join(skill, "SKILL.md"), []byte("---\nname: pdf-forms\n---\n"), 0o600))
 	require.NoError(t, os.WriteFile(places.ClaudeState, []byte(`{"mcpServers": {"calendar": {"command": "npx"}}}`), 0o600))
-	server, err := mcpserver.New(&mcpserver.Options{ConsoleURL: consoleURL, Coding: &mcpserver.Coding{Path: path, Folder: folder, Places: places}})
-	require.NoError(t, err)
+	server := mcpserver.New(&mcpserver.Options{ConsoleURL: consoleURL, Coding: &mcpserver.Coding{Path: path, Folder: folder, Places: places}})
 	return &codingClient{ClientSession: connect(t, server)}
 }
 

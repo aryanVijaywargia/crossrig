@@ -43,13 +43,12 @@ func newCheckupClient(t *testing.T, action, folder string) *checkupClient {
 		folder = facts.Folder
 	}
 	c := &checkupClient{path: filepath.Join(dir, "coding.db"), home: filepath.Join(dir, "home"), facts: facts, answer: func() string { return action }}
-	server, err := mcpserver.New(&mcpserver.Options{ConsoleURL: consoleURL, Coding: &mcpserver.Coding{
+	server := mcpserver.New(&mcpserver.Options{ConsoleURL: consoleURL, Coding: &mcpserver.Coding{
 		Path: c.path, Folder: folder, Histories: []agentlog.History{
 			claudecode.NewHistory(filepath.Join(dir, "claude", "projects")), pi.NewHistory(filepath.Join(dir, "pi")),
 		},
 		Places: agentsetup.Places{ClaudeFolder: filepath.Join(c.home, ".claude"), ClaudeState: filepath.Join(c.home, ".claude.json")},
 	}})
-	require.NoError(t, err)
 	opts := &mcp.ClientOptions{}
 	switch action {
 	case "":

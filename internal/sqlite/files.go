@@ -67,7 +67,7 @@ func InUse(ctx context.Context, path string) (inUse bool, err error) {
 	}
 	// locking_mode=EXCLUSIVE makes a connection to a WAL file take an exclusive lock on
 	// the file when it first reads it, in place of the shared-memory locks.
-	db, err := sql.Open("sqlite", fileURI(path)+"?mode=rw&_pragma=busy_timeout(0)&_pragma=locking_mode(EXCLUSIVE)")
+	db, err := sql.Open("sqlite", fileURI(path)+"?mode=rw&_pragma=busy_timeout(0)&_pragma=query_only(1)&_pragma=locking_mode(EXCLUSIVE)")
 	if err != nil {
 		return false, fmt.Errorf("open %s: %w", path, err)
 	}

@@ -14,8 +14,8 @@ import (
 
 	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
 	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/ai/redact"
 	"github.com/continua-ai/continua/internal/coding/shell"
+	"github.com/continua-ai/continua/internal/redact"
 )
 
 // ErrNoProject is the answer to a question about the home folder, which is no project.

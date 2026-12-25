@@ -25,10 +25,9 @@ func TestCodingSkills(t *testing.T) {
 		require.NoError(t, os.MkdirAll(folder, 0o700))
 		require.NoError(t, os.WriteFile(filepath.Join(folder, "SKILL.md"), []byte(text), 0o600))
 	}
-	server, err := mcpserver.New(&mcpserver.Options{ConsoleURL: consoleURL, Coding: &mcpserver.Coding{
+	server := mcpserver.New(&mcpserver.Options{ConsoleURL: consoleURL, Coding: &mcpserver.Coding{
 		Path: path, Folder: facts.Folder, Places: agentsetup.Places{ClaudeFolder: filepath.Join(home, ".claude"), ClaudeState: filepath.Join(home, ".claude.json")},
 	}})
-	require.NoError(t, err)
 	c := &codingClient{ClientSession: connect(t, server)}
 
 	found := c.ask(t, "coding_skills", nil)

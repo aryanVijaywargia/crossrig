@@ -4,16 +4,15 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"path/filepath"
 	"slices"
 	"time"
 
 	"github.com/continua-ai/continua/internal/agentsetup"
-	"github.com/continua-ai/continua/internal/ai"
 	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/coding/answers"
 	"github.com/continua-ai/continua/internal/coding/helper"
 	"github.com/continua-ai/continua/internal/coding/repair"
+	"github.com/continua-ai/continua/internal/keys"
 )
 
 const (
@@ -24,27 +23,20 @@ const (
 // codingHelpers are what lets the user's own agent work for them.
 type codingHelpers struct {
 	claude  *helper.Claude
-	key     *ai.StoredKey
+	key     *keys.StoredKey
 	repairs *repair.Service
 }
 
 // useHelpers turns the work of agents on. Without it Continua knows no agent, and the pages offer only the text to copy.
-// credentials is the file for API keys, or "" for the one beside coding.db.
-func (s *Server) useHelpers(credentials string) {
-	if credentials == "" {
-		credentials = filepath.Join(s.coding.Folder(), "credentials.json")
-	}
-	key := ai.NewStoredKey(credentials, "claude_code")
+// keysFile is the file for API keys.
+func (s *Server) useHelpers(keysFile string) {
+	key := keys.New(keysFile, "claude_code")
 	claude := helper.NewClaude(s.coding.Places(), key.Get)
 	s.helpers = &codingHelpers{claude: claude, key: key, repairs: repair.New(s.coding, claude)}
 }
 
 // ListCodingHelpers handles GET /api/coding/helpers.
 func (s *Server) ListCodingHelpers(w http.ResponseWriter, r *http.Request) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	if s.hasCoding(w) {
 		s.writeHelpers(w, r)
 	}
@@ -124,10 +116,6 @@ func (s *Server) SetCodingHelperKey(w http.ResponseWriter, r *http.Request, agen
 
 // mayUseHelpers reports whether this client may start an agent and change its files, or writes why not.
 func (s *Server) mayUseHelpers(w http.ResponseWriter, r *http.Request) bool {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return false
-	}
 	if s.authToken == "" && !fromLoopback(r) {
 		writeError(w, http.StatusForbidden, "remote_change", "Only this machine can start an agent or change its files, or a client with CONTINUA_AUTH_TOKEN.")
 		return false
@@ -137,10 +125,6 @@ func (s *Server) mayUseHelpers(w http.ResponseWriter, r *http.Request) bool {
 
 // ListCodingRepairs handles GET /api/coding/repairs.
 func (s *Server) ListCodingRepairs(w http.ResponseWriter, r *http.Request) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	repairs := []coding.Repair{}
 	var err error
 	if s.helpers == nil {
@@ -274,10 +258,6 @@ func (s *Server) repairTargets(r *http.Request, skills []string) (targets []answ
 
 // ListCodingRepairFiles handles GET /api/coding/repair-files.
 func (s *Server) ListCodingRepairFiles(w http.ResponseWriter, r *http.Request, params ListCodingRepairFilesParams) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	if len(params.Skill) == 0 || len(params.Skill) > maxRepairSkills {
 		writeError(w, http.StatusBadRequest, "invalid_request", "skill is there 1 to 50 times.")
 		return
@@ -299,10 +279,6 @@ func (s *Server) ListCodingRepairFiles(w http.ResponseWriter, r *http.Request, p
 
 // GetCodingRepair handles GET /api/coding/repairs/{id}.
 func (s *Server) GetCodingRepair(w http.ResponseWriter, r *http.Request, id string) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	var found *coding.Repair
 	err := s.coding.View(func(db *coding.DB) (err error) {
 		found, err = db.Repair(r.Context(), id)

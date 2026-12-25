@@ -14,7 +14,7 @@ import (
 	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
 	"github.com/continua-ai/continua/internal/agentlog"
 	"github.com/continua-ai/continua/internal/coding/shell"
-	"github.com/continua-ai/continua/internal/store/sqlite"
+	"github.com/continua-ai/continua/internal/sqlite"
 )
 
 func TestProjectAt(t *testing.T) {

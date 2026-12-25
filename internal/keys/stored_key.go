@@ -1,4 +1,4 @@
-package ai
+package keys
 
 import (
 	"context"
@@ -7,22 +7,21 @@ import (
 	"strings"
 )
 
-// StoredKey is an API key that the user gave to Continua for one other purpose than its models, such as for their
-// coding agent. It is where the keys of the models are, under a name of its own, so neither is used for the other.
+// StoredKey is an API key that the user gave to Continua for one purpose, such as for their coding agent.
 type StoredKey struct {
 	keys  *keyStore
 	entry string
 }
 
-// NewStoredKey returns the key with this name. file is the credentials file, as in config.AIConfig.
-func NewStoredKey(file, name string) *StoredKey {
+// New returns the key with this name. file is the credentials file.
+func New(file, name string) *StoredKey {
 	return &StoredKey{keys: newKeyStore(file), entry: name}
 }
 
 // Get returns the key, or "" without one. A key in a keychain that refuses access counts as none, so that the user
 // can go on without it.
 func (k *StoredKey) Get(context.Context) (string, error) {
-	key, _, err := k.keys.get(k.entry, "", false)
+	key, err := k.keys.get(k.entry)
 	if errors.Is(err, ErrKeychain) {
 		slog.Warn("the keychain refused a key", "name", k.entry, "err", err)
 		return "", nil
@@ -41,6 +40,5 @@ func (k *StoredKey) Set(ctx context.Context, key string) error {
 	if key = strings.TrimSpace(key); key == "" {
 		return k.keys.delete(ctx, k.entry)
 	}
-	_, err := k.keys.set(ctx, k.entry, key)
-	return err
+	return k.keys.set(ctx, k.entry, key)
 }

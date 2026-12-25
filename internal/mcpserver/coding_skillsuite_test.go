@@ -75,10 +75,9 @@ func TestCodingSkillTest(t *testing.T) {
 		return os.WriteFile(name, bytes.ReplaceAll(text, []byte(facts.Folder), []byte(project)), 0o600)
 	}))
 	path := importHistory(t, data)
-	server, err := mcpserver.New(&mcpserver.Options{ConsoleURL: consoleURL, Coding: &mcpserver.Coding{
+	server := mcpserver.New(&mcpserver.Options{ConsoleURL: consoleURL, Coding: &mcpserver.Coding{
 		Path: path, Folder: project, Places: agentsetup.Places{ClaudeFolder: filepath.Join(home, ".claude")},
 	}})
-	require.NoError(t, err)
 	c := &codingClient{ClientSession: connect(t, server)}
 	const tool = "coding_skill_test"
 

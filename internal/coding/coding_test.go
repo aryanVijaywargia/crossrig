@@ -25,7 +25,7 @@ import (
 	"github.com/continua-ai/continua/internal/agentlog"
 	"github.com/continua-ai/continua/internal/coding/skilltest"
 	"github.com/continua-ai/continua/internal/filelock"
-	"github.com/continua-ai/continua/internal/store/sqlite"
+	"github.com/continua-ai/continua/internal/sqlite"
 )
 
 // start is recent, because old text is not stored.

@@ -15,7 +15,7 @@ func TestLogRequests(t *testing.T) {
 		"/api/coding/sessions?q=secret":           "/api/coding/sessions HTTP/1.1",
 		"/api/coding/sessions/a/matches?q=secret": "/api/coding/sessions/a/matches HTTP/1.1",
 		"//api/coding//sessions?q=secret":         "//api/coding//sessions HTTP/1.1",
-		"/api/traces?limit=5":                     "/api/traces?limit=5 HTTP/1.1",
+		"/agents?q=secret":                        "/agents HTTP/1.1",
 	} {
 		var lines strings.Builder
 		var query string

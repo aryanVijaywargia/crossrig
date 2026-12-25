@@ -3,18 +3,18 @@ package api
 import (
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/fx/fxtest"
 
-	"github.com/continua-ai/continua/internal/api/middleware"
+	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/config"
-	"github.com/continua-ai/continua/internal/testutil"
 )
 
 // TestNewRouter_HostOriginGuard drives the production router, so it pins the
@@ -24,14 +24,14 @@ func TestNewRouter_HostOriginGuard(t *testing.T) {
 	t.Parallel()
 
 	const token = "host-origin-token"
-	platformStore := testutil.NewStore(t)
-	cfg := &config.Config{Server: config.ServerConfig{
+	cfg := &config.Config{AgentsOff: true, Server: config.ServerConfig{
 		Host:         "10.0.0.5",
 		AllowedHosts: []string{"continua.example.com"},
 		AuthToken:    token,
 	}}
-	router := NewRouter(newConfiguredServer(serverParams{Store: platformStore, Config: cfg}),
-		middleware.NewLocalProjectResolver(platformStore))
+	sessions := coding.NewService(filepath.Join(t.TempDir(), "coding.db"))
+	t.Cleanup(func() { assert.NoError(t, sessions.Close()) })
+	router := NewRouter(newConfiguredServer(fxtest.NewLifecycle(t), cfg, "", sessions))
 
 	tests := []struct {
 		name        string
@@ -45,27 +45,26 @@ func TestNewRouter_HostOriginGuard(t *testing.T) {
 		want        int
 	}{
 		{
-			name: "rebinding page creates a project", method: http.MethodPost, path: "/api/projects",
+			name: "rebinding page changes the settings", method: http.MethodPut, path: "/api/coding/settings",
 			host: "evil.example:8080", origin: "http://evil.example:8080", contentType: "application/json",
-			body: `{"name":"rebound"}`, want: http.StatusForbidden,
+			body: `{"hide_text":true}`, want: http.StatusForbidden,
 		},
 		{
-			name: "cross-site post with the token", method: http.MethodPost, path: "/api/projects",
+			name: "cross-site write with the token", method: http.MethodPut, path: "/api/coding/settings",
 			host: "10.0.0.5:8080", origin: "http://evil.example", contentType: "text/plain",
-			body: `{"name":"csrf"}`, bearer: true, want: http.StatusForbidden,
+			body: `{"hide_text":true}`, bearer: true, want: http.StatusForbidden,
 		},
 		{
-			name: "text plain post", method: http.MethodPost, path: "/api/projects",
-			host: "10.0.0.5:8080", contentType: "text/plain", body: `{"name":"csrf"}`,
+			name: "text plain write", method: http.MethodPut, path: "/api/coding/settings",
+			host: "10.0.0.5:8080", contentType: "text/plain", body: `{"hide_text":true}`,
 			bearer: true, want: http.StatusUnsupportedMediaType,
 		},
 		{
-			name: "same-origin web ui creates a project", method: http.MethodPost, path: "/api/projects",
-			host: "continua.example.com", origin: "https://continua.example.com", contentType: "application/json",
-			body: `{"name":"ui-` + uuid.NewString() + `"}`, bearer: true, want: http.StatusCreated,
+			name: "same-origin web ui deletes the data", method: http.MethodDelete, path: "/api/coding/data",
+			host: "continua.example.com", origin: "https://continua.example.com", bearer: true, want: http.StatusNoContent,
 		},
 		{
-			name: "client without origin", method: http.MethodGet, path: "/api/projects",
+			name: "client without origin", method: http.MethodGet, path: "/api/coding/status",
 			host: "10.0.0.5:8080", bearer: true, want: http.StatusOK,
 		},
 		{
@@ -81,11 +80,11 @@ func TestNewRouter_HostOriginGuard(t *testing.T) {
 			host: "evil.example", bearer: true, want: http.StatusForbidden,
 		},
 		{
-			name: "bind host reaches the token check", method: http.MethodGet, path: "/api/traces",
+			name: "bind host reaches the token check", method: http.MethodGet, path: "/api/coding/status",
 			host: "10.0.0.5:8080", want: http.StatusUnauthorized,
 		},
 		{
-			name: "allowed host reaches the token check", method: http.MethodGet, path: "/api/traces",
+			name: "allowed host reaches the token check", method: http.MethodGet, path: "/api/coding/status",
 			host: "continua.example.com", origin: "https://continua.example.com", want: http.StatusUnauthorized,
 		},
 	}
@@ -114,38 +113,36 @@ func TestNewRouter_HostOriginGuard(t *testing.T) {
 	}
 }
 
-// Every AI route and the MCP endpoint sit behind the guard: a DNS rebinding page or a
-// page of another site cannot read the AI settings, start a run that sends recorded data
-// to the model, or call a tool (#625).
-func TestNewRouter_HostOriginGuardsEveryAIRoute(t *testing.T) {
-	router := newAIRouter(t, testutil.NewStore(t), config.AIConfig{Enabled: true}, "")
+// Every API route sits behind the guard: a DNS rebinding page or a page of another site can't read
+// the sessions, change the setup of an agent, or start one.
+func TestNewRouter_HostOriginGuardsEveryRoute(t *testing.T) {
+	router := newTokenRouter(t, "")
 	routes, ok := router.(chi.Routes)
 	require.True(t, ok)
 	param := regexp.MustCompile(`\{[^}]+\}`)
-	var checked []string
+	checked := 0
 	err := chi.Walk(routes, func(method, route string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
-		if !strings.HasPrefix(route, "/api/ai/") && route != mcpPath {
+		if !strings.HasPrefix(route, "/api/coding/") {
 			return nil
 		}
-		checked = append(checked, method+" "+route)
-		path := param.ReplaceAllString(route, uuid.NewString())
+		checked++
 		for _, page := range []struct{ host, origin, code string }{
 			{host: "evil.example", code: "host_not_allowed"},
 			{host: "example.com", origin: "http://evil.example", code: "origin_not_allowed"},
 		} {
-			rec := serveAI(t, router, method, path, `{}`, func(r *http.Request) {
-				r.Host = page.host
-				if page.origin != "" {
-					r.Header.Set("Origin", page.origin)
-				}
-			})
+			req := httptest.NewRequest(method, param.ReplaceAllString(route, "s1"), strings.NewReader(`{}`))
+			req.Header.Set("Content-Type", "application/json")
+			req.Host = page.host
+			if page.origin != "" {
+				req.Header.Set("Origin", page.origin)
+			}
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
 			assert.Equal(t, http.StatusForbidden, rec.Code, "%s %s from %+v", method, route, page)
 			assert.Contains(t, rec.Body.String(), page.code, "%s %s", method, route)
 		}
 		return nil
 	})
 	require.NoError(t, err)
-	assert.Contains(t, checked, http.MethodPost+" /api/ai/threads/{id}/runs")
-	assert.Contains(t, checked, http.MethodPut+" /api/ai/providers/{provider}/key")
-	assert.Contains(t, checked, http.MethodPost+" "+mcpPath)
+	assert.Greater(t, checked, 40)
 }

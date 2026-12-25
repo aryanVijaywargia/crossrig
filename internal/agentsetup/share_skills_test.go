@@ -595,9 +595,9 @@ func TestShareSkills_Crash(t *testing.T) {
 func TestWithoutSecrets_Logins(t *testing.T) {
 	for text, want := range map[string]string{
 		"See https://docs.docker.com and run docker run --user 1000:1000 image": "",
-		"curl --user 1000:1000 x":               "",
-		"curl -u a:b https://abc.example/b":     "curl -u a:" + SecretText + " https://abc.example/b",
-		"curl -u a:b1 x; curl -u 'c:d2' y":      "curl -u a:" + SecretText + " x; curl -u 'c:" + SecretText + "' y",
+		"curl -u a:b https://abc.example/b":     "curl -u a:[SECRET_1] https://abc.example/b",
+		"curl -u a:b1 x; curl -u 'c:d2' y":      "curl -u a:[SECRET_1] x; curl -u 'c:[SECRET_2]' y",
+		"curl --proxy-user a:b1 -u c:d2 x":      "curl --proxy-user a:[SECRET_1] -u c:" + SecretText + " x",
 		"curl -u $NAME:$KEY x":                  "",
 		"- machine x login y password zz1122\n": "- machine x login y password " + SecretText + "\n",
 	} {

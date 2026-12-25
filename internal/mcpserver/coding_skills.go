@@ -8,7 +8,6 @@ import (
 
 	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/tools"
 )
 
 // maxMissed is how many requests an answer about one skill has.
@@ -161,11 +160,11 @@ func oneSkill(ctx context.Context, q *question, result *skillsAnswer, found *ans
 	}
 	switch {
 	case slices.Contains(found.BuiltIn, name):
-		return nil, fmt.Errorf("%w: %q comes with the agent or the Claude app, so it has no file to change", tools.ErrInvalidArguments, cut(name, 80))
+		return nil, fmt.Errorf("%w: %q comes with the agent or the Claude app, so it has no file to change", ErrInvalidArguments, cut(name, 80))
 	case slices.Contains(found.Off, name):
-		return nil, fmt.Errorf("%w: the user switched %q off", tools.ErrInvalidArguments, cut(name, 80))
+		return nil, fmt.Errorf("%w: the user switched %q off", ErrInvalidArguments, cut(name, 80))
 	}
-	return nil, fmt.Errorf("%w: this project has no skill %q. Call coding_skills without name for the list", tools.ErrInvalidArguments, cut(name, 80))
+	return nil, fmt.Errorf("%w: this project has no skill %q. Call coding_skills without name for the list", ErrInvalidArguments, cut(name, 80))
 }
 
 func mapSkill(skill *answers.SkillAdvice) skillAdvice {

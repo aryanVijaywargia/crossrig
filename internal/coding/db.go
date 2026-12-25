@@ -1,7 +1,7 @@
 // Package coding owns the file of the coding agents section, $CONTINUA_HOME/coding.db: what
 // Continua has read of the session histories of the user's coding agents.
 //
-// The file is apart from the platform's (internal/store/sqlite), so no search, assistant,
+// The file is apart from the platform's (internal/sqlite), so no search, assistant,
 // MCP tool or export of the platform can reach the private text in it. It exists only while
 // the user lets Continua read the histories: Service.Consent creates it and Service.DeleteAll
 // deletes it, and the consent with it.
@@ -34,7 +34,7 @@ import (
 	"github.com/continua-ai/continua/db/gen/go/codingsqlite"
 	codingschema "github.com/continua-ai/continua/db/schema/coding"
 	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/store/sqlite"
+	"github.com/continua-ai/continua/internal/sqlite"
 )
 
 // SchemaComponent names the tables of this package in schema_versions.

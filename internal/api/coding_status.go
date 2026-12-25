@@ -22,22 +22,11 @@ var codingDeletesAfterDays = map[agentlog.Agent]int{agentlog.ClaudeCode: 30}
 
 // GetCodingStatus handles GET /api/coding/status.
 func (s *Server) GetCodingStatus(w http.ResponseWriter, r *http.Request) {
-	if s.coding == nil {
-		writeJSON(w, http.StatusOK, CodingStatus{
-			State: CodingStatusStateUnavailable, Agents: []CodingAgentSource{}, Settings: codingSettings(coding.DefaultSettings),
-			Message: present("The coding agents section needs the SQLite store. This server stores its data in Postgres."),
-		})
-		return
-	}
 	s.writeCodingStatus(w, r)
 }
 
 // GiveCodingConsent handles POST /api/coding/consent.
 func (s *Server) GiveCodingConsent(w http.ResponseWriter, r *http.Request) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	var body CodingConsentRequest
 	if !decodeJSONRequest(w, r, &body) {
 		return
@@ -67,10 +56,6 @@ func (s *Server) GiveCodingConsent(w http.ResponseWriter, r *http.Request) {
 
 // TakeBackCodingPermission handles DELETE /api/coding/permissions/{project}.
 func (s *Server) TakeBackCodingPermission(w http.ResponseWriter, r *http.Request, project string) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	err := s.coding.ForbidProject(r.Context(), project)
 	if errors.Is(err, coding.ErrNotFound) {
 		writeError(w, http.StatusNotFound, "not_found", "There is no permission for this project any more.")
@@ -85,10 +70,6 @@ func (s *Server) TakeBackCodingPermission(w http.ResponseWriter, r *http.Request
 
 // UpdateCodingSettings handles PUT /api/coding/settings.
 func (s *Server) UpdateCodingSettings(w http.ResponseWriter, r *http.Request) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	var body CodingSettingsUpdate
 	if !decodeJSONRequest(w, r, &body) {
 		return
@@ -114,10 +95,6 @@ func codingSettingsChange(w http.ResponseWriter, hideText *bool, keepTextDays *i
 
 // DeleteCodingData handles DELETE /api/coding/data.
 func (s *Server) DeleteCodingData(w http.ResponseWriter, r *http.Request) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	if s.helpers != nil {
 		s.helpers.repairs.StopAll()
 	}
@@ -130,10 +107,6 @@ func (s *Server) DeleteCodingData(w http.ResponseWriter, r *http.Request) {
 
 // DeleteCodingSession handles DELETE /api/coding/sessions/{id}.
 func (s *Server) DeleteCodingSession(w http.ResponseWriter, r *http.Request, id CodingSessionId) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	if err := s.coding.DeleteSession(r.Context(), id); err != nil {
 		writeCodingError(w, err)
 		return

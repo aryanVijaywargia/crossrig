@@ -18,7 +18,6 @@ import (
 
 	"github.com/continua-ai/continua/internal/agentsetup"
 	"github.com/continua-ai/continua/internal/coding"
-	"github.com/continua-ai/continua/internal/testutil"
 )
 
 // fakeAgent is a program that writes a new name of the table into the copy that the request names. With an API key it
@@ -50,16 +49,14 @@ func TestCodingRepairs(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(bin, "claude"), []byte(fakeAgent), 0o700)) //nolint:gosec // G306: a program.
 	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
 
-	platformStore := testutil.NewStore(t)
-	server := NewServer(platformStore, nil)
-	server.coding = coding.NewService(filepath.Join(home, ".continua", "coding.db"))
+	server := NewServer(coding.NewService(filepath.Join(home, ".continua", "coding.db")))
 	server.coding.SetPlaces(&agentsetup.Places{Home: home, ClaudeFolder: filepath.Join(home, ".claude"), ClaudeState: filepath.Join(home, ".claude.json")})
-	server.useHelpers("")
+	server.useHelpers(filepath.Join(home, ".continua", "credentials.json"))
 	t.Cleanup(func() {
 		server.helpers.repairs.Close()
 		assert.NoError(t, server.coding.Close())
 	})
-	router := newProjectRouter(server, platformStore)
+	router := newTestRouter(server)
 	send := func(method, target, body string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(method, target, strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")

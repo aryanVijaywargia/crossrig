@@ -11,7 +11,6 @@ import (
 
 	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/tools"
 )
 
 const (
@@ -77,7 +76,7 @@ func open(ctx context.Context, q *question, args json.RawMessage) (answer, error
 	case "step":
 		return q.openStep(ctx, &in, id)
 	default:
-		return nil, fmt.Errorf("%w: id must start with claim_, session_, request_ or step_", tools.ErrInvalidArguments)
+		return nil, fmt.Errorf("%w: id must start with claim_, session_, request_ or step_", ErrInvalidArguments)
 	}
 }
 

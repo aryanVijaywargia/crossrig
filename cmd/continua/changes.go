@@ -100,7 +100,7 @@ func changeTest(ctx context.Context, cmd *cobra.Command, id string, skip []strin
 	if err != nil {
 		return nil, nil, err
 	}
-	db, err := coding.OpenReadOnly(ctx, cfg.Database.CodingFile())
+	db, err := coding.OpenReadOnly(ctx, cfg.DataFile())
 	switch {
 	case errors.Is(err, fs.ErrNotExist), errors.Is(err, coding.ErrNoConsent):
 		return nil, nil, errors.New("Continua has no sessions of your coding agents. Start it, and let it read them on the page of the coding agents") //nolint:staticcheck // ST1005: a name.

@@ -16,12 +16,12 @@ import (
 //   - 403 when the Host header names a host other than localhost, a loopback
 //     address, or one of allowedHosts (any port);
 //   - 403 when an Origin header names such a host. A request without Origin,
-//     as curl, the SDKs and OTLP exporters send, passes;
-//   - 415 when a POST, PUT, PATCH or DELETE to /api/ or /v1/ declares a
+//     as curl sends, passes;
+//   - 415 when a POST, PUT, PATCH or DELETE to /api/ declares a
 //     Content-Type other than application/json, or sends a body without one.
 //     A cross-site page can send a text, form or multipart body without a
 //     preflight, but not a JSON one, and the server answers no preflight: it
-//     sends no CORS headers. Trace ingest is exempt (anyMediaPaths).
+//     sends no CORS headers.
 //
 // GET and HEAD /api/health are exempt, so that probes which address the
 // server by IP keep working. The guard is independent of auth and must run ahead of it:
@@ -84,25 +84,17 @@ func isLoopbackIP(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-// anyMediaPaths are the writes that take other content types: OTLP exporters send
-// protobuf, and /v1/ingest never required a Content-Type. They only add trace data. Every
-// other path under /v1/ belongs to an engine, whose writes decide what runs: undo starts
-// the upstream_argv of an executor (#460).
-var anyMediaPaths = map[string]bool{"/v1/ingest": true, "/v1/traces": true, "/v1/metrics": true, "/v1/logs": true}
-
 func isJSONWrite(r *http.Request) bool {
 	switch r.Method {
 	case http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
-		// /mcp/ is the MCP front of engine v2 (#585): a page could open a run there.
-		return strings.HasPrefix(r.URL.Path, "/api/") || strings.HasPrefix(r.URL.Path, "/mcp/") ||
-			strings.HasPrefix(r.URL.Path, "/v1/") && !anyMediaPaths[r.URL.Path]
+		return strings.HasPrefix(r.URL.Path, "/api/")
 	default:
 		return false
 	}
 }
 
 // declaresJSONBody accepts a request without Content-Type only when it has no
-// body: the Python SDK sends engine controls such as cancel that way.
+// body: a DELETE needs none.
 func declaresJSONBody(r *http.Request) bool {
 	contentType := r.Header.Get("Content-Type")
 	if contentType == "" {

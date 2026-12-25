@@ -5,17 +5,14 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/continua-ai/continua/internal/ai/llm"
 	"github.com/continua-ai/continua/internal/config"
 )
 
 func TestLoad_DefaultsHostToLoopback(t *testing.T) {
-	t.Setenv("DATABASE_URL", "postgres://example")
 	t.Setenv("HOST", "")
 
 	cfg, err := config.Load()
@@ -38,7 +35,6 @@ func TestLoad_Port(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run("PORT="+tt.port, func(t *testing.T) {
-			t.Setenv("DATABASE_URL", "postgres://example")
 			t.Setenv("PORT", tt.port)
 
 			cfg, err := config.Load()
@@ -49,35 +45,29 @@ func TestLoad_Port(t *testing.T) {
 	}
 }
 
-// Without DATABASE_URL the platform stores its data in the SQLite file
-// $CONTINUA_HOME/continua.db, and the home is ~/.continua by default. With
-// DATABASE_URL it uses Postgres and no file (#453).
-func TestLoad_PicksTheDatabase(t *testing.T) {
+// The data is in the SQLite file $CONTINUA_HOME/coding.db, and the home is ~/.continua by default.
+func TestLoad_Home(t *testing.T) {
 	userHome := t.TempDir()
 	cwd, err := os.Getwd()
 	require.NoError(t, err)
 	tests := []struct {
 		name         string
-		databaseURL  string
 		continuaHome string
 		wantPath     string
 	}{
-		{name: "default home", wantPath: filepath.Join(userHome, ".continua", "continua.db")},
-		{name: "CONTINUA_HOME", continuaHome: "/tmp/x", wantPath: filepath.FromSlash("/tmp/x/continua.db")},
-		{name: "relative CONTINUA_HOME", continuaHome: "data", wantPath: filepath.Join(cwd, "data", "continua.db")},
-		{name: "DATABASE_URL", databaseURL: "postgres://example", continuaHome: "/tmp/x"},
+		{name: "default home", wantPath: filepath.Join(userHome, ".continua", "coding.db")},
+		{name: "CONTINUA_HOME", continuaHome: "/tmp/x", wantPath: filepath.FromSlash("/tmp/x/coding.db")},
+		{name: "relative CONTINUA_HOME", continuaHome: "data", wantPath: filepath.Join(cwd, "data", "coding.db")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("HOME", userHome)
 			t.Setenv("USERPROFILE", userHome)
-			t.Setenv("DATABASE_URL", tt.databaseURL)
 			t.Setenv("CONTINUA_HOME", tt.continuaHome)
 
 			cfg, err := config.Load()
 			require.NoError(t, err)
-			assert.Equal(t, tt.databaseURL, cfg.Database.URL)
-			assert.Equal(t, tt.wantPath, cfg.Database.Path)
+			assert.Equal(t, tt.wantPath, cfg.DataFile())
 		})
 	}
 }
@@ -97,7 +87,6 @@ func TestLoad_AllowedHosts(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("DATABASE_URL", "postgres://example")
 			t.Setenv("CONTINUA_ALLOWED_HOSTS", tt.raw)
 
 			cfg, err := config.Load()
@@ -142,94 +131,6 @@ func TestLogLevel(t *testing.T) {
 	}
 }
 
-func TestLoad_RejectsHistoryRetentionWithoutProjectionRetention(t *testing.T) {
-	t.Setenv("DATABASE_URL", "postgres://example")
-	t.Setenv("ENGINE_HISTORY_RETENTION_AFTER", "720h")
-
-	cfg, err := config.Load()
-	require.Error(t, err)
-	assert.Nil(t, cfg)
-	assert.Contains(t, err.Error(), "ENGINE_HISTORY_RETENTION_AFTER")
-	assert.Contains(t, err.Error(), "ENGINE_PROJECTION_RETENTION_AFTER")
-}
-
-func TestLoad_RejectsHistoryRetentionNotGreaterThanProjectionRetention(t *testing.T) {
-	t.Setenv("DATABASE_URL", "postgres://example")
-	t.Setenv("ENGINE_PROJECTION_RETENTION_AFTER", "168h")
-	t.Setenv("ENGINE_HISTORY_RETENTION_AFTER", "168h")
-
-	cfg, err := config.Load()
-	require.Error(t, err)
-	assert.Nil(t, cfg)
-	assert.Contains(t, err.Error(), "ENGINE_HISTORY_RETENTION_AFTER")
-}
-
-func TestLoad_AllowsProjectionOnlyRetentionAndZeroDisable(t *testing.T) {
-	t.Setenv("DATABASE_URL", "postgres://example")
-	t.Setenv("ENGINE_PROJECTION_RETENTION_AFTER", "168h")
-	t.Setenv("ENGINE_HISTORY_RETENTION_AFTER", "0")
-
-	cfg, err := config.Load()
-	require.NoError(t, err)
-	require.NotNil(t, cfg)
-	assert.Equal(t, 168*time.Hour, cfg.Engine.ProjectionRetentionAfter)
-	assert.Zero(t, cfg.Engine.HistoryRetentionAfter)
-}
-
-func TestLoad_RejectsUnparseableRetentionDuration(t *testing.T) {
-	t.Setenv("DATABASE_URL", "postgres://example")
-	t.Setenv("ENGINE_PROJECTION_RETENTION_AFTER", "not-a-duration")
-
-	cfg, err := config.Load()
-	require.Error(t, err)
-	assert.Nil(t, cfg)
-	assert.Contains(t, err.Error(), "ENGINE_PROJECTION_RETENTION_AFTER")
-}
-
-func TestLoad_LeaseCompletionGrace(t *testing.T) {
-	t.Run("configured duration", func(t *testing.T) {
-		t.Setenv("DATABASE_URL", "postgres://example")
-		t.Setenv("ENGINE_LEASE_COMPLETION_GRACE", "15s")
-
-		cfg, err := config.Load()
-		require.NoError(t, err)
-		require.NotNil(t, cfg)
-		assert.Equal(t, 15*time.Second, cfg.Engine.LeaseCompletionGrace)
-	})
-
-	t.Run("default is zero", func(t *testing.T) {
-		t.Setenv("DATABASE_URL", "postgres://example")
-		t.Setenv("ENGINE_LEASE_COMPLETION_GRACE", "")
-
-		cfg, err := config.Load()
-		require.NoError(t, err)
-		require.NotNil(t, cfg)
-		assert.Zero(t, cfg.Engine.LeaseCompletionGrace)
-	})
-
-	t.Run("negative duration rejected", func(t *testing.T) {
-		t.Setenv("DATABASE_URL", "postgres://example")
-		t.Setenv("ENGINE_LEASE_COMPLETION_GRACE", "-5s")
-
-		cfg, err := config.Load()
-		require.Error(t, err)
-		assert.Nil(t, cfg)
-		assert.Contains(t, err.Error(), "ENGINE_LEASE_COMPLETION_GRACE")
-	})
-}
-
-func TestLoad_EngineStartGrace(t *testing.T) {
-	for value, want := range map[string]time.Duration{"": 3 * time.Second, "500ms": 500 * time.Millisecond, "0": 0} {
-		t.Setenv("ENGINE_START_GRACE", value)
-		cfg, err := config.Load()
-		require.NoError(t, err)
-		assert.Equal(t, want, cfg.Engine.StartGrace, value)
-	}
-	t.Setenv("ENGINE_START_GRACE", "-1s")
-	_, err := config.Load()
-	require.ErrorContains(t, err, "ENGINE_START_GRACE")
-}
-
 // A loopback bind is open. Any other bind must set CONTINUA_AUTH_TOKEN, and the
 // token then applies on every bind (#282). Only the server checks the bind:
 // Load, for commands that serve no requests, accepts every HOST.
@@ -257,7 +158,6 @@ func TestLoadServer_AuthToken(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("DATABASE_URL", "postgres://example")
 			t.Setenv("HOST", tt.host)
 			t.Setenv("CONTINUA_AUTH_TOKEN", tt.token)
 
@@ -279,76 +179,14 @@ func TestLoadServer_AuthToken(t *testing.T) {
 	}
 }
 
-// CONTINUA_AI_PROVIDER takes every provider that the AI features know.
-func TestLoad_AIProviders(t *testing.T) {
-	t.Setenv("CONTINUA_HOME", t.TempDir())
-	t.Setenv("CONTINUA_AI_PREVIEW", "1")
-	t.Setenv("CONTINUA_AI_DISABLED", "")
-	for _, spec := range llm.Specs() {
-		t.Setenv("CONTINUA_AI_PROVIDER", spec.Name)
+func TestLoad_AgentsOff(t *testing.T) {
+	for value, want := range map[string]bool{"": false, "0": false, "1": true} {
+		t.Setenv("CONTINUA_AI_DISABLED", value)
 		cfg, err := config.Load()
 		require.NoError(t, err)
-		assert.Equal(t, spec.Name, cfg.AI.Provider)
+		assert.Equal(t, want, cfg.AgentsOff, value)
 	}
-}
-
-// The /api/ai routes exist only with CONTINUA_AI_PREVIEW, and CONTINUA_AI_DISABLED removes
-// them always. With the routes off, the other AI variables are not read.
-func TestLoad_AIFlags(t *testing.T) {
-	userHome := t.TempDir()
-	tests := []struct {
-		name     string
-		preview  string
-		disabled string
-		provider string
-		want     config.AIConfig
-		wantErr  string
-	}{
-		{name: "off by default"},
-		{name: "preview on", preview: "1", provider: "ollama", want: config.AIConfig{
-			Enabled: true, Provider: "ollama", Model: "qwen3:8b",
-			CredentialsFile: filepath.Join(userHome, ".continua", "credentials.json"),
-		}},
-		{name: "disabled wins", preview: "1", disabled: "1", provider: "ollama", want: config.AIConfig{Disabled: true}},
-		{name: "a bad provider with the routes off is not read", provider: "acme"},
-		{name: "a bad provider", preview: "1", provider: "acme", wantErr: "CONTINUA_AI_PROVIDER"},
-		{name: "a bad flag", preview: "yes please", wantErr: "CONTINUA_AI_PREVIEW must be 1 or 0"},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("HOME", userHome)
-			t.Setenv("USERPROFILE", userHome)
-			t.Setenv("CONTINUA_HOME", "")
-			t.Setenv("DATABASE_URL", "")
-			t.Setenv("CONTINUA_AI_PREVIEW", tt.preview)
-			t.Setenv("CONTINUA_AI_DISABLED", tt.disabled)
-			t.Setenv("CONTINUA_AI_PROVIDER", tt.provider)
-			t.Setenv("CONTINUA_AI_BASE_URL", "")
-			t.Setenv("CONTINUA_AI_MODEL", "qwen3:8b")
-			t.Setenv("CONTINUA_AI_FAST_MODEL", "")
-
-			cfg, err := config.Load()
-			if tt.wantErr != "" {
-				require.ErrorContains(t, err, tt.wantErr)
-				return
-			}
-			require.NoError(t, err)
-			assert.Equal(t, tt.want, cfg.AI)
-		})
-	}
-}
-
-func TestLoad_AIBaseURL(t *testing.T) {
-	t.Setenv("DATABASE_URL", "postgres://example")
-	t.Setenv("CONTINUA_HOME", t.TempDir())
-	t.Setenv("CONTINUA_AI_PREVIEW", "1")
-	t.Setenv("CONTINUA_AI_BASE_URL", "http://192.168.1.20:11434/v1")
-
-	cfg, err := config.Load()
-	require.NoError(t, err)
-	assert.Equal(t, "http://192.168.1.20:11434/v1", cfg.AI.BaseURL)
-
-	t.Setenv("CONTINUA_AI_BASE_URL", "192.168.1.20:11434")
-	_, err = config.Load()
-	require.ErrorContains(t, err, "CONTINUA_AI_BASE_URL")
+	t.Setenv("CONTINUA_AI_DISABLED", "yes please")
+	_, err := config.Load()
+	require.ErrorContains(t, err, "CONTINUA_AI_DISABLED must be 1 or 0")
 }

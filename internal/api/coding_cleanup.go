@@ -74,9 +74,6 @@ func (s *Server) ChangeCodingSetup(w http.ResponseWriter, r *http.Request) {
 
 // setupScope says where to look. It has no projects yet.
 func (s *Server) setupScope() *answers.SetupScope {
-	if s.coding == nil {
-		return &answers.SetupScope{}
-	}
 	progress, reads := s.coding.Progress()
 	return &answers.SetupScope{Places: s.coding.Places(), Data: s.coding.Folder(), Others: true, Reading: reads && progress.FinishedAt.IsZero()}
 }

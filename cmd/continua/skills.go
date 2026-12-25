@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
-	"path/filepath"
 	"runtime"
 	"strings"
 	"syscall"
@@ -282,10 +281,7 @@ func dataFolder() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if cfg.Database.Path == "" {
-		return "", errors.New("nothing can be tested while DATABASE_URL is set: the tests are beside the SQLite file")
-	}
-	return filepath.Dir(cfg.Database.Path), nil
+	return cfg.Home, nil
 }
 
 func skillTest(cmd *cobra.Command, name, model string) (*skillsuite.Test, error) {

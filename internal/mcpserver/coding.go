@@ -17,7 +17,6 @@ import (
 	"github.com/continua-ai/continua/internal/agentsetup"
 	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/tools"
 )
 
 // Coding is what the tools about the sessions of coding agents read.
@@ -283,7 +282,7 @@ func decodeCoding(args json.RawMessage, into any) error {
 	decoder := json.NewDecoder(bytes.NewReader(args))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(into); err != nil {
-		return fmt.Errorf("%w: %s", tools.ErrInvalidArguments, strings.TrimPrefix(err.Error(), "json: "))
+		return fmt.Errorf("%w: %s", ErrInvalidArguments, strings.TrimPrefix(err.Error(), "json: "))
 	}
 	return nil
 }
@@ -294,21 +293,21 @@ func oneOf(name string, value *string, values ...string) error {
 		*value = values[0]
 	}
 	if !slices.Contains(values, *value) {
-		return fmt.Errorf("%w: %s must be one of %s", tools.ErrInvalidArguments, name, strings.Join(slices.DeleteFunc(values, func(v string) bool { return v == "" }), ", "))
+		return fmt.Errorf("%w: %s must be one of %s", ErrInvalidArguments, name, strings.Join(slices.DeleteFunc(values, func(v string) bool { return v == "" }), ", "))
 	}
 	return nil
 }
 
 func notNegative(offset int) error {
 	if offset < 0 {
-		return fmt.Errorf("%w: offset must not be negative", tools.ErrInvalidArguments)
+		return fmt.Errorf("%w: offset must not be negative", ErrInvalidArguments)
 	}
 	return nil
 }
 
 func between(name string, value, least, most int) error {
 	if value < least || value > most {
-		return fmt.Errorf("%w: %s must be from %d to %d", tools.ErrInvalidArguments, name, least, most)
+		return fmt.Errorf("%w: %s must be from %d to %d", ErrInvalidArguments, name, least, most)
 	}
 	return nil
 }

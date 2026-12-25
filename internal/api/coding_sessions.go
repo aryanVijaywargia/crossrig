@@ -30,10 +30,6 @@ const (
 // agent did something new, except for a finding that only a new search knows: an agent can have given
 // the user the link to it.
 func (s *Server) readCoding(w http.ResponseWriter, read func(*coding.DB) (any, error)) {
-	if s.coding == nil {
-		writeCodingUnavailable(w)
-		return
-	}
 	var answer any
 	err := s.coding.View(func(db *coding.DB) (err error) {
 		if answer, err = read(db.Quick()); errors.Is(err, coding.ErrNotFound) && db.IsOutdated() {
@@ -50,11 +46,6 @@ func (s *Server) readCoding(w http.ResponseWriter, read func(*coding.DB) (any, e
 		return
 	}
 	writeJSON(w, http.StatusOK, answer)
-}
-
-func writeCodingUnavailable(w http.ResponseWriter) {
-	writeError(w, http.StatusNotImplemented, "coding_unavailable",
-		"The coding agents section needs the SQLite store. This server stores its data in Postgres.")
 }
 
 func writeCodingError(w http.ResponseWriter, err error) {

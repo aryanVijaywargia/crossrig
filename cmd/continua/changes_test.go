@@ -25,7 +25,7 @@ func TestChanges(t *testing.T) {
 	}
 	home := madeup.Home(t, "../../internal/coding/skilltest/testdata")
 	for name, value := range map[string]string{
-		"HOME": home, "CONTINUA_HOME": filepath.Join(home, ".continua"), "DATABASE_URL": "", "CLAUDE_CONFIG_DIR": "", "XDG_CACHE_HOME": "",
+		"HOME": home, "CONTINUA_HOME": filepath.Join(home, ".continua"), "CLAUDE_CONFIG_DIR": "", "XDG_CACHE_HOME": "",
 		"PATH": filepath.Join(home, "bin") + string(filepath.ListSeparator) + os.Getenv("PATH"),
 	} {
 		t.Setenv(name, value)

@@ -6,7 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/continua-ai/continua/internal/agentlog"
-	"github.com/continua-ai/continua/internal/ai/redact"
+	"github.com/continua-ai/continua/internal/redact"
 )
 
 const (

@@ -13,12 +13,10 @@ import (
 	"github.com/stretchr/testify/require"
 	_ "modernc.org/sqlite"
 
-	"github.com/continua-ai/continua/db/schema"
-	"github.com/continua-ai/continua/internal/store/sqlite"
+	"github.com/continua-ai/continua/internal/sqlite"
 )
 
-// openFile opens the SQLite file at path with the connection pragmas the store sets
-// (#451).
+// openFile opens the SQLite file at path with the connection pragmas of a File.
 func openFile(t *testing.T, path string) *sql.DB {
 	t.Helper()
 	db, err := sql.Open("sqlite", "file:"+path+
@@ -26,15 +24,6 @@ func openFile(t *testing.T, path string) *sql.DB {
 	require.NoError(t, err)
 	t.Cleanup(func() { assert.NoError(t, db.Close()) })
 	return db
-}
-
-// platformVersion is the number of platform migrations: the version that Migrate
-// records once it applied schema.Platform.
-func platformVersion(t *testing.T) int {
-	t.Helper()
-	names, err := fs.Glob(schema.Platform, "*.sql")
-	require.NoError(t, err)
-	return len(names)
 }
 
 func versionOf(t *testing.T, db *sql.DB, component string) int {
@@ -50,8 +39,8 @@ func TestMigrateAppliesTheBaselineOnce(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "continua.db")
 	db := openFile(t, path)
 
-	require.NoError(t, sqlite.Migrate(ctx, db, "platform", schema.Platform))
-	assert.Equal(t, platformVersion(t), versionOf(t, db, "platform"))
+	require.NoError(t, sqlite.Migrate(ctx, db, "notes", notes.Migrations))
+	assert.Equal(t, 2, versionOf(t, db, "notes"))
 	var autoVacuum int
 	require.NoError(t, db.QueryRow("PRAGMA auto_vacuum").Scan(&autoVacuum))
 	assert.Equal(t, 2, autoVacuum, "auto_vacuum is INCREMENTAL")
@@ -63,10 +52,10 @@ func TestMigrateAppliesTheBaselineOnce(t *testing.T) {
 	t.Cleanup(func() { assert.NoError(t, watcher.Close()) })
 	var before, after int
 	require.NoError(t, watcher.QueryRowContext(ctx, "PRAGMA data_version").Scan(&before))
-	require.NoError(t, sqlite.Migrate(ctx, openFile(t, path), "platform", schema.Platform))
+	require.NoError(t, sqlite.Migrate(ctx, openFile(t, path), "notes", notes.Migrations))
 	require.NoError(t, watcher.QueryRowContext(ctx, "PRAGMA data_version").Scan(&after))
 	assert.Equal(t, before, after)
-	assert.Equal(t, platformVersion(t), versionOf(t, db, "platform"))
+	assert.Equal(t, 2, versionOf(t, db, "notes"))
 }
 
 func TestMigrateKeepsComponentsApart(t *testing.T) {
@@ -75,9 +64,9 @@ func TestMigrateKeepsComponentsApart(t *testing.T) {
 	db := openFile(t, filepath.Join(t.TempDir(), "continua.db"))
 	engine := fstest.MapFS{"0001_init.sql": {Data: []byte("CREATE TABLE engine_runs (id TEXT NOT NULL PRIMARY KEY) STRICT;")}}
 
-	require.NoError(t, sqlite.Migrate(ctx, db, "platform", schema.Platform))
+	require.NoError(t, sqlite.Migrate(ctx, db, "notes", notes.Migrations))
 	require.NoError(t, sqlite.Migrate(ctx, db, "engine", engine))
-	assert.Equal(t, platformVersion(t), versionOf(t, db, "platform"))
+	assert.Equal(t, 2, versionOf(t, db, "notes"))
 	assert.Equal(t, 1, versionOf(t, db, "engine"))
 }
 
@@ -149,14 +138,14 @@ func TestMigrateFromProcessesThatStartTogether(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range errs {
 		process := openFile(t, path)
-		wg.Go(func() { errs[i] = sqlite.Migrate(context.Background(), process, "platform", schema.Platform) })
+		wg.Go(func() { errs[i] = sqlite.Migrate(context.Background(), process, "notes", notes.Migrations) })
 	}
 	wg.Wait()
 
 	for _, err := range errs {
 		require.NoError(t, err)
 	}
-	assert.Equal(t, platformVersion(t), versionOf(t, db, "platform"))
+	assert.Equal(t, 2, versionOf(t, db, "notes"))
 	var autoVacuum int
 	require.NoError(t, db.QueryRow("PRAGMA auto_vacuum").Scan(&autoVacuum))
 	assert.Equal(t, 2, autoVacuum, "auto_vacuum is INCREMENTAL")
@@ -168,7 +157,7 @@ func TestMigrateDiscardsTheConnectionWhenRollbackFails(t *testing.T) {
 	t.Parallel()
 	db := openFile(t, filepath.Join(t.TempDir(), "continua.db"))
 	ends := fstest.MapFS{"0001_ends.sql": {Data: []byte("COMMIT; SELECT * FROM missing")}}
-	err := sqlite.Migrate(context.Background(), db, "platform", ends)
+	err := sqlite.Migrate(context.Background(), db, "notes", ends)
 	require.ErrorContains(t, err, "no such table: missing")
 	assert.ErrorContains(t, err, "no transaction is active")
 	assert.NotErrorIs(t, err, sql.ErrConnDone)

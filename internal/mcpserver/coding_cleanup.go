@@ -15,7 +15,6 @@ import (
 	"github.com/continua-ai/continua/internal/agentlog"
 	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/tools"
 )
 
 const (
@@ -122,10 +121,10 @@ func (s *server) cleanUp(ctx context.Context, req *mcp.CallToolRequest) (result 
 		action, ids = answers.BringBack, in.BringBack
 	}
 	if len(in.SwitchOff) > 0 && len(in.BringBack) > 0 {
-		return nil, nil, "", fmt.Errorf("%w: switch_off and bring_back go in two calls", tools.ErrInvalidArguments)
+		return nil, nil, "", fmt.Errorf("%w: switch_off and bring_back go in two calls", ErrInvalidArguments)
 	}
 	if len(ids) > maxCleanup {
-		return nil, nil, "", fmt.Errorf("%w: at most %d ids in one call", tools.ErrInvalidArguments, maxCleanup)
+		return nil, nil, "", fmt.Errorf("%w: at most %d ids in one call", ErrInvalidArguments, maxCleanup)
 	}
 	folder := coding.ProjectFolder(s.Coding.Folder)
 	if folder == "" {
@@ -248,10 +247,10 @@ func pickCleanup(found *answers.Cleaning, action answers.SetupAction, ids []stri
 	for _, id := range ids {
 		at := slices.IndexFunc(items, func(item answers.SetupItem) bool { return item.ID == id })
 		if at < 0 {
-			return nil, fmt.Errorf("%w: there is no %s now. Call coding_clean_up without arguments for the list", tools.ErrInvalidArguments, cut(id, 40))
+			return nil, fmt.Errorf("%w: there is no %s now. Call coding_clean_up without arguments for the list", ErrInvalidArguments, cut(id, 40))
 		}
 		if action == answers.SwitchOff && items[at].Change == "" {
-			return nil, fmt.Errorf("%w: Continua does not change %s. Tell the user: %s", tools.ErrInvalidArguments, id, items[at].ByHand)
+			return nil, fmt.Errorf("%w: Continua does not change %s. Tell the user: %s", ErrInvalidArguments, id, items[at].ByHand)
 		}
 		if !slices.Contains(chosen, &items[at]) {
 			chosen = append(chosen, &items[at])

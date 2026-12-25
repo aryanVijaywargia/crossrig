@@ -10,7 +10,6 @@ import (
 
 	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/coding/skillsuite"
-	"github.com/continua-ai/continua/internal/tools"
 )
 
 const skillTestTool = "coding_skill_test"
@@ -110,7 +109,7 @@ func skillTest(ctx context.Context, q *question, args json.RawMessage) (answer, 
 	hasTest := len(in.Test) > 0 && !bytes.Equal(in.Test, []byte("null"))
 	switch {
 	case hasTest && in.Name == "":
-		return nil, fmt.Errorf("%w: a test needs a name", tools.ErrInvalidArguments)
+		return nil, fmt.Errorf("%w: a test needs a name", ErrInvalidArguments)
 	case hasTest:
 		return saveSkillTest(ctx, q, in.Name, in.Test)
 	case in.Guide:
@@ -195,7 +194,7 @@ func saveSkillTest(ctx context.Context, q *question, name string, test json.RawM
 		return nil, err
 	}
 	if coding.ProjectFolder(suite.Project) != folder {
-		return nil, fmt.Errorf("%w: project must be the one that you work in. Leave it out", tools.ErrInvalidArguments)
+		return nil, fmt.Errorf("%w: project must be the one that you work in. Leave it out", ErrInvalidArguments)
 	}
 	if err := skillsuite.Save(q.data, name, suite); err != nil {
 		return nil, err
@@ -224,7 +223,7 @@ func saveSkillTest(ctx context.Context, q *question, name string, test json.RawM
 func withProject(test json.RawMessage, folder string) (json.RawMessage, error) {
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(test, &fields); err != nil {
-		return nil, fmt.Errorf("%w: test must be an object", tools.ErrInvalidArguments)
+		return nil, fmt.Errorf("%w: test must be an object", ErrInvalidArguments)
 	}
 	if _, has := fields["project"]; has {
 		return test, nil

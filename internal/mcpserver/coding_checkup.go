@@ -15,7 +15,6 @@ import (
 	"github.com/continua-ai/continua/internal/agentlog"
 	"github.com/continua-ai/continua/internal/coding"
 	"github.com/continua-ai/continua/internal/coding/answers"
-	"github.com/continua-ai/continua/internal/tools"
 )
 
 const (
@@ -95,7 +94,7 @@ func (s *server) checkup(ctx context.Context, req *mcp.CallToolRequest) (result 
 	}
 	if in.Summary != "" {
 		if !allowed {
-			return nil, nil, fmt.Errorf("%w: there is no check-up to add a summary to", tools.ErrInvalidArguments)
+			return nil, nil, fmt.Errorf("%w: there is no check-up to add a summary to", ErrInvalidArguments)
 		}
 		result, err = s.saveSummary(ctx, in.Summary)
 		return result, nil, err

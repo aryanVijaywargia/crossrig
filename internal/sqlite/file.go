@@ -24,7 +24,7 @@ const (
 	writePragmas = "_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(FULL)" +
 		"&_pragma=checkpoint_fullfsync(1)&_pragma=foreign_keys(1)&_pragma=analysis_limit(1000)&_txlock=immediate"
 	// readPragmas configure the read connections. Open has switched the file to WAL
-	// before the first of them opens. A scan, such as a semantic search, fills a read
+	// before the first of them opens. A scan fills a read
 	// connection's page cache, and modernc.org/sqlite's allocator keeps that memory
 	// when the server is idle again. A 4 KiB page takes an 8 KiB slot there, so the
 	// four caches at SQLite's default of 2 MB held about 13 MB (#737). At 500 KiB the
@@ -41,8 +41,7 @@ const (
 )
 
 // File is one SQLite file with its write connection, its read pool and its write gate, as
-// the package comment describes them. It knows nothing of the tables: Store is the platform
-// on a File, and internal/coding has a File of its own.
+// the package comment describes them. It knows nothing of the tables.
 type File struct {
 	path  string
 	reads string // the pragmas of its read connections
@@ -101,7 +100,7 @@ func OpenFile(ctx context.Context, path string, component Component) (*File, err
 
 // open opens both connection pools. It holds the write gate while it creates the file,
 // opens the first connection, migrates and gathers statistics, as a write transaction
-// would. A reset that deletes the file holds the gate too, so the file that the store
+// would. A reset that deletes the file holds the gate too, so the file that this
 // opens is the one that it created with mode 0600, or one that was there before.
 func (f *File) open(ctx context.Context, component Component) error {
 	unlock, err := f.lockGate(ctx)
@@ -178,13 +177,13 @@ func fileURI(path string) string {
 	return "file:" + (&url.URL{Path: path}).EscapedPath()
 }
 
-// Close stops the store's background work, refreshes the planner's statistics, and
-// closes the file. The store must not be used after Close. A second Close does nothing
+// Close stops the background work, refreshes the planner's statistics, and
+// closes the file. The file must not be used after Close. A second Close does nothing
 // and returns the first one's result.
 func (f *File) Close() error {
 	f.closeOnce.Do(func() {
 		if f.write == nil {
-			// OpenReadOnly opened no write connection and started no background work.
+			// OpenFileReadOnly opened no write connection and started no background work.
 			f.closeErr = f.closeDBs()
 			return
 		}
@@ -267,16 +266,13 @@ func (f *File) lockGate(ctx context.Context) (unlock func(), err error) {
 	return unlock, nil
 }
 
-// ReadDB lets a package that keeps its own tables, such as the engine journal, run its own
-// queries without the write connection. Its connections are query_only: a write on them
-// fails.
+// ReadDB returns the read pool. Its connections are query_only: a write on them fails.
 func (f *File) ReadDB() *sql.DB {
 	return f.read
 }
 
 // WithSQLTx runs fn in one write transaction and commits when fn returns nil. It fails with
-// a *store.ConflictError when it waited past busy_timeout for a writer outside the write
-// gate. The platform's own writes go through Store.WithTx, which also indexes the new rows.
+// SQLITE_BUSY when it waited past busy_timeout for a writer outside the write gate.
 func (f *File) WithSQLTx(ctx context.Context, fn func(*sql.Tx) error) error {
 	return f.withWriteConn(ctx, func(conn *sql.Conn) error { return inSQLTx(ctx, conn, fn) })
 }
@@ -285,14 +281,14 @@ func (f *File) WithSQLTx(ctx context.Context, fn func(*sql.Tx) error) error {
 func inSQLTx(ctx context.Context, conn *sql.Conn, fn func(*sql.Tx) error) error {
 	tx, err := conn.BeginTx(ctx, nil)
 	if err != nil {
-		return conflictOrErr(fmt.Errorf("begin transaction: %w", err))
+		return fmt.Errorf("begin transaction: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
 	if err := fn(tx); err != nil {
-		return conflictOrErr(err)
+		return err
 	}
 	if err := tx.Commit(); err != nil {
-		return conflictOrErr(fmt.Errorf("commit transaction: %w", err))
+		return fmt.Errorf("commit transaction: %w", err)
 	}
 	return nil
 }
@@ -306,11 +302,11 @@ func inSQLTx(ctx context.Context, conn *sql.Conn, fn func(*sql.Tx) error) error 
 func (f *File) Rebuild(ctx context.Context, done func(*sql.Tx) error) error {
 	return f.withWriteConn(ctx, func(conn *sql.Conn) error {
 		if _, err := conn.ExecContext(ctx, "VACUUM"); err != nil {
-			return conflictOrErr(fmt.Errorf("rebuild %s: %w", f.path, err))
+			return fmt.Errorf("rebuild %s: %w", f.path, err)
 		}
 		var busy, frames, moved int
 		if err := conn.QueryRowContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)").Scan(&busy, &frames, &moved); err != nil {
-			return conflictOrErr(fmt.Errorf("empty the WAL of %s: %w", f.path, err))
+			return fmt.Errorf("empty the WAL of %s: %w", f.path, err)
 		}
 		if busy != 0 {
 			return fmt.Errorf("empty the WAL of %s: %w", f.path, ErrInUse)
